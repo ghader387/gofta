@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // کاربران: هر کس فقط سند خودش را بنویسد، خواندن برای آنلاین بودن آزاد
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == userId;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+
+      match /tokens/{tokenId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      // لیست گفتگوها (inbox)
+      match /chats/{chatId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // اتاق‌های عمومی
+    match /publicRooms/{roomId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if request.auth != null
+        && resource.data.createdBy == request.auth.uid;
+    }
+
+    // پیام‌ها، متای اتاق (ادمین/سنجاق) و حضور
+    match /rooms/{roomId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null
+        && (
+          resource.data.createdBy == request.auth.uid
+          || request.auth.uid in resource.data.admins
+          || !('admins' in resource.data)
+        );
+      allow delete: if request.auth != null
+        && resource.data.createdBy == request.auth.uid;
+
+      match /messages/{msgId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && request.resource.data.uid == request.auth.uid;
+        allow update: if request.auth != null
+          && resource.data.uid == request.auth.uid;
+        // صاحب پیام یا ادمین اتاق
+        allow delete: if request.auth != null && (
+          resource.data.uid == request.auth.uid
+          || get(/databases/$(database)/documents/rooms/$(roomId)).data.createdBy == request.auth.uid
+          || request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.admins
+        );
+      }
+      match /presence/{uid} {
+        allow read: if request.auth != null;
+        allow write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // تماس‌ها (WebRTC signaling)
+    match /calls/{callId} {
+      allow read: if request.auth != null
+        && (resource.data.callerId == request.auth.uid
+            || resource.data.calleeId == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.callerId == request.auth.uid;
+      allow update: if request.auth != null
+        && (resource.data.callerId == request.auth.uid
+            || resource.data.calleeId == request.auth.uid);
+      allow delete: if request.auth != null
+        && (resource.data.callerId == request.auth.uid
+            || resource.data.calleeId == request.auth.uid);
+
+      match /callerCandidates/{id} {
+        allow read, write: if request.auth != null;
+      }
+      match /calleeCandidates/{id} {
+        allow read, write: if request.auth != null;
+      }
+    }
+  }
+}
