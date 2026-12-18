@@ -1,0 +1,30 @@
+#EXTM3U
+# Persian live channels for VLC / IPTV players
+# Sources are public HLS links and may change.
+
+#EXTINF:-1 group-title="News Satellite",Iran International
+https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8
+#EXTINF:-1 group-title="News Satellite",BBC Persian
+https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8
+#EXTINF:-1 group-title="News Satellite",VOA Persian
+https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8
+#EXTINF:-1 group-title="News Satellite",Radio Farda TV
+https://rfe-lh.akamaihd.net/i/rfe_tvmc1@383622/master.m3u8
+#EXTINF:-1 group-title="Entertainment",Manoto
+https://d6kn5bcgzkd2t.cloudfront.net/live_1500.m3u8
+#EXTINF:-1 group-title="Entertainment",MBC Persia
+https://hls.mbcpersia.live/hls/stream.m3u8
+#EXTINF:-1 group-title="National IR",IRIB 1
+https://ncdn.telewebion.com/tv1/live/playlist.m3u8
+#EXTINF:-1 group-title="National IR",IRIB 2
+https://ncdn.telewebion.com/tv2/live/playlist.m3u8
+#EXTINF:-1 group-title="National IR",IRIB 3
+https://ncdn.telewebion.com/tv3/live/playlist.m3u8
+#EXTINF:-1 group-title="National IR",Tehran
+https://ncdn.telewebion.com/tehran/live/playlist.m3u8
+#EXTINF:-1 group-title="National IR",Varzesh
+https://ncdn.telewebion.com/varzesh/live/playlist.m3u8
+#EXTINF:-1 group-title="National IR",Namayesh
+https://ncdn.telewebion.com/namayesh/live/playlist.m3u8
+#EXTINF:-1 group-title="National IR",Press TV
+https://cdnlive.presstv.ir/cdnlive/smil:cdnlive.smil/playlist.m3u8
