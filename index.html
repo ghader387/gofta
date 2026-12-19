@@ -1084,6 +1084,217 @@ body.dark #form label.micLabel, body.dark #form button#sendBtn { background: var
   #form:has(#text:placeholder-shown) #sendBtn { display: none; }
   #form:not(:has(#text:placeholder-shown)) label.micLabel { display: none; }
 }
+
+/* ==========================================================
+   Phase 1b — app shell: large titles, chips, floating tab bar
+   ========================================================== */
+#lobbyScreen {
+  --lg-bg: #ffffff; --lg-surface: #f2f2f7; --lg-surface-2: #e5e5ea; --lg-group: #f2f2f7;
+  --lg-text: #111b21; --lg-muted: #667781; --lg-sep: rgba(60,60,67,.14);
+  --lg-green: #25D366; --lg-green-text: #15803d; --lg-chip-on: rgba(37,211,102,.16);
+  --lg-bar: rgba(249,249,249,.86); --lg-bar-on: rgba(0,0,0,.07); --lg-red: #e5484d;
+  --gutter: max(16px, calc((100% - 640px) / 2));
+  background: var(--lg-bg); color: var(--lg-text);
+  padding: 0; gap: 0; overflow: hidden; align-items: stretch; justify-content: flex-start;
+}
+body.dark #lobbyScreen {
+  --lg-bg: #0b0b0b; --lg-surface: #1c1c1e; --lg-surface-2: #2c2c2e; --lg-group: #1c1c1e;
+  --lg-text: #f2f2f2; --lg-muted: #8e8e93; --lg-sep: rgba(255,255,255,.09);
+  --lg-green-text: #25D366; --lg-chip-on: rgba(37,211,102,.20);
+  --lg-bar: rgba(30,30,32,.80); --lg-bar-on: rgba(255,255,255,.10); --lg-red: #ff5a5f;
+  --surface: #1c1c1e; --surface-2: #2c2c2e; --border: rgba(255,255,255,.09); --text: #f2f2f2; --text-muted: #8e8e93;
+}
+html:has(body.dark #lobbyScreen:not(.hidden)) { background: #0b0b0b; }
+
+.tabPane {
+  display: none; flex: 1 1 auto; min-height: 0; width: 100%;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding-bottom: calc(108px + var(--sab));
+}
+.tabPane.active { display: block; }
+.lgHead { padding: calc(8px + var(--sat)) calc(var(--gutter) + var(--sar)) 4px calc(var(--gutter) + var(--sal)); text-align: right; background: transparent; color: var(--lg-text); box-shadow: none; }
+.lgHeadBar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; gap: 10px; }
+.lgHeadSpacer { flex: 1; }
+.lgHeadActions { display: flex; gap: 10px; align-items: center; }
+.lgRoundBtn {
+  width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--lg-surface); color: var(--lg-text); font-size: 17px;
+  transition: transform .12s, filter .15s; touch-action: manipulation;
+}
+.lgRoundBtn:active { transform: scale(.92); }
+.lgRoundBtn.green { background: var(--lg-green); color: #0b0b0b; }
+.lgRoundBtn .svgi { width: 22px; height: 22px; }
+.lgHead, .lgTitle, #lobbyScreen #userInfo { text-align: right; }
+.lgTitle { font-size: 32px; font-weight: 800; line-height: 1.25; margin: 4px 0 2px; letter-spacing: -.3px; }
+#lobbyScreen #userInfo { font-size: 12px; color: var(--lg-muted); opacity: 1; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lgBody { padding: 0 calc(var(--gutter) + var(--sar)) 0 calc(var(--gutter) + var(--sal)); }
+
+/* "⋯" menu */
+.lgMoreWrap { position: relative; }
+.lgMenu {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 40; min-width: 210px; display: none;
+  background: var(--lg-surface); color: var(--lg-text); border-radius: 14px; padding: 6px;
+  box-shadow: 0 12px 34px rgba(0,0,0,.28); border: 1px solid var(--lg-sep);
+}
+.lgMenu.open { display: block; animation: menuIn .14s ease-out; }
+.lgMenu button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px;
+  border: 0; background: transparent; color: inherit; font-size: 15px; border-radius: 10px; text-align: right; cursor: pointer;
+}
+.lgMenu button:active, .lgMenu button:hover { background: var(--lg-bar-on); }
+
+/* filter chips */
+.chipRow { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 6px; margin: 0 -4px; scrollbar-width: none; }
+.chipRow::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0; height: 44px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  border: 5px solid transparent; background-clip: padding-box; background-color: var(--lg-surface);
+  color: var(--lg-muted); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.chip.active { background-color: var(--lg-chip-on); color: var(--lg-green-text); }
+.chipCount:empty { display: none; }
+.chipCount { font-size: 12.5px; }
+.chip.chipLink { color: var(--lg-text); }
+
+/* chat list rows */
+#lobbyScreen #chatList {
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; margin: 0; max-height: none; overflow: visible;
+  padding: 0 calc(var(--gutter) + var(--sar) - 14px) 0 calc(var(--gutter) + var(--sal) - 14px);
+}
+#lobbyScreen .chatRow { min-height: 78px; padding: 10px 14px; gap: 12px; border-radius: 14px !important; background: transparent; }
+#lobbyScreen .chatRow:hover { background: var(--lg-bar-on); }
+#lobbyScreen .chatRow:active { background: var(--lg-bar-on); }
+#lobbyScreen .chatRow:not(:last-child)::after { right: 82px; left: 14px; background: var(--lg-sep); }
+#lobbyScreen .chatRowAvatar { width: 56px; height: 56px; font-size: 22px; }
+.chatRowAvatar img, .avImg img, .meAvatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+#lobbyScreen .chatRowName { color: var(--lg-text); font-size: 16.5px; font-weight: 700; }
+#lobbyScreen .chatRowTime { color: var(--lg-muted); font-size: 13px; }
+#lobbyScreen .chatRow.hasUnread .chatRowTime { color: var(--lg-green); font-weight: 700; }
+#lobbyScreen .chatRowBottom { align-items: flex-start; }
+#lobbyScreen .chatRowPreview {
+  color: var(--lg-muted); font-size: 14.5px; line-height: 1.45; white-space: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+#lobbyScreen .chatRow.hasUnread .chatRowPreview { color: var(--lg-muted); }
+#lobbyScreen .chatUnread { background: var(--lg-green); color: #0b0b0b; min-width: 22px; height: 22px; border-radius: 11px; font-size: 12.5px; }
+#lobbyScreen .chatRow.muted .chatUnread { background: #8e8e93; }
+#lobbyScreen .chatRowBadges { padding-top: 2px; gap: 6px; }
+.chatPinIcon .svgi { width: 15px; height: 15px; color: var(--lg-muted); }
+.rowTicks { color: var(--lg-muted); font-weight: 700; letter-spacing: -3px; margin-left: 5px; font-size: 13px; }
+#lobbyScreen .chatListEmpty { color: var(--lg-muted); padding: 40px 16px; text-align: center; font-size: 14px; }
+.chatListEmpty.noIco::before { display: none; }
+#lobbyScreen .chatRowActions { background: var(--lg-surface); border-color: var(--lg-sep); }
+#lobbyScreen .chatRowActions button { background: var(--lg-surface-2); color: var(--lg-text); width: 44px; height: 44px; }
+
+/* section titles + flat lists (calls) */
+.lgH2 { font-size: 22px; font-weight: 800; margin: 22px 0 6px; }
+.lgH2Row { display: flex; align-items: center; justify-content: space-between; }
+.pillBtn { height: 44px; padding: 0 16px; border: 5px solid transparent; background-clip: padding-box; background-color: var(--lg-surface); color: var(--lg-text); border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 16px; }
+.quickRow { display: flex; justify-content: flex-start; gap: 18px; padding: 8px 2px 0; overflow-x: auto; scrollbar-width: none; }
+.quickBtn { display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; color: var(--lg-muted); font-size: 13.5px; cursor: pointer; min-width: 74px; }
+.quickCircle { width: 62px; height: 62px; border-radius: 50%; background: var(--lg-surface); color: var(--lg-text); display: flex; align-items: center; justify-content: center; }
+.quickBtn:active .quickCircle { transform: scale(.93); }
+.flatList { display: flex; flex-direction: column; }
+.pRow { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 0; position: relative; }
+.pRow:not(:last-child)::after { content: ''; position: absolute; bottom: 0; left: 0; right: 62px; height: 1px; background: var(--lg-sep); }
+.avImg { width: 50px; height: 50px; border-radius: 50%; flex-shrink: 0; color: #fff; font-weight: 700; font-size: 20px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pBody { flex: 1; min-width: 0; }
+.pName { font-size: 16.5px; font-weight: 600; color: var(--lg-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pRow.missed .pName { color: var(--lg-red); }
+.pSub { font-size: 13.5px; color: var(--lg-muted); display: flex; align-items: center; gap: 4px; }
+.pSub .dirIco { font-size: 14px; }
+.pSub .onDot { width: 8px; height: 8px; border-radius: 50%; background: var(--lg-green); display: inline-block; }
+.pDate { font-size: 13px; color: var(--lg-muted); flex-shrink: 0; direction: ltr; }
+.pActs { display: flex; gap: 2px; flex-shrink: 0; }
+.pAct { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--lg-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.pAct:active { background: var(--lg-bar-on); }
+.pAct .svgi { width: 23px; height: 23px; }
+
+/* You tab */
+.pillGroup { display: inline-flex; background: var(--lg-surface); border-radius: 999px; padding: 0 4px; }
+.pillGroup button { width: 48px; height: 44px; border: 0; background: transparent; color: var(--lg-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 999px; }
+.pillGroup button:active { background: var(--lg-bar-on); }
+.meBody { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.aboutBubble {
+  position: relative; max-width: min(320px, 86%); margin: 6px auto 14px; padding: 12px 18px; min-height: 44px;
+  background: var(--lg-surface-2); color: var(--lg-text); border: 0; border-radius: 22px; font-size: 16px; line-height: 1.7; cursor: pointer;
+  word-break: break-word;
+}
+.aboutBubble.placeholder { color: var(--lg-muted); }
+.aboutBubble::after { content: ''; position: absolute; bottom: -9px; left: 50%; width: 18px; height: 18px; margin-left: 14px; border-radius: 50%; background: var(--lg-surface-2); }
+.aboutBubble::before { content: ''; position: absolute; bottom: -17px; left: 50%; width: 8px; height: 8px; margin-left: 30px; border-radius: 50%; background: var(--lg-surface-2); }
+.meAvatar {
+  width: 136px; height: 136px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; overflow: hidden;
+  color: #fff; font-size: 54px; font-weight: 800; display: flex; align-items: center; justify-content: center; background: #128c7e;
+}
+.meName { font-size: 28px; font-weight: 800; margin-top: 14px; line-height: 1.3; color: var(--lg-text); }
+.meSub { font-size: 13px; color: var(--lg-muted); margin-top: 2px; direction: ltr; }
+.group { width: 100%; background: var(--lg-group); border-radius: 18px; margin-top: 18px; overflow: hidden; text-align: right; }
+.gRow {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 54px; padding: 0 16px; border: 0;
+  background: transparent; color: var(--lg-text); font-size: 16px; text-align: right; cursor: pointer; position: relative;
+}
+.gRow:not(:last-child)::after { content: ''; position: absolute; bottom: 0; left: 16px; right: 56px; height: 1px; background: var(--lg-sep); }
+.gRow:active:not(.static) { background: var(--lg-bar-on); }
+.gRow.static { cursor: default; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+.gIco { width: 26px; text-align: center; font-size: 19px; flex-shrink: 0; }
+.gTxt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.gTxt strong { font-weight: 600; font-size: 16px; }
+.gTxt small { font-size: 12.5px; color: var(--lg-muted); }
+.sheet .gRow { min-height: 62px; }
+.gRow .chev { width: 20px; height: 20px; color: var(--lg-muted); flex-shrink: 0; }
+.gRow.danger { color: var(--lg-red); }
+.gRow.solo { background: var(--lg-group); border-radius: 16px; margin-top: 14px; }
+.seg { display: inline-flex; background: var(--lg-surface-2); border-radius: 12px; padding: 3px; gap: 2px; }
+.seg button { min-height: 38px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--lg-muted); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.seg button.on { background: var(--lg-bg); color: var(--lg-text); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+
+/* bottom sheets */
+.sheetBackdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 60; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.sheetBackdrop.open { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; margin: 0 auto; max-width: 640px;
+  background: var(--lg-bg); color: var(--lg-text); border-radius: 22px 22px 0 0;
+  padding: 6px 16px calc(18px + var(--sab)); max-height: 88dvh; overflow-y: auto;
+  transform: translateY(105%); transition: transform .25s cubic-bezier(.2,.8,.2,1); box-shadow: 0 -10px 40px rgba(0,0,0,.3);
+}
+body.dark #lobbyScreen .sheet { background: #1c1c1e; --lg-group: #2c2c2e; --lg-surface: #2c2c2e; --lg-surface-2: #3a3a3c; }
+.sheet.open { transform: translateY(0); }
+.sheetGrab { width: 38px; height: 5px; border-radius: 3px; background: var(--lg-sep); margin: 4px auto 8px; }
+.sheetHead { display: flex; align-items: center; justify-content: space-between; font-size: 18px; margin-bottom: 12px; }
+#lobbyScreen #lobbyNewChat { display: flex; flex-direction: row; gap: 8px; margin: 0 0 6px; width: 100%; max-width: none; }
+#lobbyScreen #roomInput { height: 48px; background: var(--lg-surface); color: var(--lg-text); box-shadow: none; border: 0; font-size: 16px; }
+#lobbyScreen #enterRoomBtn { height: 48px; background: var(--lg-green); color: #0b0b0b; }
+.sheet .group { margin-top: 12px; }
+#qrCards .qrShare { margin: 0 0 12px; max-width: none; background: var(--lg-group); border-color: var(--lg-sep); color: var(--lg-text); box-shadow: none; }
+#qrCards .qrShare.flash { box-shadow: 0 0 0 3px var(--lg-green); }
+
+/* floating tab bar (5 slots fit: leave room for a future tab) */
+#tabBar {
+  position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
+  bottom: calc(10px + var(--sab)); width: min(calc(100% - 24px), 520px); height: 66px;
+  display: flex; align-items: stretch; gap: 2px; padding: 5px; border-radius: 33px;
+  background: var(--lg-bar); border: 1px solid var(--lg-sep);
+  -webkit-backdrop-filter: saturate(180%) blur(22px); backdrop-filter: saturate(180%) blur(22px);
+  box-shadow: 0 8px 30px rgba(0,0,0,.22);
+}
+.tabBtn {
+  flex: 1 1 0; min-width: 0; border: 0; background: transparent; color: var(--lg-text); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 28px; font-size: 11.5px; font-weight: 600; touch-action: manipulation; transition: background .15s;
+}
+.tabBtn.active { background: var(--lg-bar-on); color: var(--lg-green-text); }
+.tabIco { position: relative; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
+.tabIco .svgi { width: 25px; height: 25px; }
+.tabIco img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.tabBtn.active .tabIco img { box-shadow: 0 0 0 2px var(--lg-green); }
+.tabBadge { position: absolute; top: -4px; right: -9px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--lg-green); color: #0b0b0b; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid var(--lg-bg); }
+.tabBadge:empty { display: none; }
+.tabLbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+body:has(#callOverlay.active) #tabBar, body:has(#groupCallOverlay.active) #tabBar, body:has(#tvOverlay.open) #tabBar, body:has(.sheet.open) #tabBar { display: none; }
+body:has(#lobbyScreen:not(.hidden)) #toast { bottom: calc(92px + var(--sab)); }
+@media (min-width: 700px) { .lgTitle { font-size: 34px; } }
 </style>
 </head>
 <body>
@@ -1138,42 +1349,142 @@ body.dark #form label.micLabel, body.dark #form button#sendBtn { background: var
   </div>
 </div>
 
-<!-- Lobby -->
+<!-- Lobby (Phase 1b: app shell with bottom tabs) -->
 <div id="lobbyScreen" class="hidden">
-  <div id="lobbyTop" class="lobbyHeader">
-    <div class="lobbyHeadRow">
-      <div class="lobbyTitles">
-        <h3>گفتگوها</h3>
-        <div id="userInfo"></div>
+  <!-- Tab: Chats -->
+  <section class="tabPane active" id="tabChats" data-pane="chats" aria-label="گفتگوها">
+    <div id="lobbyTop" class="lgHead">
+      <div class="lgHeadBar">
+        <span class="lgHeadSpacer"></span>
+        <div class="lgHeadActions">
+          <div class="lgMoreWrap">
+            <button type="button" id="lobbyMoreBtn" class="lgRoundBtn" title="بیشتر" aria-label="بیشتر" aria-haspopup="true" aria-expanded="false"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:3"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+            <div class="lgMenu" id="lobbyMoreMenu" role="menu">
+              <button type="button" id="lobbyAllUsersBtn" role="menuitem"><span>🌍</span>کاربران آنلاین</button>
+              <button type="button" id="lobbyMenuGroups" role="menuitem"><span>👥</span>گروه‌های عمومی</button>
+              <button type="button" id="lobbyProfileBtn" role="menuitem"><span>👤</span>ویرایش پروفایل</button>
+            </div>
+          </div>
+          <button type="button" id="lobbyNewBtn" class="lgRoundBtn green" title="گفتگوی جدید" aria-label="گفتگوی جدید"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
       </div>
-      <div class="lobbyHeadActions">
-        <button id="lobbyAllUsersBtn" class="authBtn secondary lobbyIconBtn" title="کاربران" aria-label="کاربران"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.7 5.7 3.7 9s-1.2 6.3-3.7 9c-2.5-2.7-3.7-5.7-3.7-9S9.5 5.7 12 3z"/></svg></button>
-        <button id="lobbyProfileBtn" class="authBtn secondary lobbyIconBtn" title="پروفایل" aria-label="پروفایل"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/></svg></button>
+      <h1 class="lgTitle">گفتگوها</h1>
+      <div id="userInfo"></div>
+      <div class="chipRow" id="chatChips" role="tablist">
+        <button type="button" class="chip active" data-filter="all">همه</button>
+        <button type="button" class="chip" data-filter="unread">خوانده‌نشده<span class="chipCount" id="chipUnreadCount"></span></button>
+        <button type="button" class="chip" data-filter="pinned">سنجاق‌شده</button>
+        <button type="button" class="chip" data-filter="groups">گروه‌ها</button>
+        <button type="button" class="chip" data-filter="dms">خصوصی</button>
+        <button type="button" class="chip chipLink" id="publicGroupsBtn">🌍 گروه‌های عمومی</button>
       </div>
     </div>
+    <div id="chatList"><div class="chatListEmpty">هنوز چتی نیست — یک اتاق بساز</div></div>
+  </section>
+
+  <!-- Tab: Calls -->
+  <section class="tabPane" id="tabCalls" data-pane="calls" aria-label="تماس‌ها">
+    <div class="lgHead">
+      <div class="lgHeadBar"><span class="lgHeadSpacer"></span>
+        <div class="lgHeadActions">
+          <button type="button" id="callsRefreshBtn" class="lgRoundBtn" title="به‌روزرسانی" aria-label="به‌روزرسانی"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+          <button type="button" id="callsNewBtn" class="lgRoundBtn green" title="تماس جدید" aria-label="تماس جدید"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+      </div>
+      <h1 class="lgTitle">تماس‌ها</h1>
+    </div>
+    <div class="lgBody">
+      <div class="quickRow">
+        <button id="lobbyCallBtn" class="quickBtn" type="button"><span class="quickCircle"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16.4v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 3.6 2 2 0 0 1 3.1 1.5h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L7.1 9.4a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span><span>تماس گرفتن</span></button>
+        <button id="callsVideoQuick" class="quickBtn" type="button"><span class="quickCircle"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></span><span>تماس تصویری</span></button>
+        <button id="callsGroupsQuick" class="quickBtn" type="button"><span class="quickCircle"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg></span><span>گروه‌ها</span></button>
+      </div>
+      <h2 class="lgH2">اخیر</h2>
+      <div id="callHistory" class="flatList"><div class="chatListEmpty noIco">در حال بارگذاری…</div></div>
+      <div class="lgH2Row"><h2 class="lgH2">شروع تماس</h2><button type="button" class="pillBtn" id="callsMoreUsers">بیشتر</button></div>
+      <div id="callUsers" class="flatList"><div class="chatListEmpty noIco">در حال بارگذاری…</div></div>
+    </div>
+  </section>
+
+  <!-- Tab: You -->
+  <section class="tabPane" id="tabYou" data-pane="you" aria-label="شما">
+    <div class="lgHead">
+      <div class="lgHeadBar"><span class="lgHeadSpacer"></span>
+        <div class="pillGroup">
+          <button type="button" id="meQrBtn" aria-label="کد QR اشتراک"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></button>
+          <button type="button" id="meEditBtn" aria-label="ویرایش پروفایل"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="lgBody meBody">
+      <button type="button" class="aboutBubble" id="meAbout" aria-label="ویرایش درباره">—</button>
+      <button type="button" id="meAvatar" class="meAvatar" aria-label="تغییر عکس پروفایل">?</button>
+      <input type="file" id="mePhotoInput" accept="image/*,.heic,.heif,image/heic,image/heif" style="display:none">
+      <div class="meName" id="meName">—</div>
+      <div class="meSub" id="meSub"></div>
+      <div class="group">
+        <button type="button" class="gRow" id="mePhotoBtn"><span class="gIco">📷</span><span class="gTxt">تغییر عکس پروفایل</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="gRow" id="meEditRow"><span class="gIco">✏️</span><span class="gTxt">نام و درباره</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="gRow static"><span class="gIco">🌓</span><span class="gTxt">ظاهر</span>
+          <div class="seg" id="themeSeg" role="radiogroup" aria-label="تم">
+            <button type="button" data-mode="auto" role="radio">خودکار</button>
+            <button type="button" data-mode="light" role="radio">روشن</button>
+            <button type="button" data-mode="dark" role="radio">تیره</button>
+          </div>
+        </div>
+      </div>
+      <div class="group">
+        <button type="button" class="gRow" id="meShareRow"><span class="gIco">🔗</span><span class="gTxt">اشتراک گفتا</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="gRow" id="meApkRow"><span class="gIco">🤖</span><span class="gTxt">اپ اندروید (QR)</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="gRow" id="meUsersRow"><span class="gIco">🌍</span><span class="gTxt">کاربران آنلاین</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      </div>
+      <div class="group">
+        <button id="logoutBtn" class="gRow danger" type="button"><span class="gIco">🚪</span><span class="gTxt">خروج از حساب</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QR sheet (share + APK cards live here) -->
+  <div class="sheetBackdrop" id="qrBackdrop"></div>
+  <div class="sheet" id="qrSheet" role="dialog" aria-label="اشتراک گفتا">
+    <div class="sheetGrab"></div>
+    <div class="sheetHead"><strong>اشتراک گفتا</strong><button type="button" id="qrClose" class="lgRoundBtn" aria-label="بستن">✕</button></div>
+    <div id="qrCards">
+<div class="qrShare lobbyQr meQr">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEICAIAAAAslP2oAAAE/UlEQVR4nO3dMW4kNxRAQcvYwBd07LM59gWdtWMDjwsQIJdsTVUo7M60Rnog0F9sfj3P8xvwf7+fvgC4kTAgCAOCMCAIA4IwIAgDgjAgCAOCMCAIA4IwIAgDgjAgCAPCj9n/8Mdff+64juX+/fuf/Pqq6x+9/sip9x2ZvZ7dn+dus5+bFQOCMCAIA4IwIAgDgjAgCAPC9BxjZNX99Vm776Pv/r5um4fcNm+Zter6rRgQhAFBGBCEAUEYEIQBQRgQls0xRm67L37b3GCV2bnE6Ou7r/Mtn6cVA4IwIAgDgjAgCAOCMCAIA8L2OcZtbnue0u7refvzoE6xYkAQBgRhQBAGBGFAEAYEYUD4uDnG7n0db3nuEz9nxYAgDAjCgCAMCMKAIAwIwoCwfY5x6pyEWav2Rcy+/qfNK97y+2DFgCAMCMKAIAwIwoAgDAjCgLBsjvGW++6n5gm7nwd16t+PvOX3YcSKAUEYEIQBQRgQhAFBGBCEAeHreZ7T1/BL7b5Pv2q/wVvOw/6urBgQhAFBGBCEAUEYEIQBQRgQpvdj7N7PcGpfxMhb5h6zTp0vPns9u3+vRqwYEIQBQRgQhAFBGBCEAUEYEKb3Y5x67tBt+wpOPTfpu56nsXsfizkGLCAMCMKAIAwIwoAgDAjCgLD9fIy3PGdp1fW/Zd/C2993ZNXvmxUDgjAgCAOCMCAIA4IwIAgDwsedjzHr1H30U3Oh257rNct+DNhIGBCEAUEYEIQBQRgQhAFh+/kYs68zcur8jd339d9y/sap+cPI6Hrsx4CNhAFBGBCEAUEYEIQBQRgQtu/H+LT9DCOnzqseue1c7ZFT+0CsGBCEAUEYEIQBQRgQhAFBGBCW7ceYtXv/xu7XGdl9XsRuq+Ybb/l+R6wYEIQBQRgQhAFBGBCEAUEYEJad833qOUhv2T9w23XOOvX8rlNzISsGBGFAEAYEYUAQBgRhQBAGhGVzjJHZ+9+n5gCr3ve28yhOfV+7f+67WTEgCAOCMCAIA4IwIAgDgjAgTM8xTt3/PnUO98ipc69PzVVO7Z/Z/XMcsWJAEAYEYUAQBgRhQBAGBGFAWHY+xu6/1181rzj1d/+n7sfP+rR9LyNWDAjCgCAMCMKAIAwIwoAgDAhfz/NsfYPb9kV82jzhu76vOQYcIAwIwoAgDAjCgCAMCMKAsOx8jFX3uU/t69ht9+dzap/MKrfNl6wYEIQBQRgQhAFBGBCEAUEYELbvx7jN7rnHqXMqZt12zsZus9dvxYAgDAjCgCAMCMKAIAwIwoCw7HyM29x2Dveq19l9bvqs3XOPU/MWKwYEYUAQBgRhQBAGBGFAEAaEZc+V+q7Pa5r1lvnAKqeux/kYcIAwIAgDgjAgCAOCMCAIA8KyOcbIbXOGU+dF7H7f3ftDbjvne/Z1ZlkxIAgDgjAgCAOCMCAIA4IwIGyfY9xm1f3+t+8/ue0cjFPP6RqxYkAQBgRhQBAGBGFAEAYEYUD4uDnGKrfdd5/dR3HqOm87N33EigFBGBCEAUEYEIQBQRgQhAFh+xzju57ncNt+jFPPyzq1P8Q533CAMCAIA4IwIAgDgjAgCAPCsjnG7vMTVpm9/73q3IZZp/ZRnNr/cNu8y4oBQRgQhAFBGBCEAUEYEIQB4et5ntPXANexYkAQBgRhQBAGBGFAEAYEYUAQBgRhQBAGBGFAEAYEYUAQBgRhQPgPArkh+UuXlZgAAAAASUVORK5CYII=" alt="کیوآر کد گفتا" width="132" height="132">
+    <div class="qrShareText"><strong>گفتا را به دوستانت بده</strong><span>این کد را با دوربین گوشی اسکن کنند تا وارد شوند.</span><span class="qrUrl" dir="ltr">ghader387.github.io/gofta</span></div>
+  </div>
+    <div class="qrShare apkShare lobbyQr meQr">
+    <img src="data:image/png;base64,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" alt="QR دانلود اپ اندروید گفتا" width="112" height="112">
+    <div class="qrShareText"><strong>اپ اندروید گفتا</strong><span>با دوربین گوشی اندرویدی اسکن کن و نصب کن</span><span>تماس‌ها حتی وقتی اپ بسته است زنگ می‌خورند.</span><div class="apkBtns"><a class="apkDl" href="https://ghader387.github.io/gofta/gofta.apk" download="gofta.apk" rel="noopener">⬇️ دانلود اپ اندروید</a><button type="button" class="apkQrFull hidden" onclick="window.GoftaAndroid&amp;&amp;window.GoftaAndroid.showApkQr&amp;&amp;window.GoftaAndroid.showApkQr()">📲 نمایش QR تمام‌صفحه</button></div></div>
+  </div>
+    
+    </div>
+    <button type="button" class="gRow solo" id="qrNativeShare"><span class="gIco">📤</span><span class="gTxt">ارسال لینک برای دوستان</span></button>
+  </div>
+
+  <!-- New chat sheet -->
+  <div class="sheetBackdrop" id="newChatBackdrop"></div>
+  <div class="sheet" id="newChatSheet" role="dialog" aria-label="گفتگوی جدید">
+    <div class="sheetGrab"></div>
+    <div class="sheetHead"><strong>گفتگوی جدید</strong><button type="button" id="newChatClose" class="lgRoundBtn" aria-label="بستن">✕</button></div>
     <div id="lobbyNewChat">
       <input id="roomInput" placeholder="نام اتاق جدید یا موجود" maxlength="30" autocomplete="off" autocapitalize="off">
       <button id="enterRoomBtn">ورود / ساخت</button>
     </div>
-  </div>
-  <div class="lobbyBody">
-    <div class="lobbyQuick">
-      <button id="publicGroupsBtn" class="authBtn secondary"><span class="quickIco">🌍</span><span>گروه‌های عمومی</span></button>
-      <button id="lobbyTvBtn" class="authBtn secondary"><span class="quickIco">📺</span><span>تلویزیون زنده</span></button>
-      <button id="lobbyCallBtn" class="authBtn secondary lobbyCallTile" type="button"><span class="quickIco">📞</span><span>تماس با دوستان (بدون ورود به اتاق)</span></button>
+    <div class="group">
+      <button type="button" class="gRow" id="sheetPublicGroups"><span class="gIco">🌍</span><span class="gTxt"><strong>گروه‌های عمومی</strong><small>عضو یک گروه شو یا گروه بساز</small></span></button>
+      <button type="button" class="gRow" id="sheetPrivateChat"><span class="gIco">💬</span><span class="gTxt"><strong>گفتگوی خصوصی</strong><small>با یکی از کاربران آنلاین</small></span></button>
     </div>
-    <div class="lobbySectionLabel">گفتگوهای اخیر</div>
-    <div id="chatList"><div class="chatListEmpty">هنوز چتی نیست — یک اتاق بساز</div></div>
-    <div class="qrShare lobbyQr">
-    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEICAIAAAAslP2oAAAE/UlEQVR4nO3dMW4kNxRAQcvYwBd07LM59gWdtWMDjwsQIJdsTVUo7M60Rnog0F9sfj3P8xvwf7+fvgC4kTAgCAOCMCAIA4IwIAgDgjAgCAOCMCAIA4IwIAgDgjAgCAPCj9n/8Mdff+64juX+/fuf/Pqq6x+9/sip9x2ZvZ7dn+dus5+bFQOCMCAIA4IwIAgDgjAgCAPC9BxjZNX99Vm776Pv/r5um4fcNm+Zter6rRgQhAFBGBCEAUEYEIQBQRgQls0xRm67L37b3GCV2bnE6Ou7r/Mtn6cVA4IwIAgDgjAgCAOCMCAIA8L2OcZtbnue0u7refvzoE6xYkAQBgRhQBAGBGFAEAYEYUD4uDnG7n0db3nuEz9nxYAgDAjCgCAMCMKAIAwIwoCwfY5x6pyEWav2Rcy+/qfNK97y+2DFgCAMCMKAIAwIwoAgDAjCgLBsjvGW++6n5gm7nwd16t+PvOX3YcSKAUEYEIQBQRgQhAFBGBCEAeHreZ7T1/BL7b5Pv2q/wVvOw/6urBgQhAFBGBCEAUEYEIQBQRgQpvdj7N7PcGpfxMhb5h6zTp0vPns9u3+vRqwYEIQBQRgQhAFBGBCEAUEYEKb3Y5x67tBt+wpOPTfpu56nsXsfizkGLCAMCMKAIAwIwoAgDAjCgLD9fIy3PGdp1fW/Zd/C2993ZNXvmxUDgjAgCAOCMCAIA4IwIAgDwsedjzHr1H30U3Oh257rNct+DNhIGBCEAUEYEIQBQRgQhAFh+/kYs68zcur8jd339d9y/sap+cPI6Hrsx4CNhAFBGBCEAUEYEIQBQRgQtu/H+LT9DCOnzqseue1c7ZFT+0CsGBCEAUEYEIQBQRgQhAFBGBCW7ceYtXv/xu7XGdl9XsRuq+Ybb/l+R6wYEIQBQRgQhAFBGBCEAUEYEJad833qOUhv2T9w23XOOvX8rlNzISsGBGFAEAYEYUAQBgRhQBAGhGVzjJHZ+9+n5gCr3ve28yhOfV+7f+67WTEgCAOCMCAIA4IwIAgDgjAgTM8xTt3/PnUO98ipc69PzVVO7Z/Z/XMcsWJAEAYEYUAQBgRhQBAGBGFAWHY+xu6/1181rzj1d/+n7sfP+rR9LyNWDAjCgCAMCMKAIAwIwoAgDAhfz/NsfYPb9kV82jzhu76vOQYcIAwIwoAgDAjCgCAMCMKAsOx8jFX3uU/t69ht9+dzap/MKrfNl6wYEIQBQRgQhAFBGBCEAUEYELbvx7jN7rnHqXMqZt12zsZus9dvxYAgDAjCgCAMCMKAIAwIwoCw7HyM29x2Dveq19l9bvqs3XOPU/MWKwYEYUAQBgRhQBAGBGFAEAaEZc+V+q7Pa5r1lvnAKqeux/kYcIAwIAgDgjAgCAOCMCAIA8KyOcbIbXOGU+dF7H7f3ftDbjvne/Z1ZlkxIAgDgjAgCAOCMCAIA4IwIGyfY9xm1f3+t+8/ue0cjFPP6RqxYkAQBgRhQBAGBGFAEAYEYUD4uDnGKrfdd5/dR3HqOm87N33EigFBGBCEAUEYEIQBQRgQhAFh+xzju57ncNt+jFPPyzq1P8Q533CAMCAIA4IwIAgDgjAgCAPCsjnG7vMTVpm9/73q3IZZp/ZRnNr/cNu8y4oBQRgQhAFBGBCEAUEYEIQB4et5ntPXANexYkAQBgRhQBAGBGFAEAYEYUAQBgRhQBAGBGFAEAYEYUAQBgRhQPgPArkh+UuXlZgAAAAASUVORK5CYII=" alt="کیوآر کد گفتا" width="132" height="132">
-    <div class="qrShareText"><strong>گفتا را به دوستانت بده</strong><span>این کد را با دوربین گوشی اسکن کنند تا وارد شوند.</span><span class="qrUrl" dir="ltr">ghader387.github.io/gofta</span></div>
   </div>
-    <div class="qrShare apkShare lobbyQr">
-    <img src="data:image/png;base64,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" alt="QR دانلود اپ اندروید گفتا" width="112" height="112">
-    <div class="qrShareText"><strong>اپ اندروید گفتا</strong><span>با دوربین گوشی اندرویدی اسکن کن و نصب کن</span><span>تماس‌ها حتی وقتی اپ بسته است زنگ می‌خورند.</span><div class="apkBtns"><a class="apkDl" href="https://ghader387.github.io/gofta/gofta.apk" download="gofta.apk" rel="noopener">⬇️ دانلود اپ اندروید</a><button type="button" class="apkQrFull hidden" onclick="window.GoftaAndroid&amp;&amp;window.GoftaAndroid.showApkQr&amp;&amp;window.GoftaAndroid.showApkQr()">📲 نمایش QR تمام‌صفحه</button></div></div>
-  </div>
-    <button id="logoutBtn" class="authBtn secondary lobbyLogout">خروج از حساب</button>
-  </div>
+
+  <!-- Bottom tab bar -->
+  <nav id="tabBar" aria-label="بخش‌ها">
+    <button type="button" class="tabBtn active" data-tab="chats" aria-label="گفتگوها"><span class="tabIco"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.5L3.5 20.5l1.4-4.5A8.4 8.4 0 1 1 20.5 11.6z"/></svg><span class="tabBadge" id="tabChatsBadge"></span></span><span class="tabLbl">گفتگوها</span></button>
+    <button type="button" class="tabBtn" data-tab="calls" aria-label="تماس‌ها"><span class="tabIco"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16.4v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 3.6 2 2 0 0 1 3.1 1.5h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L7.1 9.4a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span><span class="tabLbl">تماس‌ها</span></button>
+    <button type="button" class="tabBtn" data-tab="tv" id="lobbyTvBtn" aria-label="تلویزیون"><span class="tabIco"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5"/><path d="M8 2.5l4 4 4-4"/></svg></span><span class="tabLbl">تلویزیون</span></button>
+    <button type="button" class="tabBtn" data-tab="you" aria-label="شما"><span class="tabIco" id="tabYouIco"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/></svg></span><span class="tabLbl">شما</span></button>
+  </nav>
 </div>
 
 <!-- Chat -->
@@ -2184,12 +2495,13 @@ function createChatImage(url, { openOnClick = true } = {}) {
 }
 
 // ===================== Theme =====================
-function applyTheme(dark) { document.body.classList.toggle('dark', dark); themeToggle.textContent = dark ? '☀️' : '🌙'; localStorage.setItem('theme', dark ? 'dark' : 'light'); }
+function applyTheme(dark, keepAuto) { document.body.classList.toggle('dark', dark); themeToggle.textContent = dark ? '☀️' : '🌙'; if (keepAuto) localStorage.removeItem('theme'); else localStorage.setItem('theme', dark ? 'dark' : 'light'); try { syncThemeSeg(); } catch (e) {} }
 (function initTheme() {
   const s = localStorage.getItem('theme');
   if (s === 'dark') applyTheme(true);
   else if (s === 'light') applyTheme(false);
-  else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) applyTheme(true);
+  else applyTheme(!!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches), true);
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { if (!localStorage.getItem('theme')) applyTheme(e.matches, true); }); } catch (e) {}
 })();
 
 themeToggle.addEventListener('click', () => applyTheme(!document.body.classList.contains('dark')));
@@ -2741,7 +3053,7 @@ onAuthStateChanged(auth, async user => {
     authScreen.classList.add('hidden');
     if (!chatScreen.classList.contains('active')) lobbyScreen.classList.remove('hidden');
     try { localStorage.setItem('gofta_auth', '1'); } catch (e) {}
-    try { await setDoc(doc(db, 'users', user.uid), { displayName: currentNickname, email: user.email || null, photoURL: user.photoURL || null, provider, lastLogin: Date.now() }, { merge: true }); } catch (e) {}
+    try { await setDoc(doc(db, 'users', user.uid), { displayName: currentNickname, email: user.email || null, provider, lastLogin: Date.now() }, { merge: true }); } catch (e) {}
     // Load profile
     try {
       const snap = await getDoc(doc(db, 'users', user.uid));
@@ -2750,6 +3062,7 @@ onAuthStateChanged(auth, async user => {
     } catch (e) { currentProfile = { displayName: currentNickname, bio: '', photoURL: user.photoURL || null }; }
     renderProfileAvatar();
     subscribeInbox();
+    try { if (document.getElementById('tabCalls').classList.contains('active')) { loadCallHistory(true); loadCallUsers(true); } } catch (e) {}
     if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
     initFCM();
     startGlobalHeartbeat();
@@ -2777,15 +3090,13 @@ function renderProfileAvatar() {
       i.alt = '';
       return i;
     };
-    avatarEl.innerHTML = '';
-    avatarEl.appendChild(mk(currentProfile.photoURL));
     profileAvatarLarge.innerHTML = '';
     profileAvatarLarge.appendChild(mk(currentProfile.photoURL));
   } else {
     const letter = (currentProfile.displayName || 'U').charAt(0).toUpperCase();
-    avatarEl.textContent = letter;
     profileAvatarLarge.innerHTML = `<span id="profileAvatarText">${letter}</span>`;
   }
+  try { renderMe(); } catch (e) {}
 }
 
 
@@ -2890,13 +3201,20 @@ function avatarColor(name) {
 }
 function renderInbox() {
   if (!chatListEl) return;
-  const items = Array.from(inboxCache.values());
+  const all = Array.from(inboxCache.values());
+  const totalUnread = all.reduce((n, c) => n + (c.muted ? 0 : (c.unread > 0 ? 1 : 0)), 0);
+  try { updateUnreadBadges(totalUnread); } catch (e) {}
+  const f = (typeof chatFilter === 'string') ? chatFilter : 'all';
+  const items = all.filter(ch => f === 'unread' ? ch.unread > 0 : f === 'pinned' ? ch.pinned : f === 'groups' ? !isDmRoom(ch.roomId) : f === 'dms' ? isDmRoom(ch.roomId) : true);
   items.sort((a, b) => {
     if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
     return (b.lastTs || 0) - (a.lastTs || 0);
   });
   if (!items.length) {
-    chatListEl.innerHTML = '<div class="chatListEmpty">هنوز چتی نیست — پایین یک اتاق بساز یا وارد شو</div>';
+    const msg = !all.length ? 'هنوز گفتگویی نیست — با دکمه‌ی ➕ یک اتاق بساز یا وارد شو'
+      : f === 'unread' ? 'پیام خوانده‌نشده‌ای نداری' : f === 'pinned' ? 'گفتگوی سنجاق‌شده‌ای نیست — روی یک گفتگو نگه دار و 📌 را بزن'
+      : f === 'groups' ? 'هنوز در گروهی نیستی' : f === 'dms' ? 'گفتگوی خصوصی نداری' : 'چیزی پیدا نشد';
+    chatListEl.innerHTML = `<div class="chatListEmpty">${msg}</div>`;
     return;
   }
   chatListEl.innerHTML = '';
@@ -2904,20 +3222,26 @@ function renderInbox() {
     const row = document.createElement('div');
     row.className = 'chatRow' + (ch.pinned ? ' pinned' : '') + (ch.muted ? ' muted' : '') + (ch.unread > 0 ? ' hasUnread' : '');
     row.dataset.room = ch.roomId;
-    const letter = (ch.title || ch.roomId || '?').charAt(0).toUpperCase();
+    const dm = isDmRoom(ch.roomId);
+    const peer = dm ? peerInfo(dmPeerUid(ch.roomId)) : null;
+    const title = (peer && peer.name) || (dm ? 'گفتگوی خصوصی' : (ch.title || ch.roomId));
+    const letter = (title || '?').charAt(0).toUpperCase();
+    const photo = peer && peer.photo;
     const unread = ch.unread > 0 ? `<span class="chatUnread">${ch.unread > 99 ? '99+' : ch.unread}</span>` : '';
-    const pin = ch.pinned ? '<span class="chatPinIcon">📌</span>' : '';
+    const pin = ch.pinned ? '<span class="chatPinIcon" title="سنجاق‌شده"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 3v2H6v-2l4-3zM12 14v7"/></svg></span>' : '';
     const mute = ch.muted ? '<span class="chatMuteIcon">🔇</span>' : '';
+    const mineLast = currentUser && ch.lastUid === currentUser.uid && ch.lastText && ch.lastText !== 'وارد شدید';
+    const ticks = mineLast ? '<span class="rowTicks">✓✓</span>' : '';
     row.innerHTML = `
-      <div class="chatRowAvatar" style="background:${avatarColor(ch.title || ch.roomId)}">${escapeHtml(letter)}</div>
+      <div class="chatRowAvatar" style="background:${avatarColor(title)}">${photo ? '' : escapeHtml(letter)}</div>
       <div class="chatRowBody">
         <div class="chatRowTop">
-          <span class="chatRowName">${escapeHtml(ch.title || ch.roomId)}</span>
+          <span class="chatRowName">${escapeHtml(title)}</span>
           <span class="chatRowTime">${formatInboxTime(ch.lastTs)}</span>
         </div>
         <div class="chatRowBottom">
-          <span class="chatRowPreview">${escapeHtml(ch.lastText || '—')}</span>
-          <span class="chatRowBadges">${pin}${mute}${unread}</span>
+          <span class="chatRowPreview">${ticks}${escapeHtml(ch.lastText || '—')}</span>
+          <span class="chatRowBadges">${mute}${pin}${unread}</span>
         </div>
       </div>
       <div class="chatRowActions">
@@ -2925,6 +3249,7 @@ function renderInbox() {
         <button type="button" data-act="mute" title="بی‌صدا">${ch.muted ? '🔔' : '🔇'}</button>
         <button type="button" data-act="del" title="حذف از لیست">🗑️</button>
       </div>`;
+    if (photo) { const im = document.createElement('img'); im.src = photo; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.onerror = () => { im.remove(); row.querySelector('.chatRowAvatar').textContent = letter; }; row.querySelector('.chatRowAvatar').appendChild(im); }
     row.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-act]');
       if (btn) {
@@ -2935,6 +3260,7 @@ function renderInbox() {
         else if (act === 'del') removeFromInbox(ch.roomId);
         return;
       }
+      if (row.classList.contains('showActions')) { row.classList.remove('showActions'); return; }
       roomInput.value = ch.roomId;
       enterRoom(ch.roomId);
     });
@@ -2947,6 +3273,7 @@ function renderInbox() {
       touchTimer = setTimeout(() => row.classList.add('showActions'), 500);
     }, { passive: true });
     row.addEventListener('touchend', () => clearTimeout(touchTimer));
+    row.addEventListener('touchmove', () => clearTimeout(touchTimer), { passive: true });
     chatListEl.appendChild(row);
   });
 }
@@ -2988,6 +3315,7 @@ function subscribeInbox() {
             title: d.title || docSnap.id,
             lastText: d.lastText || '',
             lastTs: d.lastTs || 0,
+            lastUid: d.lastUid || null,
             unread: d.unread || 0,
             pinned: !!d.pinned,
             muted: !!d.muted
@@ -3011,7 +3339,7 @@ enterRoomBtn.addEventListener('click', () => enterRoom());
 roomInput.addEventListener('keydown', e => { if (e.key === 'Enter') enterRoom(); });
 
 function enterRoom(forcedRoom) {
-  const room = sanitizeRoom(forcedRoom || roomInput.value);
+  const room = (forcedRoom && /^dm-[A-Za-z0-9_]+$/.test(forcedRoom)) ? forcedRoom : sanitizeRoom(forcedRoom || roomInput.value);
   if (room.length < 3) return showToast('نام اتاق حداقل ۳ کاراکتر');
   currentRoom = room;
   roomInput.value = room;
@@ -3032,6 +3360,7 @@ function enterRoom(forcedRoom) {
   upsertMyChat(room, { title: room, lastText: 'وارد شدید', lastTs: Date.now(), lastUid: currentUser?.uid, lastNickname: currentNickname, bumpUnread: false });
   setTimeout(() => addSystemMessage(`${currentNickname} وارد شد`), 500);
   if (callState.active) endCall();
+  try { updateChatHeader(room); } catch (e) {}
 }
 
 async function restorePendingFromQueue() {
@@ -3853,6 +4182,7 @@ function openPrivateChat(other) {
   messagesEl.innerHTML = ''; seenIds.clear(); roomReadMap = {};
   subscribeMessages(); startPresence(); subscribeMembers();
   restorePendingFromQueue();
+  try { lobbyScreen.classList.add('hidden'); chatScreen.classList.add('active'); updateChatHeader(dmRoomId, other.nickname); } catch (e) {}
 }
 
 // ===================== Export =====================
@@ -3957,7 +4287,7 @@ saveProfileBtn.addEventListener('click', async () => {
       } catch (e) { showToast('⚠️ عکس آپلود نشد'); }
     }
     await setDoc(doc(db, 'users', currentUser.uid), { displayName: newName, bio: newBio, photoURL: photoURL || null, email: currentUser.email || null, updatedAt: Date.now() }, { merge: true });
-    try { await updateProfile(currentUser, { displayName: newName, photoURL: photoURL || null }); } catch (e) {}
+    try { await updateProfile(currentUser, (photoURL && /^https?:/.test(photoURL)) ? { displayName: newName, photoURL } : { displayName: newName }); } catch (e) {}
     currentNickname = newName; currentProfile = { displayName: newName, bio: newBio, photoURL };
     currentAvatarBlob = null; localStorage.setItem('nickname', newName);
     renderProfileAvatar();
@@ -4772,6 +5102,268 @@ document.querySelectorAll('#tvTabs button').forEach(btn => {
 
 
 console.log('✅ چت کامل آماده شد');
+
+// ===================== Phase 1b: app shell (tabs, chips, calls, profile) =====================
+var chatFilter = 'all';
+let callHistLoadedAt = 0, callUsersLoadedAt = 0, callUsersCache = [], callUsersExpanded = false;
+const peerCache = new Map();
+const peerPending = new Set();
+let peerRerenderT = null;
+function isDmRoom(id) { return /^dm-/.test(String(id || '')); }
+function dmPeerUid(id) {
+  const parts = String(id || '').replace(/^dm-/, '').split('_');
+  const me = currentUser && currentUser.uid;
+  return parts.find(p => p && p !== me) || parts[0] || null;
+}
+function rememberPeer(uid, data) {
+  if (!uid || !data) return;
+  peerCache.set(uid, { name: data.displayName || data.name || '', photo: data.photoURL || data.photo || null, lastSeen: data.lastSeen || 0 });
+}
+function peerInfo(uid) {
+  if (!uid) return null;
+  if (peerCache.has(uid)) return peerCache.get(uid);
+  if (!peerPending.has(uid) && currentUser) {
+    peerPending.add(uid);
+    getDoc(doc(db, 'users', uid)).then(snap => {
+      if (snap.exists()) rememberPeer(uid, snap.data()); else peerCache.set(uid, { name: '', photo: null });
+      clearTimeout(peerRerenderT); peerRerenderT = setTimeout(() => { renderInbox(); if (currentRoom && isDmRoom(currentRoom)) updateChatHeader(currentRoom); }, 120);
+    }).catch(() => { peerCache.set(uid, { name: '', photo: null }); });
+  }
+  return null;
+}
+function fillAvatar(el, name, photo) {
+  el.innerHTML = '';
+  const letter = String(name || '?').trim().charAt(0).toUpperCase() || '?';
+  el.style.background = avatarColor(name || '?');
+  if (photo) {
+    const im = document.createElement('img'); im.src = photo; im.alt = ''; im.decoding = 'async'; im.loading = 'lazy';
+    im.onerror = () => { im.remove(); el.textContent = letter; };
+    el.appendChild(im);
+  } else el.textContent = letter;
+}
+function updateChatHeader(roomId, knownName) {
+  if (!avatarEl || !roomId) return;
+  if (isDmRoom(roomId)) {
+    const p = peerInfo(dmPeerUid(roomId));
+    const name = (p && p.name) || knownName || 'کاربر';
+    roomLabel.textContent = name;
+    fillAvatar(avatarEl, name, p && p.photo);
+  } else {
+    fillAvatar(avatarEl, roomId, null);
+  }
+}
+function updateUnreadBadges(n) {
+  const c = document.getElementById('chipUnreadCount'); if (c) c.textContent = n ? ' ' + n.toLocaleString('fa-IR') : '';
+  const b = document.getElementById('tabChatsBadge'); if (b) b.textContent = n ? (n > 99 ? '99+' : n.toLocaleString('fa-IR')) : '';
+}
+function syncThemeSeg() {
+  const seg = document.getElementById('themeSeg'); if (!seg) return;
+  const st = localStorage.getItem('theme'); const mode = st === 'dark' || st === 'light' ? st : 'auto';
+  seg.querySelectorAll('button').forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+}
+function renderMe() {
+  const name = (currentProfile && currentProfile.displayName) || currentNickname || 'کاربر';
+  const photo = currentProfile && currentProfile.photoURL;
+  const av = document.getElementById('meAvatar'); if (av) fillAvatar(av, name, photo);
+  const n = document.getElementById('meName'); if (n) n.textContent = name;
+  const sub = document.getElementById('meSub'); if (sub) sub.textContent = (currentUser && currentUser.email) || 'حساب مهمان';
+  const ab = document.getElementById('meAbout');
+  if (ab) { const bio = (currentProfile && currentProfile.bio) || ''; ab.textContent = bio || 'یک جمله درباره‌ی خودت بنویس…'; ab.classList.toggle('placeholder', !bio); }
+  const ti = document.getElementById('tabYouIco');
+  if (ti) {
+    const old = ti.querySelector('img'); const svg = ti.querySelector('svg');
+    if (photo) { if (!old) { const im = document.createElement('img'); im.alt = ''; ti.appendChild(im); } ti.querySelector('img').src = photo; if (svg) svg.style.display = 'none'; }
+    else { if (old) old.remove(); if (svg) svg.style.display = ''; }
+  }
+}
+
+(function initAppShell() {
+  const $id = (x) => document.getElementById(x);
+  const panes = { chats: $id('tabChats'), calls: $id('tabCalls'), you: $id('tabYou') };
+  let curTab = 'chats';
+  function setTab(t) {
+    if (t === 'tv') return; // TV opens its own overlay (lobbyTvBtn → openTv)
+    if (!panes[t]) t = 'chats';
+    curTab = t;
+    Object.entries(panes).forEach(([k, el]) => el && el.classList.toggle('active', k === t));
+    document.querySelectorAll('#tabBar .tabBtn').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    try { sessionStorage.setItem('gofta_tab', t); } catch (e) {}
+    if (t === 'calls') { loadCallHistory(); loadCallUsers(); }
+    if (t === 'you') { renderMe(); syncThemeSeg(); }
+    if (panes[t]) panes[t].scrollTop = 0;
+  }
+  document.querySelectorAll('#tabBar .tabBtn').forEach(b => b.addEventListener('click', () => { if (b.dataset.tab === curTab && panes[curTab]) { panes[curTab].scrollTo({ top: 0, behavior: 'smooth' }); return; } setTab(b.dataset.tab); }));
+  try { const saved = sessionStorage.getItem('gofta_tab'); if (saved) setTab(saved); } catch (e) {}
+
+  // chips
+  document.querySelectorAll('#chatChips .chip[data-filter]').forEach(c => c.addEventListener('click', () => {
+    chatFilter = c.dataset.filter;
+    document.querySelectorAll('#chatChips .chip[data-filter]').forEach(x => x.classList.toggle('active', x === c));
+    renderInbox();
+  }));
+
+  // sheets
+  function openSheet(id) { const sh = $id(id), bd = $id(id === 'qrSheet' ? 'qrBackdrop' : 'newChatBackdrop'); if (sh) sh.classList.add('open'); if (bd) bd.classList.add('open'); }
+  function closeSheets() { document.querySelectorAll('#lobbyScreen .sheet.open, #lobbyScreen .sheetBackdrop.open').forEach(e => e.classList.remove('open')); closeMenu(); }
+  const menu = $id('lobbyMoreMenu'), moreBtn = $id('lobbyMoreBtn');
+  function closeMenu() { if (menu) menu.classList.remove('open'); if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false'); }
+  if (moreBtn) moreBtn.addEventListener('click', (e) => { e.stopPropagation(); const o = !menu.classList.contains('open'); menu.classList.toggle('open', o); moreBtn.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+  if (menu) menu.addEventListener('click', (e) => { if (e.target.closest('button')) setTimeout(closeMenu, 0); });
+  document.addEventListener('click', (e) => { if (menu && !menu.contains(e.target) && e.target !== moreBtn) closeMenu(); });
+  const click = (id, fn) => { const el = $id(id); if (el) el.addEventListener('click', fn); };
+  click('lobbyNewBtn', () => { openSheet('newChatSheet'); setTimeout(() => { try { roomInput.focus(); } catch (e) {} }, 260); });
+  click('newChatClose', closeSheets); click('newChatBackdrop', closeSheets);
+  click('qrClose', closeSheets); click('qrBackdrop', closeSheets);
+  click('sheetPublicGroups', () => { closeSheets(); publicGroupsBtn.click(); });
+  click('sheetPrivateChat', () => { closeSheets(); lobbyAllUsersBtn.click(); });
+  click('lobbyMenuGroups', () => publicGroupsBtn.click());
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheets(); });
+  // leaving the lobby (entering a chat) closes any open sheet/menu
+  try { new MutationObserver(() => { if (lobbyScreen.classList.contains('hidden')) closeSheets(); }).observe(lobbyScreen, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+
+  // calls tab
+  const openUsers = (msg) => { allUsersModal.classList.add('show'); subscribeAllUsers(); if (msg) showToast(msg); };
+  click('callsNewBtn', () => openUsers('کنار اسم دوستت 📞 یا 📹 را بزن'));
+  click('callsVideoQuick', () => openUsers('برای تماس تصویری کنار اسم دوستت 📹 را بزن'));
+  click('callsGroupsQuick', () => publicGroupsBtn.click());
+  click('callsRefreshBtn', () => { loadCallHistory(true); loadCallUsers(true); });
+  click('callsMoreUsers', () => { callUsersExpanded = !callUsersExpanded; renderCallUsers(); });
+
+  // you tab
+  const openEditor = async (focusBio) => { try { await loadProfile(); } catch (e) {} profileModal.classList.add('show'); if (focusBio) setTimeout(() => { try { profileBioInput.focus(); } catch (e) {} }, 200); };
+  click('meEditBtn', () => openEditor(false));
+  click('meEditRow', () => openEditor(false));
+  click('meAbout', () => openEditor(true));
+  click('meAvatar', () => $id('mePhotoInput').click());
+  click('mePhotoBtn', () => $id('mePhotoInput').click());
+  click('meQrBtn', () => openSheet('qrSheet'));
+  click('meShareRow', () => openSheet('qrSheet'));
+  click('meUsersRow', () => openUsers());
+  click('meApkRow', () => {
+    openSheet('qrSheet');
+    const apk = document.querySelector('#qrCards .apkShare');
+    if (apk) setTimeout(() => { apk.scrollIntoView({ behavior: 'smooth', block: 'center' }); apk.classList.add('flash'); setTimeout(() => apk.classList.remove('flash'), 1600); }, 280);
+  });
+  click('qrNativeShare', async () => {
+    const url = 'https://ghader387.github.io/gofta/';
+    try { if (navigator.share) { await navigator.share({ title: 'گفتا', text: 'بیا در گفتا با هم چت کنیم 👇', url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); showToast('✅ لینک کپی شد'); } catch (e) { showToast(url); }
+  });
+  const seg = $id('themeSeg');
+  if (seg) seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-mode]'); if (!b) return;
+    const m = b.dataset.mode;
+    if (m === 'auto') applyTheme(!!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches), true);
+    else applyTheme(m === 'dark');
+  });
+  syncThemeSeg();
+
+  const photoIn = $id('mePhotoInput');
+  if (photoIn) photoIn.addEventListener('change', async () => {
+    const file = photoIn.files[0]; photoIn.value = '';
+    if (!file || !currentUser) return;
+    if (file.size > 15 * 1024 * 1024) return showToast('عکس خیلی بزرگ است');
+    try {
+      showToast('⏳ در حال ذخیره‌ی عکس…');
+      let blob = file;
+      if (isHeicFile(file)) blob = await convertHeicToWebP(file, { maxSize: 512, quality: 0.8 });
+      const url = await toInlineUrl(blob, { avatar: true, max: 120 * 1024 }); // ~256px JPEG data URL
+      await setDoc(doc(db, 'users', currentUser.uid), { photoURL: url, updatedAt: Date.now() }, { merge: true });
+      currentProfile = { ...currentProfile, photoURL: url };
+      renderProfileAvatar();
+      showToast('✅ عکس پروفایل ذخیره شد');
+    } catch (e) { if (!e || e.message !== 'inline-too-large') showToast('⚠️ ذخیره‌ی عکس ناموفق بود'); }
+  });
+})();
+
+// ---- Calls history (calls/{id}: callerId, calleeId, callerName, calleeName, type, status, answer?, ts) ----
+const PHONE_SVG = '<svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16.4v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 3.6 2 2 0 0 1 3.1 1.5h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L7.1 9.4a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
+const VIDEO_SVG = '<svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg>';
+function callDateLabel(ts) {
+  if (!ts) return '';
+  const d = new Date(ts), now = new Date();
+  if (d.toDateString() === now.toDateString()) return formatTime(ts);
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'دیروز';
+  return d.toLocaleDateString('fa-IR', { year: 'numeric', month: 'numeric', day: 'numeric' });
+}
+function mkPersonRow({ uid, name, photo, sub, subClass, date, missed, actions }) {
+  const row = document.createElement('div'); row.className = 'pRow' + (missed ? ' missed' : '');
+  const av = document.createElement('div'); av.className = 'avImg'; fillAvatar(av, name, photo); row.appendChild(av);
+  const body = document.createElement('div'); body.className = 'pBody';
+  body.innerHTML = `<div class="pName">${escapeHtml(name)}</div>` + (sub ? `<div class="pSub ${subClass || ''}">${sub}</div>` : '');
+  row.appendChild(body);
+  if (date) { const dt = document.createElement('span'); dt.className = 'pDate'; dt.textContent = date; row.appendChild(dt); }
+  const acts = document.createElement('div'); acts.className = 'pActs';
+  actions.forEach(([svg, label, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pAct'; b.innerHTML = svg; b.title = label; b.setAttribute('aria-label', label); b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); acts.appendChild(b); });
+  row.appendChild(acts);
+  return row;
+}
+async function loadCallHistory(force) {
+  const el = document.getElementById('callHistory'); if (!el || !currentUser) return;
+  if (!force && Date.now() - callHistLoadedAt < 30000) return;
+  callHistLoadedAt = Date.now();
+  const uid = currentUser.uid;
+  try {
+    const [out, inc] = await Promise.all([
+      getDocs(query(collection(db, 'calls'), where('callerId', '==', uid))),
+      getDocs(query(collection(db, 'calls'), where('calleeId', '==', uid)))
+    ]);
+    const list = [];
+    out.forEach(d => list.push({ id: d.id, ...d.data() }));
+    inc.forEach(d => { if (!list.some(x => x.id === d.id)) list.push({ id: d.id, ...d.data() }); });
+    list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    if (!list.length) { el.innerHTML = '<div class="chatListEmpty noIco">هنوز تماسی نداشتی</div>'; return; }
+    el.innerHTML = '';
+    list.slice(0, 40).forEach(c => {
+      const outgoing = c.callerId === uid;
+      const otherId = outgoing ? c.calleeId : c.callerId;
+      const cached = peerCache.get(otherId);
+      const name = (cached && cached.name) || (outgoing ? c.calleeName : c.callerName) || 'کاربر';
+      const answered = !!c.answer || c.status === 'accepted';
+      const missed = !outgoing && !answered;
+      const kind = c.type === 'video' ? '📹 ' : '';
+      const sub = outgoing ? `${kind}خروجی <span class="dirIco">↗</span>` : missed ? `${kind}بی‌پاسخ <span class="dirIco">↙</span>` : `${kind}ورودی <span class="dirIco">↙</span>`;
+      const type = c.type === 'video' ? 'video' : 'voice';
+      el.appendChild(mkPersonRow({ uid: otherId, name, photo: cached && cached.photo, sub, date: callDateLabel(c.ts), missed,
+        actions: [[type === 'video' ? VIDEO_SVG : PHONE_SVG, 'تماس دوباره', () => startCall({ id: otherId, nickname: name }, type)]] }));
+      if (!cached) peerInfo(otherId);
+    });
+  } catch (e) {
+    console.warn('[Calls] history', e);
+    el.innerHTML = '<div class="chatListEmpty noIco">تاریخچه‌ی تماس در دسترس نیست — از «شروع تماس» استفاده کن</div>';
+  }
+}
+async function loadCallUsers(force) {
+  const el = document.getElementById('callUsers'); if (!el || !currentUser) return;
+  if (!force && Date.now() - callUsersLoadedAt < 30000) { renderCallUsers(); return; }
+  callUsersLoadedAt = Date.now();
+  try {
+    const snap = await getDocs(collection(db, 'users'));
+    const arr = [];
+    snap.forEach(d => { const u = { uid: d.id, ...d.data() }; rememberPeer(d.id, u); if (u.uid === currentUser.uid || (typeof isBlocked === 'function' && isBlocked(u.uid))) return; if (!u.displayName) return; arr.push(u); });
+    arr.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+    callUsersCache = arr;
+    renderCallUsers();
+    renderInbox();
+  } catch (e) { el.innerHTML = '<div class="chatListEmpty noIco">فهرست کاربران بارگذاری نشد</div>'; }
+}
+function renderCallUsers() {
+  const el = document.getElementById('callUsers'); if (!el) return;
+  const more = document.getElementById('callsMoreUsers');
+  if (!callUsersCache.length) { el.innerHTML = '<div class="chatListEmpty noIco">کاربر دیگری نیست</div>'; if (more) more.style.display = 'none'; return; }
+  const shown = callUsersExpanded ? callUsersCache.slice(0, 150) : callUsersCache.slice(0, 8);
+  if (more) { more.style.display = callUsersCache.length > 8 ? '' : 'none'; more.textContent = callUsersExpanded ? 'کمتر' : 'بیشتر'; }
+  el.innerHTML = '';
+  const now = Date.now();
+  shown.forEach(u => {
+    const online = u.lastSeen && (now - u.lastSeen) < 90000;
+    const name = u.displayName || 'کاربر';
+    el.appendChild(mkPersonRow({ uid: u.uid, name, photo: u.photoURL, sub: online ? '<span class="onDot"></span> آنلاین' : '',
+      actions: [[PHONE_SVG, 'تماس صوتی', () => startCall({ id: u.uid, nickname: name }, 'voice')], [VIDEO_SVG, 'تماس تصویری', () => startCall({ id: u.uid, nickname: name }, 'video')]] }));
+  });
+}
+
 </script>
 </body>
 </html>
