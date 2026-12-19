@@ -5287,17 +5287,20 @@ function renderCallUsers() {
     return out;
   }
   function build(parsed) {
-    var list = [], seen = {};
+    var list = [], seen = {}, byName = {};
     parsed.forEach(function (p) {
       var b = null;
       for (var j = 0; j < BUILTIN.length; j++) {
         var c = BUILTIN[j];
         if (c.urls.indexOf(p.url) >= 0 || c.en.toLowerCase() === String(p.name).toLowerCase()) { b = c; break; }
       }
+      var nk = String(p.name).replace(/\s*\(پشتیبان\)\s*$/, '').trim().toLowerCase();
+      if (!b && byName[nk]) { if (byName[nk].urls.indexOf(p.url) < 0) byName[nk].urls.push(p.url); return; }
       var id = b ? b.id : ('m' + hashStr(p.url));
       if (seen[id]) return; seen[id] = 1;
       var urls = [p.url]; if (b) b.urls.forEach(function (u) { if (urls.indexOf(u) < 0) urls.push(u); });
-      list.push({ id: id, name: b ? b.name : p.name, en: p.name, logo: p.logo || '', group: groupFa(p.group || (b && b.group)), urls: urls, hls: /\.m3u8(\?|$)/i.test(p.url) });
+      var ch = { id: id, name: b ? b.name : p.name, en: p.name, logo: p.logo || '', group: groupFa(p.group || (b && b.group)), urls: urls, hls: /\.m3u8(\?|$)/i.test(p.url) };
+      list.push(ch); byName[nk] = ch; byName[String(ch.name).toLowerCase()] = ch;
     });
     return list;
   }
