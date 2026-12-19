@@ -968,6 +968,122 @@ body.dark .qrShare{background:#1b2730;border-color:rgba(255,255,255,.08);color:#
 body.android-app .apkDl{display:none}
 .inviteKeyNote{font-size:12px;line-height:1.8;margin:0 0 8px;opacity:.8}
 .lobbyQuick .lobbyCallTile{grid-column:1/-1}
+
+/* ==========================================================
+   Phase 1 — WhatsApp-style polish (overrides only)
+   ========================================================== */
+:root {
+  --bg-top: #075e54;
+  --brand: #128c7e;
+  --brand-dark: #075e54;
+  --tint: #128c7e;
+  --bg: #ece5dd;
+  --bg-msg: #ffffff;
+  --bg-msg-me: #dcf8c6;
+  --wa-green: #25d366;
+  --wa-send: #128c7e;
+  --wa-chip: #e1f3fb;
+  --wa-chip-text: #54656f;
+  --wa-tick-read: #34b7f1;
+}
+body.dark {
+  --wa-send: #00a884;
+  --wa-chip: #182229;
+  --wa-chip-text: #8696a0;
+  --wa-tick-read: #53bdeb;
+}
+/* top bars */
+#topBar, #lobbyTop.lobbyHeader { background: var(--bg-top); }
+#topBar { box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+
+/* chat wallpaper */
+#messages { background-color: var(--bg); gap: 2px; }
+
+/* bubbles */
+.msg:not(.system) {
+  border-radius: 8px; padding: 6px 9px 3px; margin-top: 2px;
+  box-shadow: 0 1px .5px rgba(11,20,26,.13);
+}
+.msg:not(.me):not(.system) { background: var(--bg-msg); }
+.msg.me { background: var(--bg-msg-me); }
+/* first bubble of a run gets a tail and a bit more space */
+.msg:not(.system)::before {
+  content: ''; position: absolute; top: 0; width: 0; height: 0; pointer-events: none;
+  border-top: 10px solid var(--bg-msg);
+}
+.msg:not(.me):not(.system)::before { right: -7px; border-right: 8px solid transparent; }
+.msg.me::before { left: -7px; border-top-color: var(--bg-msg-me); border-left: 8px solid transparent; }
+.msg:not(.me):not(.system) { border-top-right-radius: 0; }
+.msg.me { border-top-left-radius: 0; }
+.msg:not(.system) { margin-top: 7px; }
+.msg.me + .msg.me,
+.msg:not(.me):not(.system) + .msg:not(.me):not(.system) { margin-top: 2px; }
+.msg.me + .msg.me::before,
+.msg:not(.me):not(.system) + .msg:not(.me):not(.system)::before { display: none; }
+.msg.me + .msg.me { border-top-left-radius: 8px; }
+.msg:not(.me):not(.system) + .msg:not(.me):not(.system) { border-top-right-radius: 8px; }
+.msg.pending-media::before { display: none; }
+
+/* time + ticks, small at the bottom corner inside the bubble */
+.msg .time {
+  font-size: 11px; line-height: 1.2; margin-top: 2px; margin-bottom: 1px;
+  justify-content: flex-start; gap: 3px; color: var(--text-muted);
+}
+.msg.me .time { color: rgba(17,27,33,.45); }
+body.dark .msg.me .time { color: rgba(233,237,239,.6); }
+.msg .tick { font-size: 13px; letter-spacing: -3px; margin-left: 3px; margin-right: 1px; color: #8696a0; font-weight: 600; }
+.msg .tick.read { color: var(--wa-tick-read); }
+.msg .tick.pendingTick { font-size: 10px; letter-spacing: 0; opacity: .7; }
+
+/* day separator chips */
+.daySep { align-self: center; margin: 10px 0 4px; display: flex; justify-content: center; pointer-events: none; }
+.daySep span {
+  background: var(--wa-chip); color: var(--wa-chip-text);
+  font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: 8px;
+  box-shadow: 0 1px .5px rgba(11,20,26,.13);
+}
+.msg.system { border-radius: 8px; background: var(--wa-chip); color: var(--wa-chip-text); }
+body.dark .msg.system { background: var(--wa-chip); }
+
+/* chat list rows */
+#chatList { overflow: hidden; }
+.chatRow { padding: 10px 14px; min-height: 72px; border-bottom: none; gap: 14px; }
+.chatRow:not(:last-child)::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 78px; height: 1px; background: var(--border);
+}
+.chatRowAvatar {
+  width: 50px; height: 50px; font-size: 20px; font-weight: 700; color: #fff;
+  background: #128c7e; text-shadow: 0 1px 1px rgba(0,0,0,.12);
+}
+.chatRowName { font-weight: 700; font-size: 16px; }
+.chatRowTop { align-items: baseline; }
+.chatRowTime { font-size: 12px; }
+.chatRowBottom { margin-top: 3px; }
+.chatRowPreview { font-size: 14px; }
+.chatRow.hasUnread .chatRowTime { color: var(--wa-green); font-weight: 700; }
+.chatRow.hasUnread .chatRowPreview { color: var(--text); }
+.chatUnread { background: var(--wa-green); min-width: 21px; height: 21px; border-radius: 11px; font-size: 12px; padding: 0 6px; }
+.chatRow.muted .chatUnread { background: #8696a0; }
+.chatRow.pinned { background: transparent; }
+.chatRow:hover { background: var(--surface-2); }
+
+/* input bar */
+#form { background: transparent; padding-top: 6px; }
+#chatScreen #form { background: var(--bg); }
+.composer { background: var(--surface); border-radius: 24px; min-height: 48px; box-shadow: 0 1px .5px rgba(11,20,26,.13); }
+#form .composer input[type=text] { height: 48px; }
+#form label.micLabel, #form button#sendBtn {
+  width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+  background: var(--wa-send); color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+body.dark #form label.micLabel, body.dark #form button#sendBtn { background: var(--wa-send); color: #fff; }
+#form label.micLabel:hover { color: #fff; filter: brightness(1.05); }
+#form label.micLabel .svgi { width: 22px; height: 22px; }
+/* WhatsApp behaviour: mic when the field is empty, send when there is text */
+@supports selector(:has(a)) {
+  #form:has(#text:placeholder-shown) #sendBtn { display: none; }
+  #form:not(:has(#text:placeholder-shown)) label.micLabel { display: none; }
+}
 </style>
 </head>
 <body>
@@ -1462,7 +1578,7 @@ let unsubscribeInbox = null;
 let inboxCache = new Map(); // roomId -> data
 let unsubscribeMessages = null, unsubscribeMembers = null, unsubscribeAllUsers = null, unsubscribeIncomingCalls = null, unsubscribeRoomMeta = null;
 let roomMeta = { createdBy: null, admins: [], pinned: null };
-let presenceInterval = null, lastReadUpdate = 0;
+let presenceInterval = null, lastReadUpdate = 0, roomReadMap = {}, lastReadWrittenTs = 0;
 let mediaRecorder = null, recordedChunks = [], recordingStartTs = 0, recordingTimerInterval = null;
 let seenIds = new Set();
 let currentReplyTo = null;
@@ -2766,6 +2882,12 @@ async function removeFromInbox(roomId) {
   } catch (e) { showToast('خطا در حذف'); }
 }
 
+const AVATAR_COLORS = ['#e57373','#f06292','#ba68c8','#9575cd','#7986cb','#4fc3f7','#4db6ac','#81c784','#aed581','#ffb74d','#ff8a65','#a1887f','#90a4ae','#26a69a','#5c6bc0','#ec407a'];
+function avatarColor(name) {
+  const s = String(name || '?'); let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
 function renderInbox() {
   if (!chatListEl) return;
   const items = Array.from(inboxCache.values());
@@ -2780,14 +2902,14 @@ function renderInbox() {
   chatListEl.innerHTML = '';
   items.forEach(ch => {
     const row = document.createElement('div');
-    row.className = 'chatRow' + (ch.pinned ? ' pinned' : '') + (ch.muted ? ' muted' : '');
+    row.className = 'chatRow' + (ch.pinned ? ' pinned' : '') + (ch.muted ? ' muted' : '') + (ch.unread > 0 ? ' hasUnread' : '');
     row.dataset.room = ch.roomId;
     const letter = (ch.title || ch.roomId || '?').charAt(0).toUpperCase();
     const unread = ch.unread > 0 ? `<span class="chatUnread">${ch.unread > 99 ? '99+' : ch.unread}</span>` : '';
     const pin = ch.pinned ? '<span class="chatPinIcon">📌</span>' : '';
     const mute = ch.muted ? '<span class="chatMuteIcon">🔇</span>' : '';
     row.innerHTML = `
-      <div class="chatRowAvatar">${letter}</div>
+      <div class="chatRowAvatar" style="background:${avatarColor(ch.title || ch.roomId)}">${escapeHtml(letter)}</div>
       <div class="chatRowBody">
         <div class="chatRowTop">
           <span class="chatRowName">${escapeHtml(ch.title || ch.roomId)}</span>
@@ -2936,7 +3058,7 @@ leaveBtn.addEventListener('click', async () => {
   if (presenceInterval) clearInterval(presenceInterval);
   if (currentUser && currentRoom) {
     try { await addSystemMessage(`${currentNickname} خارج شد`); } catch (e) {}
-    try { await deleteDoc(doc(db, 'rooms', currentRoom, 'presence', currentUser.uid)); } catch (e) {}
+    try { await setDoc(doc(db, 'rooms', currentRoom, 'presence', currentUser.uid), { lastSeen: 0, typing: false }, { merge: true }); } catch (e) {}
   }
   currentRoom = '';
   chatScreen.classList.remove('active');
@@ -2993,7 +3115,37 @@ function notifyNewMessage(data) {
   try { const n = new Notification(data.nickname || 'پیام جدید', { body, icon: './icon.svg', tag: data.id }); n.onclick = () => { window.focus(); n.close(); }; } catch (e) {}
 }
 
+// ===================== Day separators (WhatsApp-style chips) =====================
+function _dayKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+function _dayLabel(ts) {
+  const d = new Date(ts), now = new Date();
+  const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startD = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diff = Math.round((startToday - startD) / 86400000);
+  if (diff === 0) return 'امروز';
+  if (diff === 1) return 'دیروز';
+  try {
+    if (diff > 1 && diff < 7) return d.toLocaleDateString('fa-IR', { weekday: 'long' });
+    return d.toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' });
+  } catch (e) { return d.toLocaleDateString(); }
+}
+function maybeInsertDaySep(ts) {
+  try {
+    if (!ts || !messagesEl) return;
+    const key = _dayKey(ts);
+    const seps = messagesEl.getElementsByClassName('daySep');
+    const last = seps.length ? seps[seps.length - 1] : null;
+    if (last && last.dataset.day === key) return;
+    const sep = document.createElement('div');
+    sep.className = 'daySep'; sep.dataset.day = key;
+    const chip = document.createElement('span'); chip.textContent = _dayLabel(ts);
+    sep.appendChild(chip);
+    messagesEl.appendChild(sep);
+  } catch (e) {}
+}
+
 function renderMessage(data, mine) {
+  maybeInsertDaySep(data.ts);
   if (data.type === 'system') {
     const div = document.createElement('div');
     div.className = 'msg system'; div.dataset.msgId = data.id; div.textContent = data.systemText || '';
@@ -3408,15 +3560,18 @@ function startPresence() {
   if (presenceInterval) clearInterval(presenceInterval);
   const update = () => setDoc(doc(db, 'rooms', currentRoom, 'presence', currentUser.uid), { nickname: currentNickname, lastSeen: Date.now() }, { merge: true }).catch(() => {});
   update(); presenceInterval = setInterval(update, DataSaver.presenceMs());
-  window.addEventListener('beforeunload', () => { if (currentUser && currentRoom) deleteDoc(doc(db, 'rooms', currentRoom, 'presence', currentUser.uid)).catch(() => {}); });
+  if (!window._goftaUnloadHooked) { window._goftaUnloadHooked = true; window.addEventListener('beforeunload', () => { if (currentUser && currentRoom) setDoc(doc(db, 'rooms', currentRoom, 'presence', currentUser.uid), { lastSeen: 0, typing: false }, { merge: true }).catch(() => {}); }); }
 }
 
 function subscribeMembers() {
   if (unsubscribeMembers) unsubscribeMembers();
+  roomReadMap = {};
   unsubscribeMembers = onSnapshot(collection(db, 'rooms', currentRoom, 'presence'), snapshot => {
     const now = Date.now(), members = [];
+    roomReadMap = {};
     snapshot.forEach(d => {
       const m = d.data();
+      if (m && m.lastReadTs) roomReadMap[d.id] = m.lastReadTs;
       if (now - (m.lastSeen || 0) < 90000) {
         members.push({ id: d.id, ...m });
         if (m.typing && m.typingTs && now - m.typingTs < 4000) typingUsers.set(d.id, { name: m.nickname || 'کاربر', ts: m.typingTs });
@@ -3633,24 +3788,38 @@ async function adminDeleteMessage(id) {
 
 
 // ===================== Read receipts =====================
+// newest message from someone else currently rendered
+function _newestOtherTs() {
+  let max = 0;
+  const els = messagesEl.querySelectorAll('.msg[data-ts]:not(.me)');
+  for (const el of els) { const t = parseInt(el.dataset.ts || '0'); if (t > max) max = t; }
+  return max;
+}
+let _lastReadRoom = '';
 async function updateLastRead() {
   if (!currentRoom || !currentUser) return;
+  if (_lastReadRoom !== currentRoom) { _lastReadRoom = currentRoom; lastReadWrittenTs = 0; }
+  const newest = _newestOtherTs();
+  // cheap: write only when there is a newer incoming message than what we already marked read
+  if (!newest || newest <= lastReadWrittenTs) return;
   const now = Date.now(); if (now - lastReadUpdate < 1000) return; lastReadUpdate = now;
-  try { await setDoc(doc(db, 'rooms', currentRoom, 'presence', currentUser.uid), { lastReadTs: now }, { merge: true }); } catch (e) {}
+  const val = Math.max(now, newest);
+  try { await setDoc(doc(db, 'rooms', currentRoom, 'presence', currentUser.uid), { lastReadTs: val }, { merge: true }); lastReadWrittenTs = newest; } catch (e) {}
 }
-setInterval(() => { if (document.hasFocus() && currentRoom && currentUser) updateLastRead(); }, 3000);
+setInterval(() => { if (document.hasFocus() && document.visibilityState !== 'hidden' && currentRoom && currentUser) updateLastRead(); }, 3000);
 messagesEl.addEventListener('scroll', () => { if (messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 100) updateLastRead(); });
 
 function isMessageRead(ts) {
-  if (!roomMembers.length) return false;
-  const others = roomMembers.filter(m => m.id !== currentUser?.uid);
+  // uses every presence doc of the room (online or not), so a read stays read after the reader leaves
+  const others = Object.keys(roomReadMap).filter(id => id !== currentUser?.uid);
   if (!others.length) return false;
-  return others.every(m => (m.lastReadTs || 0) >= ts);
+  return others.every(id => (roomReadMap[id] || 0) >= ts);
 }
 function refreshReadTicks() {
   document.querySelectorAll('.msg.me').forEach(el => {
     const ts = parseInt(el.dataset.ts || '0'); if (!ts) return;
     const tick = el.querySelector('.tick'); if (!tick) return;
+    if (el.classList.contains('pending')) { tick.className = 'tick pendingTick'; tick.textContent = '🕓'; tick.title = 'در صف ارسال'; return; }
     const read = isMessageRead(ts);
     tick.className = 'tick' + (read ? ' read' : '');
     tick.textContent = read ? '✓✓' : '✓';
@@ -3681,7 +3850,7 @@ function openPrivateChat(other) {
   if (presenceInterval) clearInterval(presenceInterval);
   currentRoom = dmRoomId;
   roomLabel.textContent = 'چت با ' + other.nickname;
-  messagesEl.innerHTML = ''; seenIds.clear();
+  messagesEl.innerHTML = ''; seenIds.clear(); roomReadMap = {};
   subscribeMessages(); startPresence(); subscribeMembers();
   restorePendingFromQueue();
 }
