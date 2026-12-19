@@ -3963,13 +3963,14 @@ async function startCall(other, type) {
   try {
     const constraints = {
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      video: type === 'video' ? { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: currentFacingMode } : false
+      video: type === 'video' ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 }, facingMode: currentFacingMode } : false
     };
     const localStream = await navigator.mediaDevices.getUserMedia(constraints);
     const callId = `${currentUser.uid}_${other.id}_${Date.now()}`;
     const callRef = doc(db, 'calls', callId);
     const pc = new RTCPeerConnection(ICE_SERVERS);
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    tuneVideoSender(pc);
     pc.onicecandidate = e => { if (e.candidate) setDoc(doc(collection(db, 'calls', callId, 'callerCandidates')), e.candidate.toJSON()).catch(() => {}); };
     pc.ontrack = e => {
       if (!callState.remoteStream) callState.remoteStream = new MediaStream();
@@ -4027,11 +4028,12 @@ rejectCallBtn.addEventListener('click', async () => { const c = callState.incomi
 acceptCallBtn.addEventListener('click', async () => {
   const call = callState.incomingCallData; if (!call) return; hideIncomingCall();
   try {
-    const constraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: call.type === 'video' ? { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: currentFacingMode } : false };
+    const constraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: call.type === 'video' ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 }, facingMode: currentFacingMode } : false };
     const localStream = await navigator.mediaDevices.getUserMedia(constraints);
     const callRef = doc(db, 'calls', call.id);
     const pc = new RTCPeerConnection(ICE_SERVERS);
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    tuneVideoSender(pc);
     pc.onicecandidate = e => { if (e.candidate) setDoc(doc(collection(db, 'calls', call.id, 'calleeCandidates')), e.candidate.toJSON()).catch(() => {}); };
     pc.ontrack = e => { if (!callState.remoteStream) callState.remoteStream = new MediaStream(); e.streams[0].getTracks().forEach(t => callState.remoteStream.addTrack(t)); attachRemoteMedia(callState.remoteStream); if (call.type === 'video') { callAvatar.classList.remove('show'); remoteVideo.style.display = 'block'; } };
     pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected') { stopRingtone(); callState.connected = true; callAvatarStatus.textContent = 'وصل شد ✅'; if (!callState.startTime) startCallTimer(); } else if (pc.connectionState === 'failed') { showToast('اتصال برقرار نشد — سرور TURN لازم است'); endCall(); } else if (pc.connectionState === 'disconnected') { setTimeout(() => { if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') { showToast('اتصال قطع شد'); endCall(); } }, 6000); } };
@@ -4055,6 +4057,11 @@ acceptCallBtn.addEventListener('click', async () => {
   } catch (err) { alert('خطا: ' + err.message); }
 });
 
+function tuneVideoSender(pc) {
+  // برای اینترنت ضعیف: روان بودن مهم‌تر از وضوح؛ بیت‌ریت ثابت و معقول
+  const apply = () => { try { pc.getSenders().forEach(sn => { const t = sn.track; if (!t || t.kind !== 'video') return; try { t.contentHint = 'motion'; } catch (e) {} const p = sn.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].maxBitrate = 700000; p.encodings[0].maxFramerate = 24; p.degradationPreference = 'maintain-framerate'; sn.setParameters(p).catch(() => {}); }); } catch (e) {} };
+  apply(); setTimeout(apply, 4000); setTimeout(apply, 10000);
+}
 function attachRemoteMedia(stream) {
   // صدا از یک <audio> جدا پخش می‌شود؛ iOS صدای ویدیوی پنهان (تماس صوتی) را پخش نمی‌کند
   const ra = document.getElementById('remoteAudio');
