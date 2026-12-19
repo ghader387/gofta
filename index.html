@@ -2416,8 +2416,7 @@ function updateE2eBar() {
   const bar = document.getElementById('e2eBar');
   const st = document.getElementById('e2eStatus');
   if (!bar || !st) return;
-  if (!currentRoom) { bar.classList.remove('show'); return; }
-  bar.classList.add('show');
+  bar.classList.remove('show'); return;
   const pass = E2E.getPassphrase(currentRoom);
   const short = pass ? (pass.slice(0, 4) + '…') : '—';
   st.textContent = '🔒 E2E فعال — رمز محلی: ' + short + ' (با دوستان یکسان کنید)';
@@ -3141,12 +3140,13 @@ form.addEventListener('submit', async e => {
   const plain = textInput.value.trim();
   if (!plain || !currentRoom || !currentUser) return;
   textInput.value = '';
-  const msgData = { uid: currentUser.uid, nickname: currentNickname, ts: Date.now(), e2e: true };
+  const msgData = { uid: currentUser.uid, nickname: currentNickname, ts: Date.now() };
   try {
-    const enc = await E2E.encryptText(currentRoom, plain);
+    // رمز اتاق برداشته شد: پیام‌ها ساده ذخیره می‌شوند تا روی همه گوشی‌ها خوانده شوند
+    msgData.text = plain;
+    if (false) { const enc = await E2E.encryptText(currentRoom, plain);
     msgData.ciphertext = enc.ciphertext;
-    msgData.iv = enc.iv;
-    // متن خام عمداً ذخیره نمی‌شود
+    msgData.iv = enc.iv; }
   } catch (encErr) {
     console.warn('E2E encrypt failed, fallback plain', encErr);
     msgData.text = plain;
