@@ -4061,8 +4061,9 @@ function attachRemoteMedia(stream) {
   if (window.GoftaAndroid) {
     // اندروید (WebView): صدا و تصویر از خود ویدیو پخش شود
     if (ra) { try { ra.pause(); } catch (e) {} ra.srcObject = null; }
-    remoteVideo.muted = false; remoteVideo.volume = 1; remoteVideo.srcObject = stream;
-    remoteVideo.play().catch(() => { remoteVideo.muted = true; remoteVideo.play().catch(() => {}); showToast('🔊 برای صدا یک بار روی صفحه تماس بزن'); });
+    remoteVideo.muted = false; remoteVideo.volume = 1;
+    if (remoteVideo.srcObject !== stream) remoteVideo.srcObject = stream;
+    remoteVideo.play().catch(err => { if (err && err.name === 'NotAllowedError') { remoteVideo.muted = true; remoteVideo.play().catch(() => {}); showToast('🔊 برای صدا یک بار روی صفحه تماس بزن'); } });
     return;
   }
   remoteVideo.muted = true; remoteVideo.srcObject = stream; remoteVideo.play().catch(() => {});
@@ -4073,7 +4074,7 @@ let speakerOn = false;
 function androidCallAudio(start) {
   try {
     if (!window.GoftaAndroid || !window.GoftaAndroid.callAudioStart) return;
-    if (start) { speakerOn = true; window.GoftaAndroid.callAudioStart(speakerOn); const sb = document.getElementById('speakerBtn'); if (sb) { sb.style.display = 'flex'; sb.textContent = speakerOn ? '🔊' : '🔈'; } }
+    if (start) { speakerOn = (callState.type === 'video'); window.GoftaAndroid.callAudioStart(speakerOn); const sb = document.getElementById('speakerBtn'); if (sb) { sb.style.display = 'flex'; sb.textContent = speakerOn ? '🔊' : '🔈'; } }
     else window.GoftaAndroid.callAudioStop();
   } catch (e) {}
 }
