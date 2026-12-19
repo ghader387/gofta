@@ -4071,6 +4071,8 @@ function attachRemoteMedia(stream) {
     remoteVideo.muted = false; remoteVideo.volume = 1;
     if (remoteVideo.srcObject !== stream) remoteVideo.srcObject = stream;
     remoteVideo.play().catch(err => { if (err && err.name === 'NotAllowedError') { remoteVideo.muted = true; remoteVideo.play().catch(() => {}); showToast('🔊 برای صدا یک بار روی صفحه تماس بزن'); } });
+    // کروم بعد از شروع پخش، مسیر صدا را به بلندگو برمی‌گرداند؛ دوباره انتخاب کاربر را اعمال کن
+    [400, 1500, 3500, 7000].forEach(ms => setTimeout(() => { try { if (callState.active && window.GoftaAndroid.callAudioStart) window.GoftaAndroid.callAudioStart(speakerOn); } catch (e) {} }, ms));
     return;
   }
   remoteVideo.muted = true; remoteVideo.srcObject = stream; remoteVideo.play().catch(() => {});
