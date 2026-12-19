@@ -4582,7 +4582,7 @@ let speakerOn = false;
 function androidCallAudio(start) {
   try {
     if (!window.GoftaAndroid || !window.GoftaAndroid.callAudioStart) return;
-    if (start) { speakerOn = (callState.type === 'video'); window.GoftaAndroid.callAudioStart(speakerOn); const sb = document.getElementById('speakerBtn'); if (sb) { sb.style.display = 'flex'; sb.textContent = speakerOn ? '🔊' : '🔈'; } }
+    if (start) { speakerOn = true; window.GoftaAndroid.callAudioStart(speakerOn); const sb = document.getElementById('speakerBtn'); if (sb) { sb.style.display = 'flex'; sb.textContent = speakerOn ? '🔊' : '🔈'; } }
     else window.GoftaAndroid.callAudioStop();
   } catch (e) {}
 }
