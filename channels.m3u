@@ -1,5 +1,35 @@
 #EXTM3U
 # Gofta channels - from iptv-org (Iran) + original list. Links may change.
+#EXTINF:-1 tvg-logo="https://i.imgur.com/55RpaF3.png" group-title="خبری",ایران اینترنشنال
+https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/yXcczMq.png" group-title="سرگرمی و عمومی",Simaye Azadi
+https://simaytv.akamaized.net/hls/live/2043550/simayhls/index.m3u8
+#EXTINF:-1 group-title="خبری",ایران اینترنشنال
+https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8
+#EXTINF:-1 group-title="خبری",بی‌بی‌سی فارسی
+https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8
+#EXTINF:-1 group-title="خبری",صدای آمریکا فارسی
+https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8
+#EXTINF:-1 group-title="خبری",رادیو فردا TV
+https://rfe-lh.akamaihd.net/i/rfe_tvmc1@383622/master.m3u8
+#EXTINF:-1 group-title="سرگرمی و عمومی",من و تو
+https://d6kn5bcgzkd2t.cloudfront.net/live_1500.m3u8
+#EXTINF:-1 group-title="سرگرمی و عمومی",MBC Persia
+https://hls.mbcpersia.live/hls/stream.m3u8
+#EXTINF:-1 group-title="سیما (ملی)",شبکه ۱
+https://ncdn.telewebion.com/tv1/live/playlist.m3u8
+#EXTINF:-1 group-title="سیما (ملی)",شبکه ۲
+https://ncdn.telewebion.com/tv2/live/playlist.m3u8
+#EXTINF:-1 group-title="سیما (ملی)",شبکه ۳
+https://ncdn.telewebion.com/tv3/live/playlist.m3u8
+#EXTINF:-1 group-title="سیما (ملی)",شبکه تهران
+https://ncdn.telewebion.com/tehran/live/playlist.m3u8
+#EXTINF:-1 group-title="سیما (ملی)",شبکه ورزش
+https://ncdn.telewebion.com/varzesh/live/playlist.m3u8
+#EXTINF:-1 group-title="سیما (ملی)",شبکه نمایش
+https://ncdn.telewebion.com/namayesh/live/playlist.m3u8
+#EXTINF:-1 group-title="سیما (ملی)",پرس‌تی‌وی
+https://cdnlive.presstv.ir/cdnlive/smil:cdnlive.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://www.aparatchi.com/images/chanells-logo/4kurd.svg" group-title="موسیقی",4Kurd
 https://4kuhls.persiana.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="" group-title="موسیقی",4 Music
@@ -102,8 +132,6 @@ https://live.presstv.co.uk/hls/ifilmen.m3u8
 https://ncdn.telewebion.ir/ifilm/live/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Ilam_TV.png/960px-Ilam_TV.png" group-title="استانی",Ilam TV
 https://ncdn.telewebion.ir/ilam/live/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/55RpaF3.png" group-title="خبری",ایران اینترنشنال
-https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/JWXs7csN/en.png" group-title="مذهبی",Iran Jewish TV
 http://iran620.com:1935/live/IranJewishTv/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="سیما (ملی)",Iran Nama
@@ -265,8 +293,6 @@ https://ncdn.telewebion.ir/sarbedaran/live/playlist.m3u8
 https://ncdn.telewebion.ir/semnan/live/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Sepehrtv.png/960px-Sepehrtv.png" group-title="سیما (ملی)",شبکه سپهر
 https://ncdn.telewebion.ir/sepehr/live/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/yXcczMq.png" group-title="سرگرمی و عمومی",Simaye Azadi
-https://simaytv.akamaized.net/hls/live/2043550/simayhls/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/n9cuM2W.jpg" group-title="فیلم و سریال",SL 1
 https://slonehls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/BVuUx5R.jpg" group-title="فیلم و سریال",SL 2
@@ -299,29 +325,3 @@ https://ncdn.telewebion.ir/taban/live/playlist.m3u8
 https://hls.yourtime.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/e/e4/Kermanshah_Zaghros.svg/960px-Kermanshah_Zaghros.svg.png" group-title="سرگرمی و عمومی",Zagros TV (Iran)
 https://ncdn.telewebion.ir/zagros/live/playlist.m3u8
-#EXTINF:-1 group-title="خبری",ایران اینترنشنال (پشتیبان)
-https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8
-#EXTINF:-1 group-title="خبری",بی‌بی‌سی فارسی
-https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8
-#EXTINF:-1 group-title="خبری",صدای آمریکا فارسی
-https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8
-#EXTINF:-1 group-title="خبری",رادیو فردا TV
-https://rfe-lh.akamaihd.net/i/rfe_tvmc1@383622/master.m3u8
-#EXTINF:-1 group-title="سرگرمی و عمومی",من و تو
-https://d6kn5bcgzkd2t.cloudfront.net/live_1500.m3u8
-#EXTINF:-1 group-title="سرگرمی و عمومی",MBC Persia
-https://hls.mbcpersia.live/hls/stream.m3u8
-#EXTINF:-1 group-title="سیما (ملی)",شبکه ۱ (پشتیبان)
-https://ncdn.telewebion.com/tv1/live/playlist.m3u8
-#EXTINF:-1 group-title="سیما (ملی)",شبکه ۲ (پشتیبان)
-https://ncdn.telewebion.com/tv2/live/playlist.m3u8
-#EXTINF:-1 group-title="سیما (ملی)",شبکه ۳ (پشتیبان)
-https://ncdn.telewebion.com/tv3/live/playlist.m3u8
-#EXTINF:-1 group-title="سیما (ملی)",شبکه تهران (پشتیبان)
-https://ncdn.telewebion.com/tehran/live/playlist.m3u8
-#EXTINF:-1 group-title="سیما (ملی)",شبکه ورزش (پشتیبان)
-https://ncdn.telewebion.com/varzesh/live/playlist.m3u8
-#EXTINF:-1 group-title="سیما (ملی)",شبکه نمایش (پشتیبان)
-https://ncdn.telewebion.com/namayesh/live/playlist.m3u8
-#EXTINF:-1 group-title="سیما (ملی)",پرس‌تی‌وی (پشتیبان)
-https://cdnlive.presstv.ir/cdnlive/smil:cdnlive.smil/playlist.m3u8
