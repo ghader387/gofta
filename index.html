@@ -1494,6 +1494,8 @@ body.tvOpen #tabBar { display: none !important; }
       </div>
       <h2 class="lgH2">اخیر</h2>
       <div id="callHistory" class="flatList"><div class="chatListEmpty noIco">در حال بارگذاری…</div></div>
+      <div class="lgH2Row"><h2 class="lgH2">مخاطبین</h2><button type="button" class="pillBtn" id="contactsAddBtn">➕ افزودن</button></div>
+      <div id="contactsList" class="flatList"><div class="chatListEmpty noIco">هنوز مخاطبی نداری — «افزودن» را بزن</div></div>
       <div class="lgH2Row"><h2 class="lgH2">شروع تماس</h2><button type="button" class="pillBtn" id="callsMoreUsers">بیشتر</button></div>
       <div id="callUsers" class="flatList"><div class="chatListEmpty noIco">در حال بارگذاری…</div></div>
     </div>
@@ -1596,7 +1598,22 @@ body.tvOpen #tabBar { display: none !important; }
     </div>
     <div class="group">
       <button type="button" class="gRow" id="sheetPublicGroups"><span class="gIco">🌍</span><span class="gTxt"><strong>گروه‌های عمومی</strong><small>عضو یک گروه شو یا گروه بساز</small></span></button>
+      <button type="button" class="gRow" id="sheetContacts"><span class="gIco">👥</span><span class="gTxt"><strong>افزودن مخاطب</strong><small>با ایمیل یا نام، یا با فرستادن لینک خودت</small></span></button>
       <button type="button" class="gRow" id="sheetPrivateChat"><span class="gIco">💬</span><span class="gTxt"><strong>گفتگوی خصوصی</strong><small>با یکی از کاربران آنلاین</small></span></button>
+    </div>
+  </div>
+
+  <div class="sheetBackdrop" id="contactBackdrop"></div>
+  <div class="sheet" id="contactSheet" role="dialog" aria-label="افزودن مخاطب">
+    <div class="sheetGrab"></div>
+    <div class="sheetHead"><strong>افزودن مخاطب</strong><button type="button" id="contactClose" class="lgRoundBtn" aria-label="بستن">✕</button></div>
+    <div style="display:flex;gap:8px;margin:0 0 8px">
+      <input id="contactSearch" type="search" placeholder="ایمیل یا نام دوستت" autocomplete="off" autocapitalize="off" style="flex:1;min-width:0;height:48px;padding:0 16px;border-radius:999px;border:0;font:inherit;font-size:16px;background:var(--lg-surface);color:var(--lg-text);outline:none">
+      <button id="contactSearchBtn" type="button" style="height:48px;padding:0 20px;border-radius:999px;border:0;font:inherit;font-weight:700;background:var(--lg-green);color:#0b0b0b">جستجو</button>
+    </div>
+    <div id="contactResults" class="flatList" style="max-height:38vh;overflow:auto"></div>
+    <div class="group">
+      <button type="button" class="gRow" id="contactShareBtn"><span class="gIco">🔗</span><span class="gTxt"><strong>فرستادن لینک من</strong><small>دوستت لینک را باز کند، خودکار مخاطب هم می‌شوید</small></span></button>
     </div>
   </div>
 
@@ -5212,6 +5229,97 @@ function renderCallUsers() {
   });
 }
 
+
+// ===================== Contacts =====================
+let myContacts = [];
+try { myContacts = JSON.parse(localStorage.getItem('gofta_contacts') || '[]'); if (!Array.isArray(myContacts)) myContacts = []; } catch (e) { myContacts = []; }
+let contactInfo = {};
+function saveContactsLocal() { try { localStorage.setItem('gofta_contacts', JSON.stringify(myContacts)); } catch (e) {} }
+async function saveContactsRemote() { if (!currentUser) return; try { await setDoc(doc(db, 'users', currentUser.uid), { contacts: myContacts }, { merge: true }); } catch (e) { console.warn('[Contacts] save', e); } }
+async function loadContacts() {
+  if (!currentUser) return;
+  try { const d = await getDoc(doc(db, 'users', currentUser.uid)); const c = d.exists() && d.data().contacts; if (Array.isArray(c)) { const m = new Set(c.concat(myContacts)); myContacts = Array.from(m); saveContactsLocal(); if (m.size !== c.length) saveContactsRemote(); } } catch (e) {}
+  await refreshContactInfo(); renderContacts();
+}
+async function refreshContactInfo() {
+  await Promise.all(myContacts.map(async uid => { try { const d = await getDoc(doc(db, 'users', uid)); if (d.exists()) contactInfo[uid] = { uid, ...d.data() }; } catch (e) {} }));
+}
+async function addContact(uid, silent) {
+  if (!uid || !currentUser || uid === currentUser.uid) return;
+  if (myContacts.indexOf(uid) < 0) { myContacts.unshift(uid); saveContactsLocal(); await saveContactsRemote(); }
+  try { const d = await getDoc(doc(db, 'users', uid)); if (d.exists()) contactInfo[uid] = { uid, ...d.data() }; } catch (e) {}
+  renderContacts(); if (!silent) showToast('✅ ' + ((contactInfo[uid] && contactInfo[uid].displayName) || 'مخاطب') + ' اضافه شد');
+}
+function removeContact(uid) {
+  myContacts = myContacts.filter(x => x !== uid); saveContactsLocal(); saveContactsRemote(); renderContacts(); showToast('از مخاطبین برداشته شد');
+}
+const CHAT_SVG = '<svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.5L3.5 20.5l1.4-4.5A8.4 8.4 0 1 1 20.5 11.6z"/></svg>';
+function renderContacts() {
+  const el = document.getElementById('contactsList'); if (!el) return;
+  if (!myContacts.length) { el.innerHTML = '<div class="chatListEmpty noIco">هنوز مخاطبی نداری — «افزودن» را بزن</div>'; return; }
+  el.innerHTML = ''; const now = Date.now();
+  myContacts.forEach(uid => {
+    const u = contactInfo[uid] || { uid }; const name = u.displayName || 'کاربر';
+    const online = u.lastSeen && (now - u.lastSeen) < 90000;
+    const row = mkPersonRow({ uid, name, photo: u.photoURL, sub: online ? '<span class="onDot"></span> آنلاین' : '',
+      actions: [[CHAT_SVG, 'پیام', () => openPrivateChat({ id: uid, nickname: name })], [PHONE_SVG, 'تماس صوتی', () => startCall({ id: uid, nickname: name }, 'voice')], [VIDEO_SVG, 'تماس تصویری', () => startCall({ id: uid, nickname: name }, 'video')]] });
+    let pressT = null;
+    row.addEventListener('contextmenu', e => { e.preventDefault(); if (confirm('«' + name + '» از مخاطبین برداشته شود؟')) removeContact(uid); });
+    row.addEventListener('touchstart', () => { pressT = setTimeout(() => { if (confirm('«' + name + '» از مخاطبین برداشته شود؟')) removeContact(uid); }, 700); }, { passive: true });
+    row.addEventListener('touchend', () => clearTimeout(pressT)); row.addEventListener('touchmove', () => clearTimeout(pressT), { passive: true });
+    el.appendChild(row);
+  });
+}
+function contactSheet(open) {
+  const sh = document.getElementById('contactSheet'), bd = document.getElementById('contactBackdrop');
+  document.querySelectorAll('#lobbyScreen .sheet.open, #lobbyScreen .sheetBackdrop.open').forEach(e => e.classList.remove('open'));
+  if (open) { sh && sh.classList.add('open'); bd && bd.classList.add('open'); const r = document.getElementById('contactResults'); if (r) r.innerHTML = ''; setTimeout(() => { try { document.getElementById('contactSearch').focus(); } catch (e) {} }, 260); }
+}
+async function searchContacts() {
+  const q = (document.getElementById('contactSearch').value || '').trim().toLowerCase();
+  const out = document.getElementById('contactResults'); if (!out) return;
+  if (q.length < 2) { out.innerHTML = '<div class="chatListEmpty noIco">حداقل دو حرف بنویس</div>'; return; }
+  out.innerHTML = '<div class="chatListEmpty noIco">در حال جستجو…</div>';
+  let users = [];
+  try { const snap = await getDocs(collection(db, 'users')); snap.forEach(d => users.push({ uid: d.id, ...d.data() })); } catch (e) { out.innerHTML = '<div class="chatListEmpty noIco">جستجو انجام نشد. اینترنت را بررسی کن.</div>'; return; }
+  const res = users.filter(u => u.uid !== (currentUser && currentUser.uid) && (String(u.email || '').toLowerCase() === q || String(u.email || '').toLowerCase().split('@')[0] === q || String(u.displayName || '').toLowerCase().indexOf(q) >= 0)).slice(0, 20);
+  if (!res.length) { out.innerHTML = '<div class="chatListEmpty noIco">کسی پیدا نشد. لینک خودت را برایش بفرست.</div>'; return; }
+  out.innerHTML = '';
+  res.forEach(u => {
+    const has = myContacts.indexOf(u.uid) >= 0;
+    const row = mkPersonRow({ uid: u.uid, name: u.displayName || 'کاربر', photo: u.photoURL, sub: has ? 'در مخاطبین هست' : '',
+      actions: has ? [] : [['<span style="font-size:20px;font-weight:700">＋</span>', 'افزودن', async () => { await addContact(u.uid); searchContacts(); }]] });
+    out.appendChild(row);
+  });
+}
+function myContactLink() { return location.origin + location.pathname + '?add=' + encodeURIComponent(currentUser ? currentUser.uid : ''); }
+async function shareMyLink() {
+  if (!currentUser) return;
+  const link = myContactLink(), text = 'سلام! در «گفتا» مخاطب من شو و با هم پیام و تماس رایگان داشته باشیم 👇\n' + link;
+  try { if (navigator.share) { await navigator.share({ title: 'گفتا', text, url: link }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); showToast('📋 لینک کپی شد — برای دوستت بفرست'); } catch (e) { prompt('این لینک را کپی کن:', link); }
+}
+{
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+  on('contactsAddBtn', () => contactSheet(true)); on('sheetContacts', () => contactSheet(true));
+  on('contactClose', () => contactSheet(false)); on('contactBackdrop', () => contactSheet(false));
+  on('contactSearchBtn', searchContacts); on('contactShareBtn', shareMyLink);
+  const inp = document.getElementById('contactSearch'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchContacts(); } });
+  const addUid = new URLSearchParams(location.search).get('add');
+  onAuthStateChanged(auth, u => {
+    if (!u) return;
+    setTimeout(async () => {
+      await loadContacts();
+      if (addUid && addUid !== u.uid) {
+        await addContact(addUid);
+        try { await setDoc(doc(db, 'users', addUid), { contactRequests: { [u.uid]: Date.now() } }, { merge: true }); } catch (e) {}
+        try { const p = new URLSearchParams(location.search); p.delete('add'); history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash); } catch (e) {}
+      }
+      // people who added me through my link become my contacts too
+      try { const d = await getDoc(doc(db, 'users', u.uid)); const r = d.exists() && d.data().contactRequests; if (r) for (const k of Object.keys(r)) if (myContacts.indexOf(k) < 0) await addContact(k, true); } catch (e) {}
+    }, 1200);
+  });
+}
 </script>
 <script>
 /* ===================== Phase 2: Live TV tab + player (GoftaTV) =====================
