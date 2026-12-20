@@ -1597,7 +1597,7 @@ body.tvOpen #tabBar { display: none !important; }
       <button id="enterRoomBtn">ورود / ساخت</button>
     </div>
     <div class="group">
-      <button type="button" class="gRow" id="sheetPublicGroups"><span class="gIco">🌍</span><span class="gTxt"><strong>گروه‌های عمومی</strong><small>عضو یک گروه شو یا گروه بساز</small></span></button>
+      <button type="button" class="gRow" id="sheetPublicGroups"><span class="gIco">🌍</span><span class="gTxt"><strong>گروه‌ها و کانال‌ها</strong><small>عضو شو، یا گروه و کانال خودت را بساز</small></span></button>
       <button type="button" class="gRow" id="sheetContacts"><span class="gIco">👥</span><span class="gTxt"><strong>افزودن مخاطب</strong><small>با ایمیل یا نام، یا با فرستادن لینک خودت</small></span></button>
       <button type="button" class="gRow" id="sheetPrivateChat"><span class="gIco">💬</span><span class="gTxt"><strong>گفتگوی خصوصی</strong><small>با یکی از کاربران آنلاین</small></span></button>
     </div>
@@ -1679,6 +1679,7 @@ body.tvOpen #tabBar { display: none !important; }
     <span class="e2eStatus" id="e2eStatus">🔒 E2E</span>
     <button type="button" id="e2eSetKeyBtn" title="تنظیم رمز اتاق">تنظیم رمز</button>
   </div>
+  <div id="joinReqBar" style="display:none;padding:10px 14px;background:#1e88e5;color:#fff;font-weight:700;cursor:pointer;text-align:center"></div>
   <div id="messages"></div>
   <div id="replyBar">
     <div class="reply-info"><strong id="replySender"></strong><span id="replyText"></span></div>
@@ -1689,6 +1690,7 @@ body.tvOpen #tabBar { display: none !important; }
     <button class="cancelRec" id="cancelRecBtn">لغو</button>
     <button class="sendRec" id="sendRecBtn">ارسال</button>
   </div>
+  <div id="channelNote" style="display:none;padding:14px;text-align:center;color:var(--lg-muted,#888);font-size:14px">📢 این کانال است؛ فقط مدیرها پیام می‌فرستند</div>
   <form id="form">
     <div class="composer">
       <input type="text" id="text" placeholder="پیام" autocomplete="off" enterkeyhint="send">
@@ -1756,11 +1758,16 @@ body.tvOpen #tabBar { display: none !important; }
 
 <div class="modal" id="publicGroupsModal">
   <div class="modalCard">
-    <div class="modalHeader"><h3>🌍 گروه‌های عمومی</h3><button id="closePublicGroups">✕</button></div>
+    <div class="modalHeader"><h3>👥 گروه‌ها و کانال‌ها</h3><button id="closePublicGroups">✕</button></div>
     <div class="modalBody" id="publicGroupsList" style="flex:1"></div>
     <form id="createGroupForm">
       <input id="newGroupName" placeholder="نام گروه (انگلیسی)" maxlength="30">
       <input id="newGroupDesc" placeholder="توضیحات" maxlength="100">
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px">
+        <label><input type="radio" name="newKind" value="group" checked> 👥 گروه</label>
+        <label><input type="radio" name="newKind" value="channel"> 📢 کانال</label>
+        <label><input type="checkbox" id="newApproval"> 🔐 ورود با اجازه‌ی مدیر</label>
+      </div>
       <button type="submit">➕ ساخت</button>
     </form>
   </div>
@@ -3489,9 +3496,27 @@ function stopInbox() {
 enterRoomBtn.addEventListener('click', () => enterRoom());
 roomInput.addEventListener('keydown', e => { if (e.key === 'Enter') enterRoom(); });
 
-function enterRoom(forcedRoom) {
+async function enterRoom(forcedRoom) {
   const room = (forcedRoom && /^dm-[A-Za-z0-9_]+$/.test(forcedRoom)) ? forcedRoom : sanitizeRoom(forcedRoom || roomInput.value);
   if (room.length < 3) return showToast('نام اتاق حداقل ۳ کاراکتر');
+  if (!/^dm-/.test(room) && currentUser) {
+    try {
+      const ms = await getDoc(doc(db, 'rooms', room));
+      const m = ms.exists() ? (ms.data() || {}) : null;
+      const uid = currentUser.uid;
+      const isAdm = m && (m.createdBy === uid || (Array.isArray(m.admins) && m.admins.includes(uid)));
+      const isMem = m && Array.isArray(m.members) && m.members.includes(uid);
+      if (m && m.approval && !isAdm && !isMem) {
+        const req = Object.assign({}, m.requests || {});
+        if (req[uid]) return showToast('⏳ درخواستت قبلاً فرستاده شده؛ منتظر تأیید مدیر باش');
+        if (!confirm('ورود به «' + (m.title || room) + '» با اجازه‌ی مدیر است. درخواست عضویت بفرستم؟')) return;
+        req[uid] = { name: currentNickname, ts: Date.now() };
+        await updateDoc(doc(db, 'rooms', room), { requests: req });
+        return showToast('✅ درخواست فرستاده شد. وقتی مدیر قبول کرد دوباره وارد شو');
+      }
+      if (m && !isMem && Array.isArray(m.members)) { try { await updateDoc(doc(db, 'rooms', room), { members: m.members.concat([uid]) }); } catch (e) {} }
+    } catch (e) { console.warn('[Join] check', e); }
+  }
   currentRoom = room;
   roomInput.value = room;
   history.replaceState(null, '', '?room=' + room);
@@ -4152,10 +4177,12 @@ function subscribeRoomMeta() {
         createdBy: d.createdBy || null,
         admins: Array.isArray(d.admins) ? d.admins : (d.createdBy ? [d.createdBy] : []),
         pinned: d.pinned || null,
-        title: d.title || currentRoom
+        title: d.title || currentRoom,
+        kind: d.kind || 'group', approval: !!d.approval, members: Array.isArray(d.members) ? d.members : [], requests: d.requests || {}
       };
     }
     renderPinnedBar();
+    try { applyRoomMode(); } catch (e) {}
     // بازترسیم اعضا برای نشان ادمین
     if (roomMembers && roomMembers.length) renderMembers(roomMembers);
   }, err => console.warn('[RoomMeta]', err));
@@ -4358,7 +4385,12 @@ createGroupForm.addEventListener('submit', async e => {
   const name = sanitizeRoom(newGroupName.value), desc = newGroupDesc.value.trim().slice(0, 100);
   if (name.length < 3) return alert('نام حداقل ۳ کاراکتر');
   try {
-    await setDoc(doc(db, 'publicRooms', name), { name: newGroupName.value.trim(), description: desc, createdBy: currentUser.uid, createdAt: Date.now() });
+    const kind = (document.querySelector('input[name="newKind"]:checked') || {}).value === 'channel' ? 'channel' : 'group';
+    const approval = !!(document.getElementById('newApproval') || {}).checked;
+    const ex = await getDoc(doc(db, 'rooms', name));
+    if (ex.exists() && ex.data().createdBy && ex.data().createdBy !== currentUser.uid) return alert('این نام قبلاً گرفته شده؛ نام دیگری بنویس');
+    await setDoc(doc(db, 'rooms', name), { createdBy: currentUser.uid, admins: [currentUser.uid], members: [currentUser.uid], kind, approval, title: newGroupName.value.trim(), createdAt: Date.now(), pinned: null }, { merge: true });
+    await setDoc(doc(db, 'publicRooms', name), { name: newGroupName.value.trim(), description: desc, createdBy: currentUser.uid, createdAt: Date.now(), kind, approval });
     showToast('✅ گروه ساخته شد'); newGroupName.value = ''; newGroupDesc.value = ''; loadPublicGroups();
   } catch (e) { (e.message !== 'inline-too-large' && alert(e.message)); }
 });
@@ -4372,8 +4404,8 @@ async function loadPublicGroups() {
       const data = d.data();
       const div = document.createElement('div'); div.className = 'publicGroup';
       const info = document.createElement('div'); info.className = 'info';
-      info.innerHTML = `<strong>${data.name || d.id}</strong><span>${data.description || 'بدون توضیح'}</span>`;
-      const btn = document.createElement('button'); btn.className = 'joinBtn'; btn.textContent = 'ورود';
+      info.innerHTML = `<strong>${data.kind === 'channel' ? '📢 ' : '👥 '}${escapeHtml(data.name || d.id)}${data.approval ? ' 🔐' : ''}</strong><span>${escapeHtml(data.description || 'بدون توضیح')}</span>`;
+      const btn = document.createElement('button'); btn.className = 'joinBtn'; btn.textContent = data.approval ? 'درخواست عضویت' : (data.kind === 'channel' ? 'عضویت' : 'ورود');
       btn.onclick = () => { publicGroupsModal.classList.remove('show'); roomInput.value = d.id; enterRoom(); };
       div.appendChild(info); div.appendChild(btn); publicGroupsList.appendChild(div);
     });
@@ -5320,6 +5352,30 @@ async function shareMyLink() {
     }, 1200);
   });
 }
+
+// ===================== Groups / channels: approval & channel mode =====================
+function applyRoomMode() {
+  const isCh = roomMeta && roomMeta.kind === 'channel' && !/^dm-/.test(currentRoom || '');
+  const admin = isRoomAdmin();
+  const form = document.getElementById('form'), note = document.getElementById('channelNote');
+  if (form) form.style.display = isCh && !admin ? 'none' : '';
+  if (note) note.style.display = isCh && !admin ? '' : 'none';
+  const bar = document.getElementById('joinReqBar');
+  const n = admin && roomMeta.requests ? Object.keys(roomMeta.requests).length : 0;
+  if (bar) { bar.style.display = n ? '' : 'none'; bar.textContent = '🔔 ' + n.toLocaleString('fa-IR') + ' درخواست عضویت — بزن تا ببینی'; }
+}
+async function reviewJoinRequests() {
+  if (!isRoomAdmin() || !currentRoom) return;
+  const req = Object.assign({}, roomMeta.requests || {});
+  const members = (roomMeta.members || []).slice();
+  for (const uid of Object.keys(req)) {
+    const name = (req[uid] && req[uid].name) || 'کاربر';
+    if (confirm('«' + name + '» می‌خواهد عضو شود. قبول می‌کنی؟\n(تأیید = قبول، لغو = رد)')) { if (!members.includes(uid)) members.push(uid); }
+    delete req[uid];
+  }
+  try { await updateDoc(doc(db, 'rooms', currentRoom), { members, requests: req }); showToast('✅ انجام شد'); } catch (e) { alert(e.message); }
+}
+{ const b = document.getElementById('joinReqBar'); if (b) b.addEventListener('click', reviewJoinRequests); }
 </script>
 <script>
 /* ===================== Phase 2: Live TV tab + player (GoftaTV) =====================
