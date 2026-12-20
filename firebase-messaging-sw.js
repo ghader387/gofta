@@ -4,7 +4,7 @@
  * یا: chrome://serviceworker-internals/
  */
 const SW_VERSION = '1.1.0';
-const DEBUG = true; // در production بگذار false
+const DEBUG = false; // در production بگذار false
 
 function swLog(...args) {
   if (DEBUG) console.log('[SW ' + SW_VERSION + ']', ...args);
@@ -28,12 +28,12 @@ try {
 
 // ⚠️ همان کانفیگ index.html را اینجا هم بگذار
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyD9LhWCVl3DQU8hZCi70yNedgobebcaqgs",
+  authDomain: "gofta-ad5e5.firebaseapp.com",
+  projectId: "gofta-ad5e5",
+  storageBucket: "gofta-ad5e5.firebasestorage.app",
+  messagingSenderId: "110736122324",
+  appId: "1:110736122324:web:3432af7baa679041593641"
 };
 
 let messaging = null;
