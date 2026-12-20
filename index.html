@@ -3243,7 +3243,16 @@ onAuthStateChanged(auth, async user => {
     startGlobalHeartbeat();
     setTimeout(() => subscribeIncomingCalls(), 500);
     setTimeout(() => processMediaQueue(), 1000);
-    if (provider === 'password' && !user.emailVerified) setTimeout(() => showToast('📧 ایمیلت تأیید نشده'), 1500);
+    if (provider === 'password' && !user.emailVerified) setTimeout(async () => {
+      try { await user.reload(); } catch (e) {}
+      if (auth.currentUser && auth.currentUser.emailVerified) return;
+      let n = 0; try { n = +localStorage.getItem('gofta_verify_nag') || 0; } catch (e) {}
+      if (n >= 1) return;
+      try { localStorage.setItem('gofta_verify_nag', String(n + 1)); } catch (e) {}
+      if (confirm('ایمیلت هنوز تأیید نشده. لینک تأیید را دوباره بفرستم؟ (در صندوق ایمیل و پوشه‌ی Spam را ببین)')) {
+        try { await sendEmailVerification(auth.currentUser); showToast('📧 لینک تأیید فرستاده شد'); } catch (e) { showToast('ارسال نشد؛ بعداً دوباره امتحان کن'); }
+      }
+    }, 2500);
     try { if (window.GoftaAndroid && window.GoftaAndroid.setSession) window.GoftaAndroid.setSession(user.uid, user.refreshToken || '', String(currentNickname || '')); } catch (e) {}
   } else {
     currentUser = null;
