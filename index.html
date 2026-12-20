@@ -1520,6 +1520,7 @@ body.tvOpen #tabBar { display: none !important; }
         <h2 class="lgH2">اخیراً دیده‌شده</h2>
         <div id="tvRecent" class="tvRow"></div>
       </div>
+      <a href="https://telewebion.ir/live" target="_blank" rel="noopener" class="tvProbeBtn" style="background:#1e88e5;text-align:center;text-decoration:none">📺 شبکه‌های ایرانی (تلوبیون)</a>
       <button type="button" id="tvProbeBtn" class="tvProbeBtn">🔎 بررسی شبکه‌های قابل پخش</button>
       <h2 class="lgH2" id="tvGridTitle">همه‌ی شبکه‌ها</h2>
       <div id="tvGrid" class="tvGrid"></div>
@@ -5221,7 +5222,7 @@ function renderCallUsers() {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var M3U_URLS = ['channels.m3u', 'https://raw.githubusercontent.com/ghader387/gofta/main/channels.m3u'];
-  var LS_FAV = 'gofta_tv_favs', LS_RECENT = 'gofta_tv_recent', LS_LAST = 'gofta_tv_last', LS_CACHE = 'gofta_tv_m3u', SS_BAD = 'gofta_tv_bad', LS_PROBE = 'gofta_tv_probe';
+  var LS_FAV = 'gofta_tv_favs', LS_RECENT = 'gofta_tv_recent', LS_LAST = 'gofta_tv_last', LS_CACHE = 'gofta_tv_m3u2', SS_BAD = 'gofta_tv_bad', LS_PROBE = 'gofta_tv_probe';
   var STALL_MS = 20000;
 
   // Built-in list: fallback when the playlist can't be fetched, and Persian names / backup URLs for known streams.
@@ -5231,14 +5232,7 @@ function renderCallUsers() {
     { id: 'voapersian', name: 'صدای آمریکا فارسی', en: 'VOA Persian', group: 'News Satellite', urls: ['https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8', 'https://voa-lh.akamaihd.net/i/voapnn_7@72817/master.m3u8'] },
     { id: 'radiofarda', name: 'رادیو فردا TV', en: 'Radio Farda TV', group: 'News Satellite', urls: ['https://rfe-lh.akamaihd.net/i/rfe_tvmc1@383622/master.m3u8'] },
     { id: 'manoto', name: 'منوتو', en: 'Manoto', group: 'Entertainment', urls: ['https://d6kn5bcgzkd2t.cloudfront.net/live_1500.m3u8'] },
-    { id: 'mbcpersia', name: 'MBC Persia', en: 'MBC Persia', group: 'Entertainment', urls: ['https://hls.mbcpersia.live/hls/stream.m3u8'] },
-    { id: 'irib1', name: 'شبکه ۱', en: 'IRIB 1', group: 'National IR', urls: ['https://ncdn.telewebion.com/tv1/live/playlist.m3u8'] },
-    { id: 'irib2', name: 'شبکه ۲', en: 'IRIB 2', group: 'National IR', urls: ['https://ncdn.telewebion.com/tv2/live/playlist.m3u8'] },
-    { id: 'irib3', name: 'شبکه ۳', en: 'IRIB 3', group: 'National IR', urls: ['https://ncdn.telewebion.com/tv3/live/playlist.m3u8'] },
-    { id: 'tehran', name: 'تهران', en: 'Tehran', group: 'National IR', urls: ['https://ncdn.telewebion.com/tehran/live/playlist.m3u8'] },
-    { id: 'varzesh', name: 'ورزش', en: 'Varzesh', group: 'National IR', urls: ['https://ncdn.telewebion.com/varzesh/live/playlist.m3u8'] },
-    { id: 'namayesh', name: 'نمایش', en: 'Namayesh', group: 'National IR', urls: ['https://ncdn.telewebion.com/namayesh/live/playlist.m3u8'] },
-    { id: 'press', name: 'Press TV', en: 'Press TV', group: 'National IR', urls: ['https://cdnlive.presstv.ir/cdnlive/smil:cdnlive.smil/playlist.m3u8'] }
+    { id: 'mbcpersia', name: 'MBC Persia', en: 'MBC Persia', group: 'Entertainment', urls: ['https://hls.mbcpersia.live/hls/stream.m3u8'] }
   ];
   var GROUP_FA = { 'news satellite': 'خبر ماهواره‌ای', 'news': 'خبری', 'entertainment': 'سرگرمی', 'national ir': 'ملی / داخلی', 'national': 'ملی / داخلی', 'sports': 'ورزشی', 'sport': 'ورزشی', 'kids': 'کودک', 'music': 'موسیقی', 'movies': 'فیلم', 'religious': 'مذهبی', 'documentary': 'مستند' };
   var OTHER = 'سایر';
@@ -5262,7 +5256,7 @@ function renderCallUsers() {
     lsSet(LS_FAV, favs); refreshAll();
     toast(i >= 0 ? 'از علاقه‌مندی‌ها برداشته شد' : '⭐ به علاقه‌مندی‌ها اضافه شد');
   }
-  var probe = lsGet(LS_PROBE + '2', {}); if (!probe || typeof probe !== 'object') probe = {};
+  var probe = lsGet(LS_PROBE + '3', {}); if (!probe || typeof probe !== 'object') probe = {};
   function probeOk(id) { var r = probe[id]; return !!(r && r.ok && Date.now() - r.t < 864e5 * 3); }
   function probeBad(id) { var r = probe[id]; return !!(r && !r.ok && Date.now() - r.t < 864e5 * 3); }
   function isBad(id) { return ssGet(SS_BAD).indexOf(id) >= 0 || (probeBad(id) && !probeOk(id)); }
@@ -5305,7 +5299,7 @@ function renderCallUsers() {
     }
     var workers = []; for (var w = 0; w < 6; w++) workers.push(step());
     Promise.all(workers).then(function () {
-      lsSet(LS_PROBE + '2', probe);
+      lsSet(LS_PROBE + '3', probe);
       if (btn) { btn.disabled = false; btn.textContent = '✅ ' + okN.toLocaleString('fa-IR') + ' شبکه قابل پخش — دوباره بررسی کن'; }
       cat = 'all'; refreshAll(); toast(okN.toLocaleString('fa-IR') + ' شبکه با اینترنت فعلی‌ات باز می‌شود');
     });
