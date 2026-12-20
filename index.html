@@ -1463,6 +1463,8 @@ body.tvOpen #tabBar { display: none !important; }
       </div>
       <h1 class="lgTitle">گفتگوها</h1>
       <div id="userInfo"></div>
+      <div id="storyRow" style="display:flex;gap:14px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:none"></div>
+      <input type="file" id="storyFile" accept="image/*" hidden>
       <div class="chipRow" id="chatChips" role="tablist">
         <button type="button" class="chip active" data-filter="all">همه</button>
         <button type="button" class="chip" data-filter="unread">خوانده‌نشده<span class="chipCount" id="chipUnreadCount"></span></button>
@@ -1770,6 +1772,20 @@ body.tvOpen #tabBar { display: none !important; }
       </div>
       <button type="submit">➕ ساخت</button>
     </form>
+  </div>
+</div>
+
+<div id="storyView" style="display:none;position:fixed;inset:0;z-index:9999;background:#000;color:#fff;flex-direction:column">
+  <div id="storyBars" style="display:flex;gap:4px;padding:10px 10px 6px;padding-top:max(10px,env(safe-area-inset-top))"></div>
+  <div style="display:flex;align-items:center;gap:10px;padding:4px 12px">
+    <div id="storyAv" class="avImg" style="width:36px;height:36px"></div>
+    <div style="flex:1;min-width:0"><div id="storyName" style="font-weight:700"></div><div id="storyTime" style="font-size:12px;opacity:.7"></div></div>
+    <button type="button" id="storyDel" style="display:none;background:none;border:0;color:#fff;font-size:20px">🗑</button>
+    <button type="button" id="storyClose" style="background:none;border:0;color:#fff;font-size:24px">✕</button>
+  </div>
+  <div id="storyBody" style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+    <img id="storyImg" alt="" style="max-width:100%;max-height:100%;object-fit:contain">
+    <div id="storyText" style="position:absolute;bottom:28px;left:16px;right:16px;text-align:center;font-size:18px;font-weight:700;text-shadow:0 1px 4px #000;white-space:pre-wrap"></div>
   </div>
 </div>
 
@@ -5376,6 +5392,86 @@ async function reviewJoinRequests() {
   try { await updateDoc(doc(db, 'rooms', currentRoom), { members, requests: req }); showToast('✅ انجام شد'); } catch (e) { alert(e.message); }
 }
 { const b = document.getElementById('joinReqBar'); if (b) b.addEventListener('click', reviewJoinRequests); }
+
+// ===================== Stories (24h, contacts + me) =====================
+let storyList = [], storyGroups = [], storyIdx = 0, storyItem = 0, storyTimer = null;
+const STORY_MS = 5000, STORY_TTL = 24 * 3600 * 1000;
+function storySeen() { try { return JSON.parse(localStorage.getItem('gofta_story_seen') || '{}'); } catch (e) { return {}; } }
+function markStorySeen(id) { const s = storySeen(); s[id] = Date.now(); for (const k in s) if (Date.now() - s[k] > STORY_TTL * 2) delete s[k]; try { localStorage.setItem('gofta_story_seen', JSON.stringify(s)); } catch (e) {} }
+async function loadStories() {
+  if (!currentUser) return;
+  try {
+    const snap = await getDocs(query(collection(db, 'stories'), where('ts', '>', Date.now() - STORY_TTL), orderBy('ts', 'asc')));
+    const allow = new Set((typeof myContacts !== 'undefined' ? myContacts : []).concat([currentUser.uid]));
+    storyList = []; snap.forEach(d => { const x = { id: d.id, ...d.data() }; if (allow.has(x.uid) && !(typeof isBlocked === 'function' && isBlocked(x.uid))) storyList.push(x); });
+  } catch (e) { console.warn('[Story] load', e); }
+  renderStoryRow();
+}
+function renderStoryRow() {
+  const row = document.getElementById('storyRow'); if (!row || !currentUser) return;
+  const by = new Map(); storyList.forEach(x => { if (!by.has(x.uid)) by.set(x.uid, []); by.get(x.uid).push(x); });
+  const seen = storySeen();
+  storyGroups = Array.from(by.entries()).map(([uid, items]) => ({ uid, items, name: items[items.length - 1].name, photo: items[items.length - 1].photo, unseen: items.some(i => !seen[i.id]) }));
+  storyGroups.sort((a, b) => (a.uid === currentUser.uid ? -1 : b.uid === currentUser.uid ? 1 : (b.unseen - a.unseen) || (b.items[b.items.length - 1].ts - a.items[a.items.length - 1].ts)));
+  row.innerHTML = '';
+  const mk = (label, ring, fillFn, onClick, plus) => {
+    const w = document.createElement('button'); w.type = 'button'; w.style.cssText = 'flex:0 0 auto;width:68px;background:none;border:0;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;position:relative';
+    const r = document.createElement('div'); r.style.cssText = 'width:62px;height:62px;border-radius:50%;padding:3px;background:' + ring;
+    const av = document.createElement('div'); av.className = 'avImg'; av.style.cssText = 'width:56px;height:56px;border:2px solid var(--lg-bg,#000)'; fillFn(av); r.appendChild(av); w.appendChild(r);
+    if (plus) { const p = document.createElement('span'); p.textContent = '+'; p.style.cssText = 'position:absolute;top:42px;left:44px;width:22px;height:22px;border-radius:50%;background:#25d366;color:#000;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--lg-bg,#000)'; w.appendChild(p); }
+    const t = document.createElement('div'); t.textContent = label; t.style.cssText = 'font-size:12px;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'; w.appendChild(t);
+    w.addEventListener('click', onClick); row.appendChild(w);
+  };
+  const mine = storyGroups.find(g => g.uid === currentUser.uid);
+  mk('استوری من', mine ? 'linear-gradient(45deg,#25d366,#128c7e)' : 'transparent', av => fillAvatar(av, currentNickname, currentProfile && currentProfile.photoURL), () => { if (mine) openStory(storyGroups.indexOf(mine)); else document.getElementById('storyFile').click(); }, !mine);
+  storyGroups.forEach((g, i) => { if (g.uid === currentUser.uid) return; mk(g.name || 'کاربر', g.unseen ? 'linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)' : '#666', av => fillAvatar(av, g.name || 'U', g.photo), () => openStory(i)); });
+  if (mine) { const a = document.createElement('button'); a.type = 'button'; a.textContent = '＋ استوری تازه'; a.style.cssText = 'flex:0 0 auto;align-self:center;border:0;border-radius:999px;padding:8px 12px;background:var(--lg-surface,#222);color:inherit;font:inherit;font-size:12px'; a.onclick = () => document.getElementById('storyFile').click(); row.appendChild(a); }
+}
+async function postStory(file) {
+  if (!file || !currentUser) return;
+  try {
+    showToast('⏳ در حال آماده‌سازی…');
+    let blob = typeof isHeicFile === 'function' && isHeicFile(file) ? await convertHeicToWebP(file, { maxSize: 1080, quality: 0.7 }) : await compressImage(file, 1080, 0.7);
+    let url = await __readAsDataURL(blob);
+    if (url.length > 700000) { blob = await compressImage(blob instanceof File ? blob : new File([blob], 's.jpg', { type: blob.type }), 720, 0.6); url = await __readAsDataURL(blob); }
+    const text = (prompt('متن روی استوری (اختیاری):', '') || '').slice(0, 200);
+    await addDoc(collection(db, 'stories'), { uid: currentUser.uid, name: currentNickname, photo: (currentProfile && currentProfile.photoURL) || null, img: url, text, ts: Date.now() });
+    showToast('✅ استوری گذاشته شد — ۲۴ ساعت می‌ماند'); loadStories();
+  } catch (e) { alert('استوری فرستاده نشد: ' + (e.message || e)); }
+}
+function openStory(gi) { storyIdx = gi; const g = storyGroups[gi]; if (!g) return; const seen = storySeen(); storyItem = Math.max(0, g.items.findIndex(i => !seen[i.id])); const v = document.getElementById('storyView'); v.style.display = 'flex'; showStoryItem(); }
+function closeStory() { clearTimeout(storyTimer); document.getElementById('storyView').style.display = 'none'; renderStoryRow(); }
+function showStoryItem() {
+  clearTimeout(storyTimer);
+  const g = storyGroups[storyIdx]; if (!g) return closeStory();
+  const it = g.items[storyItem]; if (!it) return closeStory();
+  markStorySeen(it.id);
+  const bars = document.getElementById('storyBars'); bars.innerHTML = '';
+  g.items.forEach((x, k) => { const b = document.createElement('div'); b.style.cssText = 'flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden'; const f = document.createElement('div'); f.style.cssText = 'height:100%;background:#fff;width:' + (k < storyItem ? '100%' : '0'); b.appendChild(f); bars.appendChild(b); if (k === storyItem) requestAnimationFrame(() => { f.style.transition = 'width ' + STORY_MS + 'ms linear'; f.style.width = '100%'; }); });
+  fillAvatar(document.getElementById('storyAv'), g.name || 'U', g.photo);
+  document.getElementById('storyName').textContent = g.uid === currentUser.uid ? 'استوری من' : (g.name || 'کاربر');
+  const mins = Math.round((Date.now() - it.ts) / 60000);
+  document.getElementById('storyTime').textContent = mins < 60 ? mins.toLocaleString('fa-IR') + ' دقیقه پیش' : Math.round(mins / 60).toLocaleString('fa-IR') + ' ساعت پیش';
+  document.getElementById('storyImg').src = it.img || '';
+  document.getElementById('storyText').textContent = it.text || '';
+  document.getElementById('storyDel').style.display = g.uid === currentUser.uid ? '' : 'none';
+  storyTimer = setTimeout(() => stepStory(1), STORY_MS);
+}
+function stepStory(d) {
+  const g = storyGroups[storyIdx]; if (!g) return closeStory();
+  storyItem += d;
+  if (storyItem >= g.items.length) { storyIdx++; storyItem = 0; if (!storyGroups[storyIdx]) return closeStory(); }
+  else if (storyItem < 0) { storyIdx--; if (!storyGroups[storyIdx]) { storyIdx = 0; storyItem = 0; } else storyItem = storyGroups[storyIdx].items.length - 1; }
+  showStoryItem();
+}
+{
+  const f = document.getElementById('storyFile'); if (f) f.addEventListener('change', () => { const x = f.files[0]; f.value = ''; postStory(x); });
+  const b = document.getElementById('storyBody'); if (b) b.addEventListener('click', e => { const r = b.getBoundingClientRect(); stepStory(e.clientX - r.left < r.width / 2 ? 1 : -1); }); // RTL: left = next
+  const c = document.getElementById('storyClose'); if (c) c.addEventListener('click', closeStory);
+  const dl = document.getElementById('storyDel'); if (dl) dl.addEventListener('click', async e => { e.stopPropagation(); const g = storyGroups[storyIdx], it = g && g.items[storyItem]; if (!it || !confirm('این استوری پاک شود؟')) return; try { await deleteDoc(doc(db, 'stories', it.id)); } catch (er) {} closeStory(); loadStories(); });
+  onAuthStateChanged(auth, u => { if (u) setTimeout(loadStories, 2500); });
+  setInterval(() => { if (currentUser && document.visibilityState === 'visible' && !currentRoom) loadStories(); }, 120000);
+}
 </script>
 <script>
 /* ===================== Phase 2: Live TV tab + player (GoftaTV) =====================
