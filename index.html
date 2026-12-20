@@ -5261,7 +5261,7 @@ function renderCallUsers() {
     lsSet(LS_FAV, favs); refreshAll();
     toast(i >= 0 ? 'از علاقه‌مندی‌ها برداشته شد' : '⭐ به علاقه‌مندی‌ها اضافه شد');
   }
-  var probe = lsGet(LS_PROBE, {}); if (!probe || typeof probe !== 'object') probe = {};
+  var probe = lsGet(LS_PROBE + '2', {}); if (!probe || typeof probe !== 'object') probe = {};
   function probeOk(id) { var r = probe[id]; return !!(r && r.ok && Date.now() - r.t < 864e5 * 3); }
   function probeBad(id) { var r = probe[id]; return !!(r && !r.ok && Date.now() - r.t < 864e5 * 3); }
   function isBad(id) { return ssGet(SS_BAD).indexOf(id) >= 0 || (probeBad(id) && !probeOk(id)); }
@@ -5271,8 +5271,15 @@ function renderCallUsers() {
       if (/^http:/i.test(u) && location.protocol === 'https:') return res(false);
       var done = false, ctl = window.AbortController ? new AbortController() : null;
       var t = setTimeout(function () { if (!done) { done = true; try { ctl && ctl.abort(); } catch (e) {} res(false); } }, 7000);
-      fetch(u, { mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function () { if (!done) { done = true; clearTimeout(t); res(true); } })
-        .catch(function () { if (!done) { done = true; clearTimeout(t); res(false); } });
+      var sig = ctl ? ctl.signal : undefined;
+      function fin(v) { if (!done) { done = true; clearTimeout(t); res(v); } }
+      fetch(u, { mode: 'cors', cache: 'no-store', signal: sig }).then(function (r) {
+        if (!r.ok) return fin(false);
+        return r.text().then(function (x) { fin(/#EXTM3U|#EXT-X-/.test(x)); });
+      }).catch(function () {
+        if (!isIOS()) return fin(false);
+        fetch(u, { mode: 'no-cors', cache: 'no-store', signal: sig }).then(function () { fin(true); }).catch(function () { fin(false); });
+      });
     });
   }
   function probeAll() {
@@ -5297,7 +5304,7 @@ function renderCallUsers() {
     }
     var workers = []; for (var w = 0; w < 6; w++) workers.push(step());
     Promise.all(workers).then(function () {
-      lsSet(LS_PROBE, probe);
+      lsSet(LS_PROBE + '2', probe);
       if (btn) { btn.disabled = false; btn.textContent = '✅ ' + okN.toLocaleString('fa-IR') + ' شبکه قابل پخش — دوباره بررسی کن'; }
       cat = 'all'; refreshAll(); toast(okN.toLocaleString('fa-IR') + ' شبکه با اینترنت فعلی‌ات باز می‌شود');
     });
