@@ -1829,6 +1829,7 @@ body.tvOpen #tabBar { display: none !important; }
         <button type="button" id="tvRetryBtn" class="pri">تلاش دوباره</button>
         <button type="button" id="tvSkipBtn">شبکه‌ی بعدی</button>
       </div>
+      <a id="tvTwbBtn" class="tvTwb" hidden target="_blank" rel="noopener" style="display:block;margin-top:12px;padding:11px;border-radius:12px;background:#1e88e5;color:#fff;text-decoration:none;font-weight:700;text-align:center">▶️ پخش در سایت تلوبیون</a>
     </div>
     <button type="button" id="tvFsExit" class="tvHBtn" aria-label="خروج از تمام‌صفحه"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
   </div>
@@ -5519,6 +5520,9 @@ function renderCallUsers() {
     var e = $('tvError'), sub = $('tvErrSub'), sk = $('tvSkipBtn');
     var nx = nextGood(cur);
     if (sub) sub.textContent = /^ملی/.test(cur.group) ? 'این شبکه معمولاً فقط با اینترنت داخل ایران باز می‌شود. شاید منبع هم موقتاً قطع باشد.' : 'منبع پخش قطع است یا بدون اینترنت آزاد باز نمی‌شود. یک شبکه‌ی دیگر را امتحان کن.';
+    var tw = $('tvTwbBtn'), slug = null;
+    cur.urls.forEach(function (u) { var mm = !slug && String(u).match(/telewebion\.(?:ir|com)\/([a-z0-9_-]+)\/live/i); if (mm) slug = mm[1]; });
+    if (tw) { tw.hidden = !slug; if (slug) tw.href = 'https://telewebion.com/live/' + slug; }
     if (sk) { sk.textContent = nx && nx !== cur ? 'برو به «' + nx.name + '»' : 'شبکه‌ی بعدی'; sk._target = nx; }
     if (e) e.hidden = false;
     refreshAll();
