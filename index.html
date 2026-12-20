@@ -5522,7 +5522,7 @@ function renderCallUsers() {
     if (sub) sub.textContent = /^ملی/.test(cur.group) ? 'این شبکه معمولاً فقط با اینترنت داخل ایران باز می‌شود. شاید منبع هم موقتاً قطع باشد.' : 'منبع پخش قطع است یا بدون اینترنت آزاد باز نمی‌شود. یک شبکه‌ی دیگر را امتحان کن.';
     var tw = $('tvTwbBtn'), slug = null;
     cur.urls.forEach(function (u) { var mm = !slug && String(u).match(/telewebion\.(?:ir|com)\/([a-z0-9_-]+)\/live/i); if (mm) slug = mm[1]; });
-    if (tw) { tw.hidden = !slug; if (slug) tw.href = 'https://telewebion.com/live/' + slug; }
+    if (tw) { tw.hidden = !slug; if (slug) tw.href = 'https://telewebion.ir/live/' + slug; }
     if (sk) { sk.textContent = nx && nx !== cur ? 'برو به «' + nx.name + '»' : 'شبکه‌ی بعدی'; sk._target = nx; }
     if (e) e.hidden = false;
     refreshAll();
