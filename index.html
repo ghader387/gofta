@@ -1286,6 +1286,9 @@ body.dark .tvThumb.hasLogo { background: #2c2c2e; }
 .tvCard.bad .tvMeta { color: var(--lg-red); }
 .tvEmpty { grid-column: 1 / -1; color: var(--lg-muted); text-align: center; padding: 34px 12px; font-size: 14px; line-height: 1.8; }
 #tabTv .tvFoot { font-size: 12px; color: var(--lg-muted); line-height: 1.8; margin: 22px 0 6px; text-align: right; max-width: none; opacity: 1; }
+.tvProbeBtn { display:block; width:100%; margin:4px 0 12px; padding:12px; border:0; border-radius:14px; background:var(--lg-accent,#0f9d58); color:#fff; font:inherit; font-weight:700; font-size:15px; }
+.tvProbeBtn:disabled { opacity:.7; }
+.tvCard.ok .tvMeta { color:#22c55e; }
 .tvCount { font-size: 13px; font-weight: 600; color: var(--lg-muted); margin-right: 8px; }
 #tabTv .lgH2 { font-size: 20px; margin: 18px 0 8px; }
 #tvResumeBtn[hidden] { display: none; }
@@ -1517,6 +1520,7 @@ body.tvOpen #tabBar { display: none !important; }
         <h2 class="lgH2">اخیراً دیده‌شده</h2>
         <div id="tvRecent" class="tvRow"></div>
       </div>
+      <button type="button" id="tvProbeBtn" class="tvProbeBtn">🔎 بررسی شبکه‌های قابل پخش</button>
       <h2 class="lgH2" id="tvGridTitle">همه‌ی شبکه‌ها</h2>
       <div id="tvGrid" class="tvGrid"></div>
       <p class="tvFoot">شبکه‌های داخلی معمولاً با اینترنت ملی باز می‌شوند و شبکه‌های ماهواره‌ای ممکن است بدون اینترنت آزاد پخش نشوند. لینک‌ها عمومی‌اند و گاهی عوض می‌شوند.</p>
@@ -5216,7 +5220,7 @@ function renderCallUsers() {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var M3U_URLS = ['channels.m3u', 'https://raw.githubusercontent.com/ghader387/gofta/main/channels.m3u'];
-  var LS_FAV = 'gofta_tv_favs', LS_RECENT = 'gofta_tv_recent', LS_LAST = 'gofta_tv_last', LS_CACHE = 'gofta_tv_m3u', SS_BAD = 'gofta_tv_bad';
+  var LS_FAV = 'gofta_tv_favs', LS_RECENT = 'gofta_tv_recent', LS_LAST = 'gofta_tv_last', LS_CACHE = 'gofta_tv_m3u', SS_BAD = 'gofta_tv_bad', LS_PROBE = 'gofta_tv_probe';
   var STALL_MS = 20000;
 
   // Built-in list: fallback when the playlist can't be fetched, and Persian names / backup URLs for known streams.
@@ -5257,7 +5261,47 @@ function renderCallUsers() {
     lsSet(LS_FAV, favs); refreshAll();
     toast(i >= 0 ? 'از علاقه‌مندی‌ها برداشته شد' : '⭐ به علاقه‌مندی‌ها اضافه شد');
   }
-  function isBad(id) { return ssGet(SS_BAD).indexOf(id) >= 0; }
+  var probe = lsGet(LS_PROBE, {}); if (!probe || typeof probe !== 'object') probe = {};
+  function probeOk(id) { var r = probe[id]; return !!(r && r.ok && Date.now() - r.t < 864e5 * 3); }
+  function probeBad(id) { var r = probe[id]; return !!(r && !r.ok && Date.now() - r.t < 864e5 * 3); }
+  function isBad(id) { return ssGet(SS_BAD).indexOf(id) >= 0 || (probeBad(id) && !probeOk(id)); }
+  function rank(c) { return probeOk(c.id) ? 0 : isBad(c.id) ? 2 : 1; }
+  function probeUrl(u) {
+    return new Promise(function (res) {
+      if (/^http:/i.test(u) && location.protocol === 'https:') return res(false);
+      var done = false, ctl = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (!done) { done = true; try { ctl && ctl.abort(); } catch (e) {} res(false); } }, 7000);
+      fetch(u, { mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function () { if (!done) { done = true; clearTimeout(t); res(true); } })
+        .catch(function () { if (!done) { done = true; clearTimeout(t); res(false); } });
+    });
+  }
+  function probeAll() {
+    var btn = $('tvProbeBtn'); if (btn && btn.disabled) return;
+    var list = channels.slice(), i = 0, n = 0, okN = 0;
+    if (btn) btn.disabled = true;
+    function step() {
+      if (i >= list.length) return Promise.resolve();
+      var ch = list[i++];
+      return (function tryU(k) {
+        if (k >= ch.urls.length) return Promise.resolve(false);
+        return probeUrl(ch.urls[k]).then(function (ok) {
+          if (ok) { if (k > 0) { var u = ch.urls.splice(k, 1)[0]; ch.urls.unshift(u); } return true; }
+          return tryU(k + 1);
+        });
+      })(0).then(function (ok) {
+        probe[ch.id] = { ok: ok, t: Date.now() }; n++; if (ok) okN++;
+        if (ok) setBad(ch.id, false);
+        if (btn) btn.textContent = '⏳ در حال بررسی… ' + n.toLocaleString('fa-IR') + ' از ' + list.length.toLocaleString('fa-IR');
+        return step();
+      });
+    }
+    var workers = []; for (var w = 0; w < 6; w++) workers.push(step());
+    Promise.all(workers).then(function () {
+      lsSet(LS_PROBE, probe);
+      if (btn) { btn.disabled = false; btn.textContent = '✅ ' + okN.toLocaleString('fa-IR') + ' شبکه قابل پخش — دوباره بررسی کن'; }
+      cat = 'all'; refreshAll(); toast(okN.toLocaleString('fa-IR') + ' شبکه با اینترنت فعلی‌ات باز می‌شود');
+    });
+  }
   function setBad(id, bad) { var b = ssGet(SS_BAD), i = b.indexOf(id); if (bad && i < 0) b.push(id); if (!bad && i >= 0) b.splice(i, 1); ssSet(SS_BAD, b); }
   function pushRecent(id) { var r = lsGet(LS_RECENT, []); if (!Array.isArray(r)) r = []; r = r.filter(function (x) { return x !== id; }); r.unshift(id); lsSet(LS_RECENT, r.slice(0, 12)); }
   function toast(msg) {
@@ -5361,11 +5405,11 @@ function renderCallUsers() {
     return b;
   }
   function card(ch, ctx) {
-    var c = document.createElement('div'); c.className = 'tvCard' + (isBad(ch.id) ? ' bad' : '') + (cur && cur.id === ch.id && isOpen() ? ' playing' : '');
+    var c = document.createElement('div'); c.className = 'tvCard' + (isBad(ch.id) ? ' bad' : probeOk(ch.id) ? ' ok' : '') + (cur && cur.id === ch.id && isOpen() ? ' playing' : '');
     c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', 'پخش ' + ch.name);
     var th = makeThumb(ch); th.appendChild(starBtn(ch)); c.appendChild(th);
     var n = document.createElement('div'); n.className = 'tvName'; n.textContent = ch.name; c.appendChild(n);
-    var m = document.createElement('div'); m.className = 'tvMeta'; m.textContent = isBad(ch.id) ? 'الان در دسترس نبود' : ch.group; c.appendChild(m);
+    var m = document.createElement('div'); m.className = 'tvMeta'; m.textContent = isBad(ch.id) ? 'الان در دسترس نبود' : probeOk(ch.id) ? '● قابل پخش · ' + ch.group : ch.group; c.appendChild(m);
     function go() { open(ch, ctx); }
     c.addEventListener('click', go);
     c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
@@ -5385,7 +5429,7 @@ function renderCallUsers() {
       if (cat !== 'all' && cat !== 'fav' && c.group !== cat) return false;
       if (q && norm(c.name + ' ' + c.en + ' ' + c.group).indexOf(q) < 0) return false;
       return true;
-    });
+    }).map(function (c, i) { return [c, i]; }).sort(function (a, b) { return (rank(a[0]) - rank(b[0])) || (a[1] - b[1]); }).map(function (x) { return x[0]; });
   }
   function renderChips() {
     var row = $('tvChips'); if (!row) return;
@@ -5609,6 +5653,7 @@ function renderCallUsers() {
   bind('tvFavBtn', function () { if (cur) toggleFav(cur.id); });
   bind('tvFsBtn', toggleFs);
   bind('tvFsExit', exitFs);
+  bind('tvProbeBtn', probeAll);
   bind('tvPrevBtn', function () { play(nextChannel(-1, cur)); });
   bind('tvNextBtn', function () { play(nextChannel(1, cur)); });
   bind('tvRetryBtn', function () { if (cur) { setBad(cur.id, false); play(cur); } });
