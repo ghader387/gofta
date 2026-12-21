@@ -1388,6 +1388,12 @@ body.tvOpen #tabBar { display: none !important; }
 @media (min-width: 900px) {
   #tvPlayerWrap { max-height: 62vh; }
 }
+
+/* modal: scroll when taller than screen, never hide under the status bar */
+.modal.show { align-items: flex-start !important; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.modal.show > div { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
+#profileModal #profileHeader .closeBtn { position: sticky; top: 0; z-index: 2; }
+#notifRowBtn { width:100%; margin:4px 0 12px; padding:12px; border:0; border-radius:12px; background:#3b82f6; color:#fff; font:inherit; font-size:15px; }
 </style>
 </head>
 <body>
@@ -1716,6 +1722,7 @@ body.tvOpen #tabBar { display: none !important; }
       <input type="file" id="avatarFileInput" accept="image/*,.heic,.heif,image/heic,image/heif" style="display:none">
     </div>
     <div id="profileBody">
+      <button type="button" id="notifRowBtn">🔔 روشن کردن اعلان</button>
       <div class="profileField"><label>نام نمایشی</label><input id="profileNameInput" maxlength="30"><div class="hint">این اسم به دیگران نمایش داده می‌شه</div></div>
       <div class="profileField"><label>بیوگرافی</label><textarea id="profileBioInput" maxlength="120"></textarea><div class="hint"><span id="bioCount">0</span>/120</div></div>
       <div id="bioSuggest" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px"><button type="button" class="chip" style="font-size:12px">🌱 هر روز یک قدم بهتر</button><button type="button" class="chip" style="font-size:12px">☕ عاشق چای و گفتگوی خوب</button><button type="button" class="chip" style="font-size:12px">📚 اهل کتاب و یادگرفتن</button><button type="button" class="chip" style="font-size:12px">💼 در حال ساختن آینده</button><button type="button" class="chip" style="font-size:12px">🎶 موسیقی حال خوب منه</button><button type="button" class="chip" style="font-size:12px">🙏 زندگی کوتاه است، مهربان باش</button><button type="button" class="chip" style="font-size:12px">🏔 عاشق طبیعت و سفر</button><button type="button" class="chip" style="font-size:12px">👨‍👩‍👧 خانواده اول</button></div>
@@ -4496,6 +4503,29 @@ async function loadPublicGroups() {
 profileBtn.addEventListener('click', async () => { await loadProfile(); profileModal.classList.add('show'); });
 lobbyProfileBtn.addEventListener('click', async () => { await loadProfile(); profileModal.classList.add('show'); });
 closeProfileBtn.addEventListener('click', () => { profileModal.classList.remove('show'); currentAvatarBlob = null; });
+(function () {
+  const nb = document.getElementById('notifRowBtn'); if (!nb) return;
+  const refresh = () => {
+    const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (isIOS && !standalone) { nb.textContent = '🔔 اعلان: اول از Safari ← اشتراک ← Add to Home Screen'; return; }
+    if (!('Notification' in window)) { nb.textContent = '🔔 این مرورگر اعلان ندارد'; return; }
+    const p = Notification.permission;
+    nb.textContent = p === 'granted' ? '✅ اعلان روشن است (بزن برای ثبت دوباره)' : p === 'denied' ? '🔕 اعلان بسته است — Settings ← Notifications ← گفتا' : '🔔 روشن کردن اعلان';
+  };
+  refresh();
+  profileModal.addEventListener('transitionend', refresh);
+  new MutationObserver(refresh).observe(profileModal, { attributes: true, attributeFilter: ['class'] });
+  nb.addEventListener('click', async () => {
+    try {
+      if (!('Notification' in window)) { refresh(); return; }
+      const p = await Notification.requestPermission();
+      if (p === 'granted') { showToast('⏳ ثبت اعلان…'); await initFCM(); showToast('✅ اعلان فعال شد'); }
+      else showToast('اجازه داده نشد');
+    } catch (e) { showToast('⚠️ ' + (e.message || e)); }
+    refresh();
+  });
+})();
 profileModal.addEventListener('click', e => { if (e.target === profileModal) { profileModal.classList.remove('show'); currentAvatarBlob = null; } });
 profileBioInput.addEventListener('input', () => bioCount.textContent = profileBioInput.value.length);
 profileAvatarLarge.addEventListener('click', () => avatarFileInput.click());
