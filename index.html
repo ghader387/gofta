@@ -5989,6 +5989,7 @@ function stepStory(d) {
     });
   }
   function playUrl(url) {
+    try { if (/(^|\.)goftap\.ir$/.test(location.hostname) && /^https:\/\/[^/]*(akamaized\.net|akamaihd\.net|livetvstream\.co\.uk|mbcpersia\.live|cloudfront\.net)\//i.test(url)) url = url.replace(/^https:\/\//i, 'https://tv.goftap.ir/'); } catch (e) {}
     destroy(); hideError(); setLoading(true);
     var v = $('tvVideo'); if (!v || !cur) return;
     var token = ++playToken;
