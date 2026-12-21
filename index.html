@@ -1995,7 +1995,7 @@ const VIA_RELAY = /(^|\.)goftap\.ir$/.test(location.hostname);
 const auth = getAuth(app);
 if (false) { try { auth.config.apiHost = 'id.goftap.ir'; auth.config.tokenApiHost = 'st.goftap.ir'; } catch (e) { console.warn('[relay] auth', e); } }
 auth.languageCode = 'fa'; // ایمیل‌های بازیابی/تأیید به فارسی (در صورت پشتیبانی قالب)
-const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, {}));
+const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, { experimentalForceLongPolling: true, experimentalLongPollingOptions: { timeoutSeconds: 25 } }));
 const storage = getStorage(app);
 
 const functions = getFunctions(app);
@@ -4969,7 +4969,7 @@ muteBtn.addEventListener('click', () => { if (!callState.localStream) return; ca
 videoToggleBtn.addEventListener('click', () => { if (!callState.localStream) return; const vt = callState.localStream.getVideoTracks(); if (!vt.length) return; callState.videoOff = !callState.videoOff; vt.forEach(t => t.enabled = !callState.videoOff); videoToggleBtn.classList.toggle('off', callState.videoOff); videoToggleBtn.textContent = callState.videoOff ? '📷' : '📹'; localVideo.style.display = callState.videoOff ? 'none' : 'block'; });
 endCallBtn.addEventListener('click', () => endCall());
 
-async function endCall() { if (!callState.active) return; const cid = callState.callId; if (cid) try { await updateDoc(doc(db, 'calls', cid), { status: 'ended' }); } catch (e) {} cleanupCall(); }
+async function endCall() { if (!callState.active) { cleanupCall(); return; } const cid = callState.callId; if (cid) try { updateDoc(doc(db, 'calls', cid), { status: 'ended' }).catch(() => {}); } catch (e) {} cleanupCall(); }
 
 function cleanupCall() {
   callState.unsubscribers.forEach(u => { try { u(); } catch (e) {} });
