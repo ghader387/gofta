@@ -5328,18 +5328,31 @@ async function loadCallHistory(force) {
     list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
     if (!list.length) { el.innerHTML = '<div class="chatListEmpty noIco">هنوز تماسی نداشتی</div>'; return; }
     el.innerHTML = '';
-    list.slice(0, 40).forEach(c => {
-      const outgoing = c.callerId === uid;
-      const otherId = outgoing ? c.calleeId : c.callerId;
+    const groups = new Map();
+    list.forEach(c => { const o = c.callerId === uid ? c.calleeId : c.callerId; if (!o) return; if (!groups.has(o)) groups.set(o, []); groups.get(o).push(c); });
+    const descr = c => {
+      const outgoing = c.callerId === uid, answered = !!c.answer || c.status === 'accepted', missed = !outgoing && !answered;
+      const kind = c.type === 'video' ? '📹 ' : '';
+      return { missed, html: outgoing ? `${kind}خروجی <span class="dirIco">↗</span>` : missed ? `${kind}بی‌پاسخ <span class="dirIco">↙</span>` : `${kind}ورودی <span class="dirIco">↙</span>` };
+    };
+    Array.from(groups.entries()).slice(0, 40).forEach(([otherId, calls]) => {
+      const c = calls[0], outgoing = c.callerId === uid;
       const cached = peerCache.get(otherId);
       const name = (cached && cached.name) || (outgoing ? c.calleeName : c.callerName) || 'کاربر';
-      const answered = !!c.answer || c.status === 'accepted';
-      const missed = !outgoing && !answered;
-      const kind = c.type === 'video' ? '📹 ' : '';
-      const sub = outgoing ? `${kind}خروجی <span class="dirIco">↗</span>` : missed ? `${kind}بی‌پاسخ <span class="dirIco">↙</span>` : `${kind}ورودی <span class="dirIco">↙</span>`;
+      const d = descr(c);
+      const sub = d.html + (calls.length > 1 ? ` <span style="opacity:.7">(${calls.length.toLocaleString('fa-IR')})</span>` : '');
       const type = c.type === 'video' ? 'video' : 'voice';
-      el.appendChild(mkPersonRow({ uid: otherId, name, photo: cached && cached.photo, sub, date: callDateLabel(c.ts), missed,
-        actions: [[type === 'video' ? VIDEO_SVG : PHONE_SVG, 'تماس دوباره', () => startCall({ id: otherId, nickname: name }, type)]] }));
+      const row = mkPersonRow({ uid: otherId, name, photo: cached && cached.photo, sub, date: callDateLabel(c.ts), missed: d.missed,
+        actions: [[type === 'video' ? VIDEO_SVG : PHONE_SVG, 'تماس دوباره', () => startCall({ id: otherId, nickname: name }, type)]] });
+      el.appendChild(row);
+      if (calls.length > 1) {
+        const box = document.createElement('div');
+        box.style.cssText = 'display:none;padding:4px 72px 10px 16px;font-size:13px;opacity:.85';
+        calls.slice(0, 30).forEach(x => { const r = document.createElement('div'); const dx = descr(x); r.style.cssText = 'display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(127,127,127,.15)' + (dx.missed ? ';color:#ef4444' : ''); r.innerHTML = `<span>${dx.html}</span><span>${callDateLabel(x.ts)}${x.ts && new Date(x.ts).toDateString() !== new Date().toDateString() ? ' ' + formatTime(x.ts) : ''}</span>`; box.appendChild(r); });
+        el.appendChild(box);
+        row.style.cursor = 'pointer';
+        row.addEventListener('click', () => { box.style.display = box.style.display === 'none' ? 'block' : 'none'; });
+      }
       if (!cached) peerInfo(otherId);
     });
   } catch (e) {
