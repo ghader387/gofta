@@ -5504,7 +5504,7 @@ async function loadStories() {
     const snap = await getDocs(query(collection(db, 'stories'), where('ts', '>', Date.now() - STORY_TTL), orderBy('ts', 'asc')));
     const allow = new Set((typeof myContacts !== 'undefined' ? myContacts : []).concat([currentUser.uid]));
     try { inboxCache.forEach((v, rid) => { if (typeof rid === 'string' && rid.startsWith('dm-')) rid.slice(3).split('_').forEach(u => u && allow.add(u)); }); } catch (e) {}
-    storyList = []; snap.forEach(d => { const x = { id: d.id, ...d.data() }; if (allow.has(x.uid) && !(typeof isBlocked === 'function' && isBlocked(x.uid))) storyList.push(x); });
+    storyList = []; snap.forEach(d => { const x = { id: d.id, ...d.data() }; if (!(typeof isBlocked === 'function' && isBlocked(x.uid))) storyList.push(x); });
   } catch (e) { console.warn('[Story] load', e); }
   renderStoryRow();
 }
