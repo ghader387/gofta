@@ -1544,6 +1544,7 @@ body.tvOpen #tabBar { display: none !important; }
       <div class="lgHeadBar"><span class="lgHeadSpacer"></span>
         <div class="pillGroup">
           <button type="button" id="meQrBtn" aria-label="کد QR اشتراک"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></button>
+          <button type="button" id="meGearBtn" aria-label="تنظیمات"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
           <button type="button" id="meEditBtn" aria-label="ویرایش پروفایل"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/></svg></button>
         </div>
       </div>
@@ -1566,6 +1567,7 @@ body.tvOpen #tabBar { display: none !important; }
         </div>
       </div>
       <div class="group">
+        <button type="button" class="gRow" id="meSettingsRow"><span class="gIco">⚙️</span><span class="gTxt">تنظیمات</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <button type="button" class="gRow" id="meShareRow"><span class="gIco">🔗</span><span class="gTxt">اشتراک گفتا</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <button type="button" class="gRow" id="meApkRow"><span class="gIco">🤖</span><span class="gTxt">اپ اندروید (QR)</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <button type="button" class="gRow" id="meUsersRow"><span class="gIco">🌍</span><span class="gTxt">کاربران آنلاین</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -1575,6 +1577,24 @@ body.tvOpen #tabBar { display: none !important; }
       </div>
     </div>
   </section>
+
+  <div class="sheetBackdrop" id="setBackdrop"></div>
+  <div class="sheet" id="setSheet" role="dialog" aria-label="تنظیمات">
+    <div class="sheetGrab"></div>
+    <div class="sheetHead"><strong>⚙️ تنظیمات</strong><button type="button" id="setClose" class="lgRoundBtn" aria-label="بستن">✕</button></div>
+    <div class="group">
+      <button type="button" class="gRow" id="setNotifRow"><span class="gIco">🔔</span><span class="gTxt" id="setNotifTxt">اعلان‌ها</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    </div>
+    <div class="group">
+      <a class="gRow" href="info.html#help" style="text-decoration:none;color:inherit"><span class="gIco">📘</span><span class="gTxt">راهنما</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <a class="gRow" href="info.html#terms" style="text-decoration:none;color:inherit"><span class="gIco">📜</span><span class="gTxt">قوانین و مقررات</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <a class="gRow" href="info.html#privacy" style="text-decoration:none;color:inherit"><span class="gIco">🔒</span><span class="gTxt">حریم خصوصی</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    </div>
+    <div class="group">
+      <button type="button" class="gRow danger" id="setDeleteRow"><span class="gIco">🗑</span><span class="gTxt">حذف حساب</span></button>
+    </div>
+    <div style="text-align:center;opacity:.5;font-size:12px;padding:8px 0 4px">گفتا</div>
+  </div>
 
   <!-- QR sheet (share + APK cards live here) -->
   <div class="sheetBackdrop" id="qrBackdrop"></div>
@@ -1729,7 +1749,6 @@ body.tvOpen #tabBar { display: none !important; }
       <div id="bioSuggest" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px"><button type="button" class="chip" style="font-size:12px">🌱 هر روز یک قدم بهتر</button><button type="button" class="chip" style="font-size:12px">☕ عاشق چای و گفتگوی خوب</button><button type="button" class="chip" style="font-size:12px">📚 اهل کتاب و یادگرفتن</button><button type="button" class="chip" style="font-size:12px">💼 در حال ساختن آینده</button><button type="button" class="chip" style="font-size:12px">🎶 موسیقی حال خوب منه</button><button type="button" class="chip" style="font-size:12px">🙏 زندگی کوتاه است، مهربان باش</button><button type="button" class="chip" style="font-size:12px">🏔 عاشق طبیعت و سفر</button><button type="button" class="chip" style="font-size:12px">👨‍👩‍👧 خانواده اول</button></div>
       <button class="profileBtn primary" id="saveProfileBtn">💾 ذخیره</button>
       <hr style="margin:16px 0;border:none;border-top:1px solid var(--border)">
-      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px;font-size:13px"><a href="info.html#help" style="color:inherit;opacity:.85">📘 راهنما</a><span style="opacity:.4">|</span><a href="info.html#terms" style="color:inherit;opacity:.85">📜 قوانین</a><span style="opacity:.4">|</span><a href="info.html#privacy" style="color:inherit;opacity:.85">🔒 حریم خصوصی</a></div>
       <button class="profileBtn danger" id="openDeleteAccountBtn">🗑 حذف حساب</button>
     </div>
   </div>
@@ -5474,6 +5493,14 @@ async function shareMyLink() {
   on('contactsAddBtn', () => contactSheet(true)); on('sheetContacts', () => contactSheet(true));
   on('contactClose', () => contactSheet(false)); on('contactBackdrop', () => contactSheet(false));
   on('contactSearchBtn', searchContacts); on('contactShareBtn', shareMyLink);
+  {
+    const sh = () => document.getElementById('setSheet'), bd = () => document.getElementById('setBackdrop');
+    const notifTxt = () => { const t = document.getElementById('setNotifTxt'); if (!t) return; const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent); const st = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; if (isIOS && !st) t.textContent = 'اعلان‌ها — اول Add to Home Screen'; else if (!('Notification' in window)) t.textContent = 'اعلان‌ها — پشتیبانی نمی‌شود'; else t.textContent = Notification.permission === 'granted' ? 'اعلان‌ها — روشن ✅' : Notification.permission === 'denied' ? 'اعلان‌ها — بسته (از Settings گوشی)' : 'اعلان‌ها — روشن کن'; };
+    const openSet = v => { document.querySelectorAll('#lobbyScreen .sheet.open, #lobbyScreen .sheetBackdrop.open').forEach(e => e.classList.remove('open')); if (v) { notifTxt(); sh().classList.add('open'); bd().classList.add('open'); } };
+    on('meGearBtn', () => openSet(true)); on('meSettingsRow', () => openSet(true)); on('setClose', () => openSet(false)); on('setBackdrop', () => openSet(false));
+    on('setNotifRow', async () => { try { if (!('Notification' in window)) return notifTxt(); const p = await Notification.requestPermission(); if (p === 'granted') { showToast('⏳ ثبت اعلان…'); await initFCM(); showToast('✅ اعلان فعال شد'); } else showToast('اجازه داده نشد'); } catch (e) {} notifTxt(); });
+    on('setDeleteRow', () => { openSet(false); const b = document.getElementById('openDeleteAccountBtn'); if (b) b.click(); });
+  }
   {
     const pb = document.getElementById('contactPhoneBtn');
     const hasBridge = window.GoftaAndroid && typeof window.GoftaAndroid.pickContact === 'function';
