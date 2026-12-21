@@ -5483,7 +5483,8 @@ async function shareMyLink() {
     }
   }
   const inp = document.getElementById('contactSearch'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchContacts(); } });
-  const addUid = new URLSearchParams(location.search).get('add');
+  let addUid = new URLSearchParams(location.search).get('add');
+  try { if (addUid) localStorage.setItem('gofta_pending_add', addUid); else addUid = localStorage.getItem('gofta_pending_add'); } catch (e) {}
   onAuthStateChanged(auth, u => {
     if (!u) return;
     setTimeout(async () => {
@@ -5491,6 +5492,7 @@ async function shareMyLink() {
       if (addUid && addUid !== u.uid) {
         await addContact(addUid);
         try { await setDoc(doc(db, 'users', addUid), { contactRequests: { [u.uid]: Date.now() } }, { merge: true }); } catch (e) {}
+        try { localStorage.removeItem('gofta_pending_add'); } catch (e) {}
         try { const p = new URLSearchParams(location.search); p.delete('add'); history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash); } catch (e) {}
       }
       // people who added me through my link become my contacts too
