@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>گفتاپ — پیام‌رسان و تماس رایگان</title>
 <meta name="description" content="گفتاپ: پیام‌رسان فارسی با چت، گروه، کانال، استوری و تماس صوتی و تصویری رایگان. goftap.ir">
+<script>(function(){var E=[];function show(m){try{E.push(m);var d=document.getElementById('__errbox');if(!d){d=document.createElement('div');d.id='__errbox';d.style.cssText='position:fixed;left:8px;right:8px;top:60px;z-index:999999;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px;border-radius:8px;max-height:40vh;overflow:auto;direction:ltr;white-space:pre-wrap';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d);}d.textContent='ERR (tap to hide):\n'+E.slice(-5).join('\n');}catch(e){}}
+window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||''))},true);
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;show('promise: '+(r&&(r.code||r.message)||r))});})();</script>
 <link rel="manifest" href="./manifest.json?v=2">
 <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="./favicon-16.png" type="image/png" sizes="16x16">
@@ -1939,7 +1942,12 @@ body.tvOpen #tabBar { display: none !important; }
 // اگر قبلاً وارد شده، صفحه ورود را نشان نده (تا Firebase جلسه را برگرداند)
 try { if (localStorage.getItem('gofta_auth') === '1') { document.getElementById('authScreen').classList.add('hidden'); document.getElementById('lobbyScreen').classList.remove('hidden'); } } catch (e) {}
 </script>
+<script>
+window.__GOFTA_SERVER = window.__GOFTA_SERVER || 'github';
+setTimeout(function(){ try { if (window.__modReady) return; var d=document.createElement('div'); d.style.cssText='position:fixed;left:8px;right:8px;bottom:110px;z-index:999999;background:#b26a00;color:#fff;font:13px/1.5 system-ui;padding:10px;border-radius:10px;direction:rtl;text-align:center'; d.textContent='⏳ برنامه هنوز بارگذاری نشده — سرور: '+window.__GOFTA_SERVER+' — '+location.host; d.onclick=function(){location.reload()}; document.body.appendChild(d);} catch(e){} }, 15000);
+</script>
 <script type="module">
+window.__modReady = true;
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
 import {
   getAuth, GoogleAuthProvider, EmailAuthProvider, signInWithPopup, signInWithRedirect,
