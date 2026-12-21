@@ -1980,7 +1980,7 @@ const VIA_RELAY = /(^|\.)goftap\.ir$/.test(location.hostname);
 const auth = getAuth(app);
 if (VIA_RELAY) { try { auth.config.apiHost = 'id.goftap.ir'; auth.config.tokenApiHost = 'st.goftap.ir'; } catch (e) { console.warn('[relay] auth', e); } }
 auth.languageCode = 'fa'; // ایمیل‌های بازیابی/تأیید به فارسی (در صورت پشتیبانی قالب)
-const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, VIA_RELAY ? { host: 'fs.goftap.ir', ssl: true, experimentalForceLongPolling: true } : {}));
+const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, VIA_RELAY ? { host: 'fs.goftap.ir', ssl: true, experimentalAutoDetectLongPolling: true } : {}));
 const storage = getStorage(app);
 if (VIA_RELAY) { try { storage._host = 'fst.goftap.ir'; } catch (e) {} }
 const functions = getFunctions(app);
@@ -4816,10 +4816,6 @@ async function startCall(other, type) {
       if (pc.connectionState === 'connected') { stopRingtone(); callState.connected = true; callAvatarStatus.textContent = 'وصل شد ✅'; if (!callState.startTime) startCallTimer(); }
       else if (pc.connectionState === 'failed') { showToast('اتصال برقرار نشد — سرور TURN لازم است'); endCall(); } else if (pc.connectionState === 'disconnected') { setTimeout(() => { if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') { showToast('اتصال قطع شد'); endCall(); } }, 6000); }
     };
-    const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
-    await setDoc(callRef, { callerId: currentUser.uid, callerName: currentNickname, calleeId: other.id, calleeName: other.nickname, type, status: 'ringing', offer: { type: offer.type, sdp: offer.sdp }, ts: Date.now() });
-    pushNotify({ call: callId });
-
     callState = { ...callState, active: true, connected: false, role: 'caller', type, callId, otherUser: { uid: other.id, name: other.nickname }, peerConnection: pc, localStream, remoteStream: null, startTime: null, muted: false, videoOff: false, pendingCandidates: [] };
     showCallOverlay(); startRingtone(0.35);
     if (type === 'voice') { callAvatar.classList.add('show'); callAvatarIcon.textContent = '📞'; callAvatarName.textContent = other.nickname; callAvatarStatus.textContent = 'در حال زنگ زدن...'; remoteVideo.style.display = 'none'; localVideo.style.display = 'none'; }
@@ -4828,6 +4824,11 @@ async function startCall(other, type) {
     callDuration.textContent = '00:00';
     videoToggleBtn.style.display = type === 'video' ? 'flex' : 'none';
     if (type === 'video') { const isM = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); if (isM) switchCameraBtn.style.display = 'flex'; }
+    const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+    await setDoc(callRef, { callerId: currentUser.uid, callerName: currentNickname, calleeId: other.id, calleeName: other.nickname, type, status: 'ringing', offer: { type: offer.type, sdp: offer.sdp }, ts: Date.now() });
+    if (!callState.active || callState.callId !== callId) { updateDoc(callRef, { status: 'ended' }).catch(() => {}); return; }
+    pushNotify({ call: callId });
+
 
     const unsubCall = onSnapshot(callRef, snap => {
       if (!snap.exists()) { cleanupCall(); return; }
