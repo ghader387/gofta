@@ -1980,9 +1980,8 @@ const VIA_RELAY = /(^|\.)goftap\.ir$/.test(location.hostname);
 const auth = getAuth(app);
 if (VIA_RELAY) { try { auth.config.apiHost = 'id.goftap.ir'; auth.config.tokenApiHost = 'st.goftap.ir'; } catch (e) { console.warn('[relay] auth', e); } }
 auth.languageCode = 'fa'; // ایمیل‌های بازیابی/تأیید به فارسی (در صورت پشتیبانی قالب)
-const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, VIA_RELAY ? { host: 'fs.goftap.ir', ssl: true, experimentalForceLongPolling: true, experimentalLongPollingOptions: { timeoutSeconds: 10 } } : {}));
+const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, {}));
 const storage = getStorage(app);
-if (VIA_RELAY) { try { storage._host = 'fst.goftap.ir'; } catch (e) {} }
 const functions = getFunctions(app);
 
 setPersistence(auth, browserLocalPersistence).catch(() => {});
@@ -6002,7 +6001,6 @@ function stepStory(d) {
     });
   }
   function playUrl(url) {
-    try { if (/(^|\.)goftap\.ir$/.test(location.hostname) && /^https:\/\/[^/]*(akamaized\.net|akamaihd\.net|livetvstream\.co\.uk|mbcpersia\.live|cloudfront\.net)\//i.test(url)) url = url.replace(/^https:\/\//i, 'https://tv.goftap.ir/'); } catch (e) {}
     destroy(); hideError(); setLoading(true);
     var v = $('tvVideo'); if (!v || !cur) return;
     var token = ++playToken;
