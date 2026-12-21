@@ -5457,7 +5457,7 @@ async function searchContacts() {
 function myContactLink() { return location.origin + location.pathname + '?add=' + encodeURIComponent(currentUser ? currentUser.uid : ''); }
 async function shareMyLink() {
   if (!currentUser) return;
-  const link = myContactLink(), text = 'سلام! در «گفتا» مخاطب من شو و با هم پیام و تماس رایگان داشته باشیم 👇\n' + link;
+  const link = myContactLink(), text = 'سلام! در «گفتا» مخاطب من شو و با هم پیام و تماس رایگان داشته باشیم 👇\n' + link + '\n\n📲 اپ اندروید: https://ghader387.github.io/gofta/gofta.apk\n🍎 آیفون: لینک بالا را در Safari باز کن ← اشتراک ← Add to Home Screen';
   try { if (navigator.share) { await navigator.share({ title: 'گفتا', text, url: link }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text); showToast('📋 لینک کپی شد — برای دوستت بفرست'); } catch (e) { prompt('این لینک را کپی کن:', link); }
 }
@@ -5470,7 +5470,7 @@ async function shareMyLink() {
     const pb = document.getElementById('contactPhoneBtn');
     const hasBridge = window.GoftaAndroid && typeof window.GoftaAndroid.pickContact === 'function';
     const hasPicker = 'contacts' in navigator && 'ContactsManager' in window;
-    const inviteText = () => 'سلام! در «گفتا» مخاطب من شو و با هم پیام و تماس رایگان داشته باشیم 👇\n' + myContactLink();
+    const inviteText = () => 'سلام! در «گفتا» مخاطب من شو و با هم پیام و تماس رایگان داشته باشیم 👇\n' + myContactLink() + '\n\n📲 اپ اندروید: https://ghader387.github.io/gofta/gofta.apk\n🍎 آیفون: لینک بالا را در Safari باز کن ← اشتراک ← Add to Home Screen';
     const smsTo = nums => { const clean = nums.map(n => String(n || '').replace(/[^\d+]/g, '')).filter(Boolean); if (!clean.length) return showToast('شماره‌ای پیدا نشد'); location.href = 'sms:' + clean.join(',') + '?body=' + encodeURIComponent(inviteText()); };
     window.__goftaPicked = (name, num) => { if (num) smsTo([num]); };
     if (pb && (hasBridge || hasPicker)) {
