@@ -1976,10 +1976,13 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
 }
 
 const app = initializeApp(firebaseConfig);
+const VIA_RELAY = /(^|\.)goftap\.ir$/.test(location.hostname);
 const auth = getAuth(app);
+if (VIA_RELAY) { try { auth.config.apiHost = 'id.goftap.ir'; auth.config.tokenApiHost = 'st.goftap.ir'; } catch (e) { console.warn('[relay] auth', e); } }
 auth.languageCode = 'fa'; // ایمیل‌های بازیابی/تأیید به فارسی (در صورت پشتیبانی قالب)
-const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, VIA_RELAY ? { host: 'fs.goftap.ir', ssl: true, experimentalForceLongPolling: true } : {}));
 const storage = getStorage(app);
+if (VIA_RELAY) { try { storage._host = 'fst.goftap.ir'; } catch (e) {} }
 const functions = getFunctions(app);
 
 setPersistence(auth, browserLocalPersistence).catch(() => {});
@@ -2964,7 +2967,7 @@ function showNotifBanner() {
 }
 
 // ===================== Push (Cloudflare Worker) =====================
-const PUSH_URL = 'https://gofta-push.gofta.workers.dev';
+const PUSH_URL = VIA_RELAY ? 'https://push.goftap.ir' : 'https://gofta-push.gofta.workers.dev';
 function pushNotify(body) {
   try { fetch(PUSH_URL + '/notify', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (e) {}
 }
