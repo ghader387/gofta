@@ -70,10 +70,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-self.addEventListener('fetch', (event) => {
-  // این SW عمداً شبکه را cache نمی‌کند — فقط FCM
-  // وجود listener خالی گاهی باعث «no-op fetch» در بعضی ابزارها می‌شود؛ حذف شده.
-});
 
 // --- FCM background messages ---
 if (messaging) {
