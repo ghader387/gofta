@@ -1621,6 +1621,7 @@ body.tvOpen #tabBar { display: none !important; }
     </div>
     <div id="contactResults" class="flatList" style="max-height:38vh;overflow:auto"></div>
     <div class="group">
+      <button type="button" class="gRow" id="contactPhoneBtn" style="display:none"><span class="gIco">📇</span><span class="gTxt"><strong>دعوت از مخاطبین گوشی</strong><small>یک مخاطب گوشی را انتخاب کن، لینک برایش پیامک می‌شود</small></span></button>
       <button type="button" class="gRow" id="contactShareBtn"><span class="gIco">🔗</span><span class="gTxt"><strong>فرستادن لینک من</strong><small>دوستت لینک را باز کند، خودکار مخاطب هم می‌شوید</small></span></button>
     </div>
   </div>
@@ -5465,6 +5466,22 @@ async function shareMyLink() {
   on('contactsAddBtn', () => contactSheet(true)); on('sheetContacts', () => contactSheet(true));
   on('contactClose', () => contactSheet(false)); on('contactBackdrop', () => contactSheet(false));
   on('contactSearchBtn', searchContacts); on('contactShareBtn', shareMyLink);
+  {
+    const pb = document.getElementById('contactPhoneBtn');
+    const hasBridge = window.GoftaAndroid && typeof window.GoftaAndroid.pickContact === 'function';
+    const hasPicker = 'contacts' in navigator && 'ContactsManager' in window;
+    const inviteText = () => 'سلام! در «گفتا» مخاطب من شو و با هم پیام و تماس رایگان داشته باشیم 👇\n' + myContactLink();
+    const smsTo = nums => { const clean = nums.map(n => String(n || '').replace(/[^\d+]/g, '')).filter(Boolean); if (!clean.length) return showToast('شماره‌ای پیدا نشد'); location.href = 'sms:' + clean.join(',') + '?body=' + encodeURIComponent(inviteText()); };
+    window.__goftaPicked = (name, num) => { if (num) smsTo([num]); };
+    if (pb && (hasBridge || hasPicker)) {
+      pb.style.display = '';
+      pb.addEventListener('click', async () => {
+        if (!currentUser) return;
+        if (hasBridge) { try { window.GoftaAndroid.pickContact(); } catch (e) {} return; }
+        try { const list = await navigator.contacts.select(['name', 'tel'], { multiple: true }); const nums = []; (list || []).forEach(c => (c.tel || []).slice(0, 1).forEach(t => nums.push(t))); smsTo(nums); } catch (e) {}
+      });
+    }
+  }
   const inp = document.getElementById('contactSearch'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchContacts(); } });
   const addUid = new URLSearchParams(location.search).get('add');
   onAuthStateChanged(auth, u => {
