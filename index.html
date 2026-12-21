@@ -4613,9 +4613,9 @@ function subscribeAllUsers() {
   allUsersList.innerHTML = '<p style="text-align:center;padding:20px;color:#888">در حال بارگذاری...</p>';
   unsubscribeAllUsers = onSnapshot(collection(db, 'users'), snapshot => {
     const now = Date.now(), users = [];
-    snapshot.forEach(d => { const u = { uid: d.id, ...d.data() }; if (u.uid === currentUser?.uid || isBlocked(u.uid)) return; if (u.lastSeen && (now - u.lastSeen) < 90000) users.push(u); });
+    snapshot.forEach(d => { const u = { uid: d.id, ...d.data() }; if (u.uid === currentUser?.uid || isBlocked(u.uid)) return; if (myContacts.indexOf(u.uid) < 0) return; if (u.lastSeen && (now - u.lastSeen) < 90000) users.push(u); });
     users.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
-    if (!users.length) { allUsersList.innerHTML = '<p style="text-align:center;padding:20px;color:#888">کاربر دیگری آنلاین نیست</p>'; return; }
+    if (!users.length) { allUsersList.innerHTML = '<p style="text-align:center;padding:20px;color:#888">از مخاطبینت کسی آنلاین نیست</p>'; return; }
     allUsersList.innerHTML = '';
     users.forEach(u => {
       const div = document.createElement('div'); div.className = 'allUser';
@@ -5367,7 +5367,7 @@ async function loadCallUsers(force) {
   try {
     const snap = await getDocs(collection(db, 'users'));
     const arr = [];
-    snap.forEach(d => { const u = { uid: d.id, ...d.data() }; rememberPeer(d.id, u); if (u.uid === currentUser.uid || (typeof isBlocked === 'function' && isBlocked(u.uid))) return; if (!u.displayName) return; arr.push(u); });
+    snap.forEach(d => { const u = { uid: d.id, ...d.data() }; rememberPeer(d.id, u); if (u.uid === currentUser.uid || (typeof isBlocked === 'function' && isBlocked(u.uid))) return; if (!u.displayName) return; if (myContacts.indexOf(u.uid) < 0) return; arr.push(u); });
     arr.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
     callUsersCache = arr;
     renderCallUsers();
@@ -5377,7 +5377,7 @@ async function loadCallUsers(force) {
 function renderCallUsers() {
   const el = document.getElementById('callUsers'); if (!el) return;
   const more = document.getElementById('callsMoreUsers');
-  if (!callUsersCache.length) { el.innerHTML = '<div class="chatListEmpty noIco">کاربر دیگری نیست</div>'; if (more) more.style.display = 'none'; return; }
+  if (!callUsersCache.length) { el.innerHTML = '<div class="chatListEmpty noIco">هنوز مخاطبی نداری — از بخش مخاطبین اضافه کن</div>'; if (more) more.style.display = 'none'; return; }
   const shown = callUsersExpanded ? callUsersCache.slice(0, 150) : callUsersCache.slice(0, 8);
   if (more) { more.style.display = callUsersCache.length > 8 ? '' : 'none'; more.textContent = callUsersExpanded ? 'کمتر' : 'بیشتر'; }
   el.innerHTML = '';
