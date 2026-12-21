@@ -3287,7 +3287,8 @@ onAuthStateChanged(auth, async user => {
       const snap = await getDoc(doc(db, 'users', user.uid));
       if (snap.exists()) currentProfile = { displayName: snap.data().displayName || currentNickname, bio: snap.data().bio || '', photoURL: snap.data().photoURL || user.photoURL || null };
       else currentProfile = { displayName: currentNickname, bio: '', photoURL: user.photoURL || null };
-    } catch (e) { currentProfile = { displayName: currentNickname, bio: '', photoURL: user.photoURL || null }; }
+    } catch (e) { currentProfile = { displayName: currentNickname, bio: '', photoURL: (function(){ try { return localStorage.getItem('gofta_my_photo_' + user.uid); } catch (_) { return null; } })() || user.photoURL || null }; }
+    try { if (currentProfile.photoURL) localStorage.setItem('gofta_my_photo_' + user.uid, currentProfile.photoURL); } catch (e) {}
     renderProfileAvatar();
     subscribeInbox();
     try { if (document.getElementById('tabCalls').classList.contains('active')) { loadCallHistory(true); loadCallUsers(true); } } catch (e) {}
@@ -4525,7 +4526,7 @@ async function loadProfile() {
     const snap = await getDoc(doc(db, 'users', currentUser.uid));
     if (snap.exists()) currentProfile = { displayName: snap.data().displayName || currentNickname, bio: snap.data().bio || '', photoURL: snap.data().photoURL || currentUser.photoURL || null };
     else currentProfile = { displayName: currentNickname, bio: '', photoURL: currentUser.photoURL || null };
-  } catch (e) { currentProfile = { displayName: currentNickname, bio: '', photoURL: null }; }
+  } catch (e) { currentProfile = { displayName: currentNickname, bio: '', photoURL: (currentProfile && currentProfile.photoURL) || null }; }
   profileNameInput.value = currentProfile.displayName || '';
   profileBioInput.value = currentProfile.bio || '';
   bioCount.textContent = (currentProfile.bio || '').length;
@@ -4551,6 +4552,7 @@ saveProfileBtn.addEventListener('click', async () => {
     await setDoc(doc(db, 'users', currentUser.uid), { displayName: newName, bio: newBio, photoURL: photoURL || null, email: currentUser.email || null, updatedAt: Date.now() }, { merge: true });
     try { await updateProfile(currentUser, (photoURL && /^https?:/.test(photoURL)) ? { displayName: newName, photoURL } : { displayName: newName }); } catch (e) {}
     currentNickname = newName; currentProfile = { displayName: newName, bio: newBio, photoURL };
+    try { if (photoURL) localStorage.setItem('gofta_my_photo_' + currentUser.uid, photoURL); } catch (e) {}
     currentAvatarBlob = null; localStorage.setItem('nickname', newName);
     renderProfileAvatar();
     if (currentRoom) try { await setDoc(doc(db, 'rooms', currentRoom, 'presence', currentUser.uid), { nickname: newName }, { merge: true }); } catch (e) {}
@@ -4566,7 +4568,7 @@ let globalHeartbeatInterval = null;
 function startGlobalHeartbeat() {
   if (globalHeartbeatInterval) clearInterval(globalHeartbeatInterval);
   if (!currentUser) return;
-  const update = () => setDoc(doc(db, 'users', currentUser.uid), { displayName: currentNickname, photoURL: currentProfile.photoURL || null, lastSeen: Date.now() }, { merge: true }).catch(() => {});
+  const update = () => { const d = { displayName: currentNickname, lastSeen: Date.now() }; if (currentProfile && currentProfile.photoURL) d.photoURL = currentProfile.photoURL; return setDoc(doc(db, 'users', currentUser.uid), d, { merge: true }).catch(() => {}); };
   update(); globalHeartbeatInterval = setInterval(update, DataSaver.presenceMs());
 }
 
@@ -5250,6 +5252,7 @@ function renderMe() {
       const url = await toInlineUrl(blob, { avatar: true, max: 120 * 1024 }); // ~256px JPEG data URL
       await setDoc(doc(db, 'users', currentUser.uid), { photoURL: url, updatedAt: Date.now() }, { merge: true });
       currentProfile = { ...currentProfile, photoURL: url };
+      try { localStorage.setItem('gofta_my_photo_' + currentUser.uid, url); } catch (e) {}
       renderProfileAvatar();
       showToast('✅ عکس پروفایل ذخیره شد');
     } catch (e) { if (!e || e.message !== 'inline-too-large') showToast('⚠️ ذخیره‌ی عکس ناموفق بود'); }
@@ -5470,6 +5473,7 @@ async function loadStories() {
   try {
     const snap = await getDocs(query(collection(db, 'stories'), where('ts', '>', Date.now() - STORY_TTL), orderBy('ts', 'asc')));
     const allow = new Set((typeof myContacts !== 'undefined' ? myContacts : []).concat([currentUser.uid]));
+    try { inboxCache.forEach((v, rid) => { if (typeof rid === 'string' && rid.startsWith('dm-')) rid.slice(3).split('_').forEach(u => u && allow.add(u)); }); } catch (e) {}
     storyList = []; snap.forEach(d => { const x = { id: d.id, ...d.data() }; if (allow.has(x.uid) && !(typeof isBlocked === 'function' && isBlocked(x.uid))) storyList.push(x); });
   } catch (e) { console.warn('[Story] load', e); }
   renderStoryRow();
