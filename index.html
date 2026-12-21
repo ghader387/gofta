@@ -2802,7 +2802,7 @@ async function processMediaQueue() {
           const r = await toInlineUrl(blob);
           msgData = { uid: item.uid, nickname: item.nickname, audioUrl: r, ts: item.ts };
         }
-        await addDoc(collection(db, 'rooms', item.room, 'messages'), msgData);
+        await addRoomMsg(item.room, msgData);
         await MediaQueue.remove(item.id);
         updateQueueBanner();
       } catch (err) { console.error('Queue item failed:', err); if (err && err.message === 'inline-too-large') { try { await MediaQueue.remove(item.id); updateQueueBanner(); } catch (e) {} } }
@@ -2892,6 +2892,18 @@ async function initFCM() {
   }
 }
 
+
+
+// ===================== Push (Cloudflare Worker) =====================
+const PUSH_URL = 'https://gofta-push.gofta.workers.dev';
+function pushNotify(body) {
+  try { fetch(PUSH_URL + '/notify', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (e) {}
+}
+async function addRoomMsg(room, data) {
+  const r = await addDoc(collection(db, 'rooms', room, 'messages'), data);
+  try { if (r && r.id) pushNotify({ room, id: r.id }); } catch (e) {}
+  return r;
+}
 
 // ===================== Inline media (بدون Firebase Storage) =====================
 // Storage پروژه فعال نیست؛ رسانه‌های کوچک به‌صورت data URL داخل خود پیام ذخیره می‌شوند (سقف سند Firestore ۱ مگابایت).
@@ -3844,7 +3856,7 @@ form.addEventListener('submit', async e => {
     replyBar.classList.remove('show');
   }
   if (e.shiftKey) { msgData.ttl = 60; msgData.expiresAt = Date.now() + 60000; }
-  try { await addDoc(collection(db, 'rooms', currentRoom, 'messages'), msgData); }
+  try { await addRoomMsg(currentRoom, msgData); }
   catch (err) { (err.message !== 'inline-too-large' && alert(err.message)); }
 });
 
@@ -3866,7 +3878,7 @@ imageInput.addEventListener('change', async () => {
       statusEl.textContent = 'در حال آپلود...';
       const fn = `${ts}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const r = await toInlineUrl(blob);
-      await addDoc(collection(db, 'rooms', currentRoom, 'messages'), { uid: currentUser.uid, nickname: currentNickname, imageUrl: r, ts });
+      await addRoomMsg(currentRoom, { uid: currentUser.uid, nickname: currentNickname, imageUrl: r, ts });
       statusEl.textContent = 'متصل ✅';
     } else {
       await MediaQueue.add({ type: 'image', blob, room: currentRoom, nickname: currentNickname, uid: currentUser.uid, ts, mimeType: contentType });
@@ -3895,7 +3907,7 @@ fileInput.addEventListener('change', async () => {
       statusEl.textContent = 'در حال آپلود...';
       const fn = `${ts}_${file.name.replace(/[^\w.-]/g, '_')}`;
       const r = await toInlineUrl(file);
-      await addDoc(collection(db, 'rooms', currentRoom, 'messages'), { uid: currentUser.uid, nickname: currentNickname, fileUrl: r, fileName: file.name, ts });
+      await addRoomMsg(currentRoom, { uid: currentUser.uid, nickname: currentNickname, fileUrl: r, fileName: file.name, ts });
       statusEl.textContent = 'متصل ✅';
     } catch (err) { (err.message !== 'inline-too-large' && alert(err.message)); }
   } else {
@@ -3932,7 +3944,7 @@ if (videoInput) videoInput.addEventListener('change', async () => {
       statusEl.textContent = 'در حال آپلود ویدیو…';
       const fn = `${ts}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const r = await toInlineUrl(blob);
-      await addDoc(collection(db, 'rooms', currentRoom, 'messages'), {
+      await addRoomMsg(currentRoom, {
         uid: currentUser.uid, nickname: currentNickname,
         videoUrl: r, fileName: blob.name || fn, ts
       });
@@ -3980,7 +3992,7 @@ async function stopVoiceRec(send) {
       statusEl.textContent = 'در حال آپلود...';
       const fn = `${ts}_${Math.random().toString(36).slice(2, 8)}.webm`;
       const r = await toInlineUrl(blob);
-      await addDoc(collection(db, 'rooms', currentRoom, 'messages'), { uid: currentUser.uid, nickname: currentNickname, audioUrl: r, ts });
+      await addRoomMsg(currentRoom, { uid: currentUser.uid, nickname: currentNickname, audioUrl: r, ts });
       statusEl.textContent = 'متصل ✅';
     } catch (e) { (e.message !== 'inline-too-large' && alert(e.message)); }
   } else {
@@ -4692,6 +4704,7 @@ async function startCall(other, type) {
     };
     const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
     await setDoc(callRef, { callerId: currentUser.uid, callerName: currentNickname, calleeId: other.id, calleeName: other.nickname, type, status: 'ringing', offer: { type: offer.type, sdp: offer.sdp }, ts: Date.now() });
+    pushNotify({ call: callId });
 
     callState = { ...callState, active: true, connected: false, role: 'caller', type, callId, otherUser: { uid: other.id, name: other.nickname }, peerConnection: pc, localStream, remoteStream: null, startTime: null, muted: false, videoOff: false, pendingCandidates: [] };
     showCallOverlay(); startRingtone(0.35);
