@@ -6,8 +6,15 @@
 <title>گفتاپ — پیام‌رسان و تماس رایگان</title>
 <meta name="description" content="گفتاپ: پیام‌رسان فارسی با چت، گروه، کانال، استوری و تماس صوتی و تصویری رایگان. goftap.ir">
 <script>(function(){var E=[];function show(m){try{E.push(m);var d=document.getElementById('__errbox');if(!d){d=document.createElement('div');d.id='__errbox';d.style.cssText='position:fixed;left:8px;right:8px;top:60px;z-index:999999;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px;border-radius:8px;max-height:40vh;overflow:auto;direction:ltr;white-space:pre-wrap';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d);}d.textContent='ERR (tap to hide):\n'+E.slice(-5).join('\n');}catch(e){}}
-window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||''))},true);
+window.addEventListener('error',function(e){if(e.target&&e.target!==window){var t=e.target;if(t.tagName==='SCRIPT'&&t.type==='module')show('module load failed: '+(t.src||'inline'));return;}show((e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||''))},true);
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;show('promise: '+(r&&(r.code||r.message)||r))});})();</script>
+<script>
+window.LIB_LIVEKIT='https://cdn.jsdelivr.net/npm/livekit-client@2.5.0/dist/livekit-client.umd.min.js';
+window.LIB_HEIC='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+window.LIB_HLS='https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js';
+window.__libP={};
+window.loadLib=function(src){if(window.__libP[src])return window.__libP[src];window.__libP[src]=new Promise(function(res,rej){var sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=function(){res()};sc.onerror=function(){delete window.__libP[src];rej(new Error('lib '+src))};document.head.appendChild(sc);});return window.__libP[src];};
+</script>
 <link rel="manifest" href="./manifest.json?v=2">
 <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="./favicon-16.png" type="image/png" sizes="16x16">
@@ -19,9 +26,6 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;show('pr
 <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firebasestorage.googleapis.com">
-<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.0/dist/livekit-client.umd.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js" defer></script>
 <style>
 :root {
   --bg: #e5ddd5;
@@ -1944,7 +1948,7 @@ try { if (localStorage.getItem('gofta_auth') === '1') { document.getElementById(
 </script>
 <script>
 window.__GOFTA_SERVER = window.__GOFTA_SERVER || 'github';
-setTimeout(function(){ try { if (window.__modReady) return; var d=document.createElement('div'); d.style.cssText='position:fixed;left:8px;right:8px;bottom:110px;z-index:999999;background:#b26a00;color:#fff;font:13px/1.5 system-ui;padding:10px;border-radius:10px;direction:rtl;text-align:center'; d.textContent='⏳ برنامه هنوز بارگذاری نشده — سرور: '+window.__GOFTA_SERVER+' — '+location.host; d.onclick=function(){location.reload()}; document.body.appendChild(d);} catch(e){} }, 15000);
+setTimeout(function(){ try { if (window.__modReady) return; var d=document.createElement('div'); d.style.cssText='position:fixed;left:8px;right:8px;bottom:110px;z-index:999999;background:#b26a00;color:#fff;font:13px/1.5 system-ui;padding:10px;border-radius:10px;direction:rtl;text-align:center'; d.textContent='⏳ برنامه هنوز بارگذاری نشده — سرور: '+window.__GOFTA_SERVER+' — '+location.host; try{var R=performance.getEntriesByType('resource');var L=['firebase-app','firebase-auth','firebase-firestore','firebase-functions','firebase-messaging','firebase-storage'].map(function(n){var e=R.filter(function(x){return x.name.indexOf(n+'.js')>=0})[0];return n.replace('firebase-','')+':'+(e?Math.round(e.duration)+'ms':'⏳')});d.textContent+='\n'+L.join(' | ');d.style.whiteSpace='pre-wrap';d.style.direction='ltr';}catch(_){} d.onclick=function(){location.reload()}; document.body.appendChild(d);} catch(e){} }, 15000);
 </script>
 <script type="module">
 window.__modReady = true;
@@ -2222,6 +2226,7 @@ async function convertHeicToWebP(file, opts = {}) {
   const maxSize = opts.maxSize ?? 960;
   const quality = opts.quality ?? 0.78;
 
+  try { await window.loadLib(window.LIB_HEIC); } catch (e) {}
   if (typeof heic2any === 'undefined') {
     throw new Error('برای عکس‌های آیفون (HEIC) کتابخانه تبدیل لود نشده. صفحه را رفرش کن.');
   }
@@ -5101,6 +5106,7 @@ async function startGroupCall() {
     showToast('در حال اتصال به تماس گروهی...');
     const res = await getLiveKitToken({ roomName: 'group-' + currentRoom, displayName: currentNickname });
     const { token, url } = res.data;
+    await window.loadLib(window.LIB_LIVEKIT);
     livekitRoom = new LivekitClient.Room({ adaptiveStream: true, dynacast: true });
     livekitRoom.on('participantConnected', p => { addGroupParticipant(p); });
     livekitRoom.on('participantDisconnected', p => { const el = $('p-' + p.identity); if (el) el.remove(); });
@@ -5960,6 +5966,7 @@ function stepStory(d) {
   function ds() { return window.GoftaDataSaver || null; }
   function waitHls(ms) {
     return new Promise(function (res) {
+      try { window.loadLib(window.LIB_HLS).catch(function(){}); } catch (e) {}
       if (typeof Hls !== 'undefined') return res(true);
       var t0 = Date.now(), iv = setInterval(function () { if (typeof Hls !== 'undefined' || Date.now() - t0 > ms) { clearInterval(iv); res(typeof Hls !== 'undefined'); } }, 100);
     });
@@ -6017,7 +6024,7 @@ function stepStory(d) {
     var native = !!v.canPlayType('application/vnd.apple.mpegurl');
     function goNative() { v.src = url; tryPlay(token); }
     if (isIOS() && native) { goNative(); return; }
-    waitHls(4000).then(function (ok) {
+    waitHls(15000).then(function (ok) {
       if (token !== playToken) return;
       if (ok && Hls.isSupported()) {
         var d = ds();
