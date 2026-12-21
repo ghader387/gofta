@@ -4765,6 +4765,7 @@ const ICE_SERVERS = {
 let _iceCache = null, _iceCacheAt = 0;
 async function getIceConfig() {
   if (_iceCache && Date.now() - _iceCacheAt < 6 * 3600e3) return _iceCache;
+  if (VIA_RELAY) return ICE_SERVERS; // /__turn is empty and slow from Iran
   let extra = [];
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 3500);
