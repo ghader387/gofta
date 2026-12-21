@@ -2894,6 +2894,47 @@ async function initFCM() {
 
 
 
+
+// ===================== Notification enable banner =====================
+function showNotifBanner() {
+  try {
+    if (document.getElementById('notifBanner')) return;
+    const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const hasN = 'Notification' in window;
+    if (hasN && Notification.permission === 'granted') return;
+    if (hasN && Notification.permission === 'denied') return;
+    if (localStorage.getItem('gofta_notif_banner_x') === '1') return;
+    let text, btn;
+    if (isIOS && !standalone) { text = 'برای دریافت اعلان: دکمه اشتراک Safari ← Add to Home Screen، بعد گفتا را از آیکون صفحه اصلی باز کن.'; btn = null; }
+    else if (!hasN) return;
+    else { text = 'اعلان پیام و تماس خاموش است.'; btn = '🔔 روشن کردن اعلان'; }
+    const b = document.createElement('div');
+    b.id = 'notifBanner';
+    b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#1f2937;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;direction:rtl;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.3)';
+    const t = document.createElement('div'); t.style.flex = '1'; t.textContent = text; b.appendChild(t);
+    if (btn) {
+      const k = document.createElement('button');
+      k.textContent = btn;
+      k.style.cssText = 'background:#3b82f6;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;white-space:nowrap';
+      k.onclick = async () => {
+        try {
+          const p = await Notification.requestPermission();
+          if (p === 'granted') { b.remove(); showToast('🔔 اعلان فعال شد'); initFCM(); }
+          else { b.remove(); showToast('اجازه داده نشد؛ از Settings ← Notifications روشن کن'); }
+        } catch (e) { b.remove(); }
+      };
+      b.appendChild(k);
+    }
+    const x = document.createElement('button');
+    x.textContent = '✕';
+    x.style.cssText = 'background:transparent;color:#9ca3af;border:0;font-size:18px;padding:0 4px';
+    x.onclick = () => { localStorage.setItem('gofta_notif_banner_x', '1'); b.remove(); };
+    b.appendChild(x);
+    document.body.appendChild(b);
+  } catch (e) {}
+}
+
 // ===================== Push (Cloudflare Worker) =====================
 const PUSH_URL = 'https://gofta-push.gofta.workers.dev';
 function pushNotify(body) {
@@ -3250,8 +3291,8 @@ onAuthStateChanged(auth, async user => {
     renderProfileAvatar();
     subscribeInbox();
     try { if (document.getElementById('tabCalls').classList.contains('active')) { loadCallHistory(true); loadCallUsers(true); } } catch (e) {}
-    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
     initFCM();
+    setTimeout(showNotifBanner, 1500);
     startGlobalHeartbeat();
     setTimeout(() => subscribeIncomingCalls(), 500);
     setTimeout(() => processMediaQueue(), 1000);
