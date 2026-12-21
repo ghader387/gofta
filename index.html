@@ -1980,7 +1980,7 @@ const VIA_RELAY = /(^|\.)goftap\.ir$/.test(location.hostname);
 const auth = getAuth(app);
 if (VIA_RELAY) { try { auth.config.apiHost = 'id.goftap.ir'; auth.config.tokenApiHost = 'st.goftap.ir'; } catch (e) { console.warn('[relay] auth', e); } }
 auth.languageCode = 'fa'; // ایمیل‌های بازیابی/تأیید به فارسی (در صورت پشتیبانی قالب)
-const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, VIA_RELAY ? { host: 'fs.goftap.ir', ssl: true, experimentalForceLongPolling: true } : {}));
+const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, VIA_RELAY ? { host: 'fs.goftap.ir', ssl: true, experimentalForceLongPolling: true, experimentalLongPollingOptions: { timeoutSeconds: 10 } } : {}));
 const storage = getStorage(app);
 if (VIA_RELAY) { try { storage._host = 'fst.goftap.ir'; } catch (e) {} }
 const functions = getFunctions(app);
@@ -4746,6 +4746,19 @@ const ICE_SERVERS = {
   ]
 };
 
+let _iceCache = null, _iceCacheAt = 0;
+async function getIceConfig() {
+  if (_iceCache && Date.now() - _iceCacheAt < 6 * 3600e3) return _iceCache;
+  let extra = [];
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 3500);
+    const r = await fetch('https://fs.goftap.ir/__turn', { signal: ctl.signal, cache: 'no-store' }); clearTimeout(t);
+    const j = await r.json(); if (j && Array.isArray(j.iceServers)) extra = j.iceServers; else if (j && j.iceServers && j.iceServers.urls) extra = [j.iceServers];
+  } catch (e) {}
+  const cfg = { iceServers: extra.concat(ICE_SERVERS.iceServers) };
+  if (extra.length) { _iceCache = cfg; _iceCacheAt = Date.now(); }
+  return cfg;
+}
 let ringtoneCtx = null, ringtoneInterval = null;
 // زنگ: فایل WAV ساخته‌شده در مرورگر + <audio>؛ در iOS با اولین لمس صفحه «باز» می‌شود
 let ringAudioEl = null, ringUnlocked = false;
@@ -4802,7 +4815,7 @@ async function startCall(other, type) {
     const localStream = await navigator.mediaDevices.getUserMedia(constraints);
     const callId = `${currentUser.uid}_${other.id}_${Date.now()}`;
     const callRef = doc(db, 'calls', callId);
-    const pc = new RTCPeerConnection(ICE_SERVERS);
+    const pc = new RTCPeerConnection(await getIceConfig());
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
     tuneVideoSender(pc);
     pc.onicecandidate = e => { if (e.candidate) setDoc(doc(collection(db, 'calls', callId, 'callerCandidates')), e.candidate.toJSON()).catch(() => {}); };
@@ -4867,7 +4880,7 @@ acceptCallBtn.addEventListener('click', async () => {
     const constraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: call.type === 'video' ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 }, facingMode: currentFacingMode } : false };
     const localStream = await navigator.mediaDevices.getUserMedia(constraints);
     const callRef = doc(db, 'calls', call.id);
-    const pc = new RTCPeerConnection(ICE_SERVERS);
+    const pc = new RTCPeerConnection(await getIceConfig());
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
     tuneVideoSender(pc);
     pc.onicecandidate = e => { if (e.candidate) setDoc(doc(collection(db, 'calls', call.id, 'calleeCandidates')), e.candidate.toJSON()).catch(() => {}); };
