@@ -15,6 +15,9 @@ window.LIB_HLS='https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js';
 window.__libP={};
 window.loadLib=function(src){if(window.__libP[src])return window.__libP[src];window.__libP[src]=new Promise(function(res,rej){var sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=function(){res()};sc.onerror=function(){delete window.__libP[src];rej(new Error('lib '+src))};document.head.appendChild(sc);});return window.__libP[src];};
 </script>
+<script>
+try { if ('serviceWorker' in navigator && localStorage.getItem('gofta_sw_reset') !== '3') { navigator.serviceWorker.getRegistrations().then(function (rs) { var n = rs.length; localStorage.setItem('gofta_sw_reset', '3'); if (!n) return; Promise.all(rs.map(function (r) { return r.unregister(); })).then(function () { location.reload(); }); }).catch(function () {}); } } catch (e) {}
+</script>
 <link rel="manifest" href="./manifest.json?v=2">
 <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="./favicon-16.png" type="image/png" sizes="16x16">
@@ -1948,7 +1951,7 @@ try { if (localStorage.getItem('gofta_auth') === '1') { document.getElementById(
 </script>
 <script>
 window.__GOFTA_SERVER = window.__GOFTA_SERVER || 'github';
-setTimeout(function(){ try { if (window.__modReady) return; var d=document.createElement('div'); d.style.cssText='position:fixed;left:8px;right:8px;bottom:110px;z-index:999999;background:#b26a00;color:#fff;font:13px/1.5 system-ui;padding:10px;border-radius:10px;direction:rtl;text-align:center'; d.textContent='⏳ برنامه هنوز بارگذاری نشده — سرور: '+window.__GOFTA_SERVER+' — '+location.host; try{var R=performance.getEntriesByType('resource');var L=['firebase-app','firebase-auth','firebase-firestore','firebase-functions','firebase-messaging','firebase-storage'].map(function(n){var e=R.filter(function(x){return x.name.indexOf(n+'.js')>=0})[0];return n.replace('firebase-','')+':'+(e?Math.round(e.duration)+'ms':'⏳')});d.textContent+='\n'+L.join(' | ');d.style.whiteSpace='pre-wrap';d.style.direction='ltr';}catch(_){} d.onclick=function(){location.reload()}; document.body.appendChild(d);} catch(e){} }, 15000);
+setTimeout(function(){ try { if (window.__modReady) return; var d=document.createElement('div'); d.style.cssText='position:fixed;left:8px;right:8px;bottom:110px;z-index:999999;background:#b26a00;color:#fff;font:13px/1.5 system-ui;padding:10px;border-radius:10px;direction:rtl;text-align:center'; d.textContent='⏳ برنامه هنوز بارگذاری نشده — سرور: '+window.__GOFTA_SERVER+' — '+location.host; try{var R=performance.getEntriesByType('resource');var L=['firebase-app','firebase-auth','firebase-firestore','firebase-functions','firebase-messaging','firebase-storage'].map(function(n){var e=R.filter(function(x){return x.name.indexOf(n+'.js')>=0})[0];return n.replace('firebase-','')+':'+(e?Math.round(e.duration)+'ms':'⏳')});d.textContent+='\n'+L.join(' | ');d.style.whiteSpace='pre-wrap';d.style.direction='ltr';}catch(_){} try{d.textContent+='\nres:'+performance.getEntriesByType('resource').length+' ready:'+document.readyState;var t0=Date.now();fetch('./lib/fb/firebase-functions.js?t='+t0,{cache:'no-store'}).then(function(r){return r.text().then(function(x){d.textContent+='\nfetch: '+r.status+' '+x.length+'B '+(Date.now()-t0)+'ms'})}).catch(function(e){d.textContent+='\nfetch ERR '+e+' '+(Date.now()-t0)+'ms'});var s2=document.createElement('script');s2.type='module';s2.textContent='import "./lib/fb/firebase-functions.js?m='+t0+'";window.__m2=1;';s2.onerror=function(){d.textContent+='\nmod ERR'};document.head.appendChild(s2);setTimeout(function(){d.textContent+='\nmod2: '+(window.__m2?'OK':'stuck')},8000);}catch(_){} d.onclick=function(){location.reload()}; document.body.appendChild(d);} catch(e){} }, 15000);
 </script>
 <script type="module">
 window.__modReady = true;
@@ -2006,7 +2009,7 @@ async function registerServiceWorker() {
     return null;
   }
   try {
-    const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js', { scope: './' });
+    const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js?v=3', { scope: './' });
     console.log('[SW] registered', {
       scope: reg.scope,
       active: reg.active && reg.active.state,
