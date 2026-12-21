@@ -1980,7 +1980,7 @@ const VIA_RELAY = /(^|\.)goftap\.ir$/.test(location.hostname);
 const auth = getAuth(app);
 if (VIA_RELAY) { try { auth.config.apiHost = 'id.goftap.ir'; auth.config.tokenApiHost = 'st.goftap.ir'; } catch (e) { console.warn('[relay] auth', e); } }
 auth.languageCode = 'fa'; // ایمیل‌های بازیابی/تأیید به فارسی (در صورت پشتیبانی قالب)
-const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, VIA_RELAY ? { host: 'fs.goftap.ir', ssl: true, experimentalForceLongPolling: true } : {}));
+const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, VIA_RELAY ? { host: 'fs.goftap.ir', ssl: true, experimentalForceLongPolling: true, experimentalLongPollingOptions: { timeoutSeconds: 10 } } : {}));
 const storage = getStorage(app);
 if (VIA_RELAY) { try { storage._host = 'fst.goftap.ir'; } catch (e) {} }
 const functions = getFunctions(app);
