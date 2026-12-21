@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تست اتصال گفتاپ</title>
+<style>body{font-family:system-ui,Tahoma;background:#0b141a;color:#e9edef;margin:0;padding:16px}h1{font-size:20px}.r{display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;background:#1f2c33;margin:6px 0;font-size:15px}.ok{color:#25d366}.bad{color:#ff5c5c}.w{color:#aaa}button{width:100%;padding:12px;border:0;border-radius:10px;background:#25d366;font-size:16px;margin-top:12px}</style></head>
+<body><h1>🔎 تست اتصال گفتاپ</h1><div id="info" class="w"></div><div id="list"></div><button onclick="run()">دوباره تست کن</button>
+<script>
+const T=[
+['مسیر ما (ورود)','https://id.goftap.ir/__relay'],
+['مسیر ما (پیام‌ها)','https://fs.goftap.ir/v1/projects/gofta-ad5e5/databases/(default)/documents/users?pageSize=1'],
+['مسیر ما (کتابخانه)','https://gs.goftap.ir/firebasejs/10.7.0/firebase-app.js'],
+['گوگل مستقیم (پیام‌ها)','https://firestore.googleapis.com/v1/projects/gofta-ad5e5/databases/(default)/documents/users?pageSize=1'],
+['گوگل مستقیم (ورود)','https://identitytoolkit.googleapis.com/v1/projects'],
+['گوگل مستقیم (کتابخانه)','https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js'],
+['اعلان','https://push.goftap.ir/status'],
+['تلویزیون مستقیم','https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8'],
+['تلویزیون از مسیر ما','https://tv.goftap.ir/hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8'],
+['هاست ایران','https://tabrizcabin.ir/'],
+];
+async function one(name,url,el){const t0=performance.now();const c=new AbortController();const to=setTimeout(()=>c.abort(),10000);
+try{await fetch(url,{mode:'no-cors',cache:'no-store',signal:c.signal});const ms=Math.round(performance.now()-t0);el.innerHTML='<span>'+name+'</span><span class="ok">✅ '+ms+'ms</span>';return name+': OK '+ms+'ms';}
+catch(e){el.innerHTML='<span>'+name+'</span><span class="bad">❌</span>';return name+': FAIL';}finally{clearTimeout(to);}}
+async function run(){const L=document.getElementById('list');L.innerHTML='';document.getElementById('info').textContent='در حال تست... ('+location.hostname+')';
+const res=await Promise.all(T.map(([n,u])=>{const d=document.createElement('div');d.className='r';d.innerHTML='<span>'+n+'</span><span class="w">⏳</span>';L.appendChild(d);return one(n,u,d);}));
+document.getElementById('info').textContent='تمام شد. از این صفحه عکس بگیر و بفرست.';
+try{fetch('https://push.goftap.ir/diag-log',{method:'POST',body:JSON.stringify({res,ua:navigator.userAgent,ts:Date.now()})}).catch(()=>{});}catch(e){}}
+run();
+</script></body></html>
