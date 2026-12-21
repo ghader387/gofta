@@ -3,7 +3,7 @@
  * دیباگ: در Chrome → Application → Service Workers → این فایل
  * یا: chrome://serviceworker-internals/
  */
-const SW_VERSION = '1.1.0';
+const SW_VERSION = '1.2.0';
 const DEBUG = false; // در production بگذار false
 
 function swLog(...args) {
@@ -81,6 +81,7 @@ if (messaging) {
     messaging.onBackgroundMessage((payload) => {
       swLog('onBackgroundMessage', payload);
 
+      if (payload && payload.notification) { swLog('notification payload — shown by FCM'); return; }
       const n = payload.notification || {};
       const d = payload.data || {};
       const title = n.title || d.title || 'پیام جدید';
