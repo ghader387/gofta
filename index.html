@@ -4891,6 +4891,7 @@ function showIncomingCall(call) {
   callState.incomingCallData = call;
   incomingCallerName.textContent = call.callerName || 'کاربر';
   incomingCallType.textContent = call.type === 'voice' ? '📞 تماس صوتی' : '📹 تماس تصویری';
+  if (window.__autoAcceptCallId && window.__autoAcceptCallId === call.id) { window.__autoAcceptCallId = null; try { acceptCallBtn.click(); } catch (e) {} return; }
   incomingCallModal.classList.add('show'); if (window.GoftaAndroid && window.GoftaAndroid.ringStart) { try { window.GoftaAndroid.ringStart(); } catch (e) { startRingtone(); } } else startRingtone();
 }
 function hideIncomingCall() { incomingCallModal.classList.remove('show'); callState.incomingCallData = null; stopRingtone(); }
@@ -5085,7 +5086,11 @@ if ('serviceWorker' in navigator) {
 }
 async function handleIncomingCallFromPush(callId, autoAccept) {
   try {
+    if (callState.active) return;
+    if (callState.incomingCallData && callState.incomingCallData.id === callId) { if (autoAccept) { window.__autoAcceptCallId = null; acceptCallBtn.click(); } return; }
+    if (autoAccept) window.__autoAcceptCallId = callId;
     const snap = await getDoc(doc(db, 'calls', callId));
+    if (callState.active || (autoAccept && !window.__autoAcceptCallId)) return;
     if (!snap.exists()) return;
     const call = { id: callId, ...snap.data() };
     if (call.status !== 'ringing') return;
@@ -5172,7 +5177,8 @@ onAuthStateChanged(auth, u => {
 // Android app (WebView bridge): show "full-screen QR" button, hide download link
 try { if (window.GoftaAndroid) { document.body.classList.add('android-app'); document.querySelectorAll('.apkQrFull').forEach(b => b.classList.remove('hidden')); } } catch (e) {}
 const incomingCallId = new URLSearchParams(location.search).get('incoming_call');
-if (incomingCallId) onAuthStateChanged(auth, u => { if (u) setTimeout(() => { handleIncomingCallFromPush(incomingCallId, new URLSearchParams(location.search).get('accept') === 'true'); history.replaceState(null, '', location.pathname); }, 1500); });
+if (incomingCallId && new URLSearchParams(location.search).get('accept') === 'true') window.__autoAcceptCallId = incomingCallId;
+if (incomingCallId) onAuthStateChanged(auth, u => { if (u) setTimeout(() => { handleIncomingCallFromPush(incomingCallId, new URLSearchParams(location.search).get('accept') === 'true'); history.replaceState(null, '', location.pathname); }, 300); });
 
 // Expire countdown
 setInterval(() => {
