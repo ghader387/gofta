@@ -5728,7 +5728,7 @@ async function postStory(file) {
   try {
     showToast('⏳ در حال آماده‌سازی…');
     let blob = typeof isHeicFile === 'function' && isHeicFile(file) ? await convertHeicToWebP(file, { maxSize: 1080, quality: 0.7 }) : await compressImage(file, 1080, 0.7);
-    let url = await __readAsDataURL(blob);
+    let url = VIA_RELAY ? await toInlineUrl(blob) : await __readAsDataURL(blob);
     if (url.length > 700000) { blob = await compressImage(blob instanceof File ? blob : new File([blob], 's.jpg', { type: blob.type }), 720, 0.6); url = await __readAsDataURL(blob); }
     const text = (prompt('متن روی استوری (اختیاری):', '') || '').slice(0, 200);
     await addDoc(collection(db, 'stories'), { uid: currentUser.uid, name: currentNickname, photo: (currentProfile && currentProfile.photoURL) || null, img: url, text, ts: Date.now() });
