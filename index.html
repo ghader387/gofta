@@ -2031,9 +2031,11 @@ const ON_GOFTAP = /(^|\.)goftap\.ir$/.test(location.hostname);
 // با VPN (یا خارج از ایران) گوگل مستقیم در دسترس است؛ مسیر مستقیم خیلی سریع‌تر از رله‌ی ایران است
 async function __directOk() {
   try {
-    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);
-    await fetch('https://firestore.googleapis.com/?p=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: ctl.signal });
-    clearTimeout(t); return true;
+    // از ایران: گوگل یا فیلتر است یا پاسخ تحریمی بدون CORS می‌دهد → خطا. با VPN: پاسخ JSON خوانا با PERMISSION_DENIED/NOT_FOUND
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 2000);
+    const r = await fetch('https://firestore.googleapis.com/v1/projects/gofta-ad5e5/databases/(default)/documents/__probe/x?p=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+    const j = await r.json(); clearTimeout(t);
+    return !!(j && j.error && /PERMISSION_DENIED|NOT_FOUND|UNAUTHENTICATED/.test(j.error.status || ''));
   } catch (e) { return false; }
 }
 const VIA_RELAY = ON_GOFTAP && !(localStorage.getItem('gofta_force_relay') === '1') && !(await __directOk());
