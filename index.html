@@ -5834,7 +5834,7 @@ function stepStory(d) {
     const idToken = await u.getIdToken();
     const r = await fetch(window.__goftaPush + '/botfather/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken, ...body }) });
     const j = await r.json().catch(() => ({}));
-    if (!j.ok) { const m = { taken: 'این آیدی قبلاً گرفته شده', username: 'آیدی باید با حرف انگلیسی شروع شود، فقط حروف/عدد/_ و به bot ختم شود (مثل my_shop_bot)', name: 'نام حداقل ۲ حرف', limit: 'حداکثر ۲۰ ربات', auth: 'دوباره وارد شوید' }; throw new Error(m[j.error] || ('خطا: ' + (j.error || r.status))); }
+    if (!j.ok) { const m = { taken: 'این آیدی قبلاً گرفته شده', username: 'آیدی باید با حرف انگلیسی شروع شود، فقط حروف/عدد/_ و به bot ختم شود (مثل my_shop_bot)', name: 'نام حداقل ۲ حرف', limit: 'حداکثر ۲۰ ربات', auth: 'دوباره وارد شوید', bale_token: 'توکن ربات بله درست نیست', bale_start: 'اول در بله به ربات ' + (j.baleBot ? '@' + j.baleBot + ' ' : '') + 'پیام /start بفرستید، بعد دوباره ذخیره کنید' }; throw new Error(m[j.error] || ('خطا: ' + (j.error || r.status))); }
     return j;
   }
   function esc(t) { return String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
@@ -5846,8 +5846,8 @@ function stepStory(d) {
       '<button type="button" id="bfCopyTok">کپی توکن</button>';
     $('bfCopyTok').onclick = () => { try { navigator.clipboard.writeText(token); showToast('✅ کپی شد'); } catch (e) {} };
   }
-  function syncMode() { const m = $('bfMode').value; $('bfRulesWrap').style.display = m === 'auto' ? '' : 'none'; $('bfPromptWrap').style.display = m === 'ai' ? '' : 'none'; $('bfProductsWrap').style.display = m === 'shop' ? '' : 'none'; $('bfPayWrap').style.display = m === 'shop' ? '' : 'none'; }
-  function resetForm() { $('bfId').value = ''; $('bfName').value = ''; $('bfUser').value = ''; $('bfUser').disabled = false; $('bfMode').value = 'shop'; $('bfProducts').value = ''; $('bfPay').value = ''; $('bfWelcome').value = ''; $('bfRules').value = ''; $('bfPrompt').value = ''; $('bfFormTitle').textContent = 'ربات جدید'; $('bfSave').textContent = 'ساخت ربات'; $('bfCancelEdit').style.display = 'none'; syncMode(); }
+  function syncMode() { const m = $('bfMode').value; $('bfRulesWrap').style.display = m === 'auto' ? '' : 'none'; $('bfPromptWrap').style.display = m === 'ai' ? '' : 'none'; $('bfProductsWrap').style.display = m === 'shop' ? '' : 'none'; $('bfPayWrap').style.display = m === 'shop' ? '' : 'none'; $('bfBaleWrap').style.display = m === 'shop' ? '' : 'none'; }
+  function resetForm() { $('bfId').value = ''; $('bfName').value = ''; $('bfUser').value = ''; $('bfUser').disabled = false; $('bfMode').value = 'shop'; $('bfProducts').value = ''; $('bfPay').value = ''; $('bfBale').value = ''; $('bfBale').placeholder = '123456789:AbCdEf...'; $('bfWelcome').value = ''; $('bfRules').value = ''; $('bfPrompt').value = ''; $('bfFormTitle').textContent = 'ربات جدید'; $('bfSave').textContent = 'ساخت ربات'; $('bfCancelEdit').style.display = 'none'; syncMode(); }
   function openChat(b) { modal.classList.remove('show'); try { openPrivateChat({ id: b.uid || ('bot_' + b.id), nickname: b.name }); } catch (e) { showToast('⚠️ ' + e.message); } }
   function render() {
     const el = $('bfList');
@@ -5868,7 +5868,7 @@ function stepStory(d) {
     try { navigator.clipboard.writeText(link); showToast('✅ لینک کپی شد'); } catch (e) { prompt('لینک ربات:', link); }
   }
   async function load() { $('bfList').textContent = '…'; try { myBots = (await call('list', {})).bots || []; render(); } catch (e) { $('bfList').textContent = e.message; } }
-  function edit(b) { $('bfId').value = b.id; $('bfName').value = b.name; $('bfUser').value = b.username; $('bfUser').disabled = true; $('bfMode').value = b.mode; $('bfWelcome').value = b.welcome || ''; $('bfRules').value = b.rules || ''; $('bfPrompt').value = b.prompt || ''; $('bfProducts').value = b.products || ''; $('bfPay').value = b.payinfo || ''; $('bfFormTitle').textContent = 'ویرایش ' + b.name; $('bfSave').textContent = 'ذخیره'; $('bfCancelEdit').style.display = ''; $('bfTokenBox').style.display = 'none'; syncMode(); $('bfName').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function edit(b) { $('bfId').value = b.id; $('bfName').value = b.name; $('bfUser').value = b.username; $('bfUser').disabled = true; $('bfMode').value = b.mode; $('bfWelcome').value = b.welcome || ''; $('bfRules').value = b.rules || ''; $('bfPrompt').value = b.prompt || ''; $('bfProducts').value = b.products || ''; $('bfPay').value = b.payinfo || ''; $('bfBale').value = ''; $('bfBale').placeholder = b.baleLinked ? '✅ به بله وصل است (برای قطع: -)' : '123456789:AbCdEf...'; $('bfFormTitle').textContent = 'ویرایش ' + b.name; $('bfSave').textContent = 'ذخیره'; $('bfCancelEdit').style.display = ''; $('bfTokenBox').style.display = 'none'; syncMode(); $('bfName').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   async function newToken(b) { if (!confirm('توکن قبلی باطل شود و توکن جدید ساخته شود؟')) return; try { const j = await call('token', { id: b.id }); showToken(b, j.token); $('bfTokenBox').scrollIntoView({ behavior: 'smooth' }); } catch (e) { alert(e.message); } }
   async function del(b) { if (!confirm('ربات ' + b.name + ' حذف شود؟')) return; try { await call('delete', { id: b.id }); showToast('🗑 حذف شد'); load(); } catch (e) { alert(e.message); } }
   $('bfMode').addEventListener('change', syncMode);
@@ -5878,6 +5878,7 @@ function stepStory(d) {
   $('bfSave').onclick = async () => {
     const btn = $('bfSave'); btn.disabled = true;
     const body = { name: $('bfName').value.trim(), mode: $('bfMode').value, welcome: $('bfWelcome').value, rules: $('bfRules').value, prompt: $('bfPrompt').value, products: $('bfProducts').value, payinfo: $('bfPay').value };
+    if ($('bfBale').value.trim()) body.baleToken = $('bfBale').value.trim();
     try {
       if ($('bfId').value) { await call('update', { id: $('bfId').value, ...body }); showToast('✅ ذخیره شد'); resetForm(); }
       else { const j = await call('create', { ...body, username: $('bfUser').value.trim() }); showToast('✅ ربات ساخته شد'); resetForm(); showToken(j.bot, j.token); }
@@ -6444,6 +6445,7 @@ while True:
         <label id="bfRulesWrap">قانون‌ها — هر خط: کلمه =&gt; جواب (برای بقیه: * =&gt; جواب)<textarea id="bfRules" rows="5" dir="auto" placeholder="قیمت => قیمت‌ها از ۱۰۰ هزار تومان است&#10;ساعت => هر روز ۹ تا ۱۸&#10;* => پیامت رسید، به‌زودی جواب می‌دهیم"></textarea></label>
         <label id="bfProductsWrap" style="display:none">محصولات — هر خط: نام | قیمت<textarea id="bfProducts" rows="5" maxlength="6000" placeholder="پیراهن مردانه | ۴۵۰٬۰۰۰ تومان&#10;شلوار جین | ۶۰۰٬۰۰۰ تومان&#10;کفش اسپرت | ۹۰۰٬۰۰۰ تومان"></textarea></label>
         <label id="bfPayWrap" style="display:none">اطلاعات پرداخت (بعد از ثبت سفارش به مشتری نشان داده می‌شود)<textarea id="bfPay" rows="2" maxlength="1000" placeholder="مبلغ را به کارت ۶۰۳۷-۰۰۰۰-۰۰۰۰-۰۰۰۰ به نام ... واریز کنید و رسید را همین‌جا بفرستید."></textarea></label>
+        <label id="bfBaleWrap" style="display:none">ارسال سفارش‌ها به «بله» (اختیاری) — توکن ربات بله<input id="bfBale" dir="ltr" autocomplete="off" placeholder="123456789:AbCdEf..."><span class="bfSub" style="display:block;text-align:right;direction:rtl;margin-top:4px">در بله به BotFather پیام بدهید، یک ربات بسازید و توکنش را اینجا بگذارید. قبل از ذخیره، در بله به همان ربات یک بار /start بفرستید.</span></label>
         <label id="bfPromptWrap" style="display:none">شخصیت و دستور هوش مصنوعی<textarea id="bfPrompt" rows="4" maxlength="4000" placeholder="تو دستیار فروشگاه من هستی و مؤدبانه درباره محصولات جواب می‌دهی."></textarea></label>
         <div class="bfRow"><button type="button" id="bfSave" class="bfPrimary">ساخت ربات</button><button type="button" id="bfCancelEdit" style="display:none">انصراف</button></div>
         <div id="bfTokenBox" class="bfToken" style="display:none"></div>
