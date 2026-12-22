@@ -1405,6 +1405,14 @@ body.tvOpen #tabBar { display: none !important; }
 .modal.show > div { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
 #profileModal #profileHeader .closeBtn { position: sticky; top: 0; z-index: 2; }
 #notifRowBtn { width:100%; margin:4px 0 12px; padding:12px; border:0; border-radius:12px; background:#3b82f6; color:#fff; font:inherit; font-size:15px; }
+
+#attachBtn{background:none;border:0;color:inherit;padding:6px;display:flex;align-items:center;cursor:pointer}
+.composer{position:relative}
+#attachMenu{display:none;position:absolute;bottom:calc(100% + 8px);left:4px;background:#1f2a33;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:50;min-width:170px}
+#attachMenu.show{display:block}
+#attachMenu label{display:flex!important;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;color:#e9eef2;font-size:15px}
+#attachMenu label:active{background:rgba(255,255,255,.08)}
+#attachMenu label span{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1734,9 +1742,8 @@ body.tvOpen #tabBar { display: none !important; }
   <form id="form">
     <div class="composer">
       <input type="text" id="text" placeholder="پیام" autocomplete="off" enterkeyhint="send">
-      <label for="fileInput" title="فایل" aria-label="فایل"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></svg></label><input type="file" id="fileInput">
-      <label for="videoInput" title="ویدیو" aria-label="ویدیو"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></svg></label><input type="file" id="videoInput" accept="video/*,video/mp4,video/webm,video/quicktime">
-      <label for="imageInput" title="عکس" aria-label="عکس"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.5-2h6.4l1.5 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.7"/></svg></label><input type="file" id="imageInput" accept="image/*,.heic,.heif,image/heic,image/heif">
+      <button type="button" id="attachBtn" title="پیوست" aria-label="پیوست"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></svg></button>
+      <div id="attachMenu" role="menu"><label for="imageInput" title="عکس" aria-label="عکس"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.5-2h6.4l1.5 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.7"/></svg><span>عکس / دوربین</span></label><input type="file" id="imageInput" accept="image/*,.heic,.heif,image/heic,image/heif"><label for="videoInput" title="ویدیو" aria-label="ویدیو"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></svg><span>فیلم</span></label><input type="file" id="videoInput" accept="video/*,video/mp4,video/webm,video/quicktime"><label for="fileInput" title="فایل" aria-label="فایل"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></svg><span>فایل</span></label><input type="file" id="fileInput"></div>
     </div>
     <label for="micBtn" class="micLabel" title="ویس" aria-label="ویس"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></label><input type="button" id="micBtn" style="display:none">
     <button type="submit" id="sendBtn" title="ارسال" aria-label="ارسال"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a.99.99 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg></button>
@@ -6254,6 +6261,12 @@ function stepStory(d) {
     _fail: function () { fail(playToken, 'test'); },
     _parse: parseM3U
   };
+})();
+
+(function () { const b = document.getElementById('attachBtn'), m = document.getElementById('attachMenu'); if (!b || !m) return;
+  b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); m.classList.toggle('show'); });
+  m.addEventListener('click', () => setTimeout(() => m.classList.remove('show'), 50));
+  document.addEventListener('click', e => { if (!m.contains(e.target) && e.target !== b) m.classList.remove('show'); }, true);
 })();
 </script>
 </body>
