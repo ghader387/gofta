@@ -313,7 +313,7 @@ body.dark #pinnedBar { background: #3d3a2a; border-color: #5c542e; }
 
 #membersHeader { background: var(--bg-top); color: #fff; padding: 14px; display: flex; justify-content: space-between; align-items: center; }
 #membersHeader button { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
-#membersList { flex: 1; overflow-y: auto; padding: 8px; }
+#membersList { flex: 0 0 auto; max-height: 35vh; overflow-y: auto; padding: 8px; }
 .member { padding: 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--text); }
 .member:hover { background: rgba(0,0,0,.05); }
 body.dark .member:hover { background: rgba(255,255,255,.05); }
@@ -1752,6 +1752,7 @@ body.tvOpen #tabBar { display: none !important; }
   <div id="membersDrawer">
     <div id="membersHeader"><span>اعضای آنلاین</span><button id="closeMembersBtn">✕</button></div>
     <div id="membersList"></div>
+    <div id="allMembersBox" style="overflow:auto;flex:1;padding:6px 10px 16px"></div>
   </div>
   <div id="pinnedBar">
     <span class="pinIcon">📌</span>
@@ -3742,6 +3743,7 @@ async function enterRoom(forcedRoom) {
         await updateDoc(doc(db, 'rooms', room), { requests: req });
         return showToast('✅ درخواست فرستاده شد. وقتی مدیر قبول کرد دوباره وارد شو');
       }
+      if (m && !isAdm && Array.isArray(m.banned) && m.banned.includes(uid)) return showToast('⛔ مدیر شما را از «' + (m.title || room) + '» حذف کرده است');
       if (m && !isMem && Array.isArray(m.members)) { try { await updateDoc(doc(db, 'rooms', room), { members: m.members.concat([uid]) }); } catch (e) {} }
     } catch (e) { console.warn('[Join] check', e); }
   }
@@ -4371,7 +4373,76 @@ function renderMembers(members) {
   });
 }
 
-membersBtn.addEventListener('click', () => membersDrawer.classList.add('open'));
+membersBtn.addEventListener('click', () => { membersDrawer.classList.add('open'); renderAllMembers(); });
+const __nameCache = {};
+async function __userName(uid) {
+  if (__nameCache[uid]) return __nameCache[uid];
+  try { if (contactInfo[uid] && contactInfo[uid].displayName) return (__nameCache[uid] = contactInfo[uid].displayName); } catch (e) {}
+  try { const d = await getDoc(doc(db, 'users', uid)); const v = d.exists() ? (d.data().displayName || d.data().nickname) : ''; __nameCache[uid] = v || 'کاربر'; } catch (e) { __nameCache[uid] = 'کاربر'; }
+  return __nameCache[uid];
+}
+async function renderAllMembers() {
+  const box = document.getElementById('allMembersBox'); if (!box) return;
+  box.innerHTML = '';
+  if (!currentRoom || /^dm-/.test(currentRoom)) return;
+  let m = {};
+  try { const d = await getDoc(doc(db, 'rooms', currentRoom)); m = d.exists() ? d.data() : {}; } catch (e) { return; }
+  const members = Array.isArray(m.members) ? m.members : [];
+  const admin = isRoomAdmin();
+  const h = document.createElement('div'); h.style.cssText = 'font-weight:700;margin:10px 0 6px'; h.textContent = (m.kind === 'channel' ? 'همه اعضای کانال' : 'همه اعضای گروه') + ' (' + members.length + ')'; box.appendChild(h);
+  if (admin) {
+    const add = document.createElement('button'); add.type = 'button'; add.textContent = '➕ افزودن از مخاطبین'; add.style.cssText = 'width:100%;padding:10px;border-radius:12px;border:0;background:var(--lg-green,#1f9d55);color:#0b0b0b;font:inherit;font-weight:700;margin-bottom:8px;cursor:pointer';
+    add.onclick = () => showAddMembers(box, m, members); box.appendChild(add);
+  }
+  for (const uid of members) {
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid rgba(128,128,128,.15)';
+    const nm = document.createElement('span'); nm.style.flex = '1'; nm.textContent = '…'; row.appendChild(nm);
+    __userName(uid).then(n => { nm.textContent = n + (uid === currentUser?.uid ? ' (تو)' : '') + ((m.createdBy === uid || (m.admins || []).includes(uid)) ? ' ⭐' : ''); });
+    if (admin && uid !== currentUser?.uid && uid !== m.createdBy) {
+      const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = '✖ حذف'; rm.style.cssText = 'border:0;border-radius:10px;padding:5px 9px;background:rgba(220,60,60,.18);color:inherit;font:inherit;font-size:13px;cursor:pointer';
+      rm.onclick = async () => {
+        const n = await __userName(uid); if (!confirm('«' + n + '» از ' + (m.kind === 'channel' ? 'کانال' : 'گروه') + ' حذف شود؟')) return;
+        try {
+          const nm2 = (m.members || []).filter(x => x !== uid), bn = Array.from(new Set([...(m.banned || []), uid])), ad = (m.admins || []).filter(x => x !== uid);
+          await updateDoc(doc(db, 'rooms', currentRoom), { members: nm2, banned: bn, admins: ad });
+          showToast('✅ حذف شد'); renderAllMembers();
+        } catch (e) { alert('حذف نشد: ' + e.message); }
+      };
+      row.appendChild(rm);
+    }
+    box.appendChild(row);
+  }
+}
+function showAddMembers(box, m, members) {
+  const cand = (myContacts || []).filter(u => !members.includes(u));
+  box.innerHTML = '';
+  const h = document.createElement('div'); h.style.cssText = 'font-weight:700;margin:10px 0 6px'; h.textContent = 'انتخاب از مخاطبین'; box.appendChild(h);
+  if (!cand.length) { const p = document.createElement('div'); p.textContent = 'همهٔ مخاطبینت عضو هستند یا مخاطبی نداری.'; p.style.opacity = '.7'; box.appendChild(p); }
+  const picked = new Set();
+  cand.forEach(uid => {
+    const lab = document.createElement('label'); lab.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid rgba(128,128,128,.15);cursor:pointer';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.onchange = () => cb.checked ? picked.add(uid) : picked.delete(uid);
+    const sp = document.createElement('span'); sp.textContent = '…'; __userName(uid).then(n => sp.textContent = n);
+    lab.appendChild(cb); lab.appendChild(sp); box.appendChild(lab);
+  });
+  const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+  const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'افزودن'; ok.style.cssText = 'flex:1;padding:10px;border-radius:12px;border:0;background:var(--lg-green,#1f9d55);color:#0b0b0b;font:inherit;font-weight:700;cursor:pointer';
+  const no = document.createElement('button'); no.type = 'button'; no.textContent = 'انصراف'; no.style.cssText = 'padding:10px 14px;border-radius:12px;border:0;background:rgba(128,128,128,.2);color:inherit;font:inherit;cursor:pointer';
+  no.onclick = () => renderAllMembers();
+  ok.onclick = async () => {
+    if (!picked.size) return renderAllMembers();
+    ok.disabled = true;
+    try {
+      const d = await getDoc(doc(db, 'rooms', currentRoom)); const cur = d.exists() ? d.data() : {};
+      const add = Array.from(picked);
+      await updateDoc(doc(db, 'rooms', currentRoom), { members: Array.from(new Set([...(cur.members || []), ...add])), banned: (cur.banned || []).filter(x => !picked.has(x)) });
+      const names = await Promise.all(add.map(__userName));
+      try { await addRoomMsg(currentRoom, { uid: currentUser.uid, nickname: currentNickname, text: '➕ ' + names.map(n => '«' + n + '»').join('، ') + ' به ' + (cur.title || currentRoom) + ' اضافه شد', ts: Date.now() }); } catch (e) {}
+      showToast('✅ اضافه شد'); renderAllMembers();
+    } catch (e) { alert('افزودن نشد: ' + e.message); ok.disabled = false; }
+  };
+  bar.appendChild(ok); bar.appendChild(no); box.appendChild(bar);
+}
 closeMembersBtn.addEventListener('click', () => membersDrawer.classList.remove('open'));
 
 
