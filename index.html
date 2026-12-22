@@ -1967,7 +1967,7 @@ import {
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, addDoc, doc, updateDoc, deleteDoc, query, orderBy,
-  onSnapshot, limit, setDoc, getDoc, getDocs, where, Timestamp, deleteField
+  onSnapshot, limit, setDoc, getDoc, getDocFromCache, getDocs, where, Timestamp, deleteField
 } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
 import {
   getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject
@@ -3344,21 +3344,21 @@ onAuthStateChanged(auth, async user => {
     authScreen.classList.add('hidden');
     if (!chatScreen.classList.contains('active')) lobbyScreen.classList.remove('hidden');
     try { localStorage.setItem('gofta_auth', '1'); } catch (e) {}
-    try { await setDoc(doc(db, 'users', user.uid), { displayName: currentNickname, email: user.email || null, provider, lastLogin: Date.now() }, { merge: true }); } catch (e) {}
-    // Load profile
+    try { subscribeInbox(); } catch (e) {}
+    try { subscribeIncomingCalls(); } catch (e) {}
+    setDoc(doc(db, 'users', user.uid), { displayName: currentNickname, email: user.email || null, provider, lastLogin: Date.now() }, { merge: true }).catch(() => {});
+    // Load profile (cache first; never block startup on the network)
     try {
-      const snap = await getDoc(doc(db, 'users', user.uid));
+      let snap; try { snap = await getDocFromCache(doc(db, 'users', user.uid)); } catch (_) { snap = await Promise.race([getDoc(doc(db, 'users', user.uid)), new Promise((_, rj) => setTimeout(() => rj(new Error('t')), 4000))]); }
       if (snap.exists()) currentProfile = { displayName: snap.data().displayName || currentNickname, bio: snap.data().bio || '', photoURL: snap.data().photoURL || user.photoURL || null };
       else currentProfile = { displayName: currentNickname, bio: '', photoURL: user.photoURL || null };
     } catch (e) { currentProfile = { displayName: currentNickname, bio: '', photoURL: (function(){ try { return localStorage.getItem('gofta_my_photo_' + user.uid); } catch (_) { return null; } })() || user.photoURL || null }; }
     try { if (currentProfile.photoURL) localStorage.setItem('gofta_my_photo_' + user.uid, currentProfile.photoURL); } catch (e) {}
     renderProfileAvatar();
-    subscribeInbox();
     try { if (document.getElementById('tabCalls').classList.contains('active')) { loadCallHistory(true); loadCallUsers(true); } } catch (e) {}
     initFCM();
     setTimeout(showNotifBanner, 1500);
     startGlobalHeartbeat();
-    setTimeout(() => subscribeIncomingCalls(), 500);
     setTimeout(() => processMediaQueue(), 1000);
     if (provider === 'password' && !user.emailVerified) setTimeout(async () => {
       try { await user.reload(); } catch (e) {}
@@ -5439,12 +5439,14 @@ async function loadCallUsers(force) {
   const el = document.getElementById('callUsers'); if (!el || !currentUser) return;
   if (!force && Date.now() - callUsersLoadedAt < 30000) { renderCallUsers(); return; }
   callUsersLoadedAt = Date.now();
+  if (!callUsersCache.length) { try { const c = JSON.parse(localStorage.getItem('gofta_callusers') || '[]'); if (Array.isArray(c) && c.length) { callUsersCache = c; renderCallUsers(); } } catch (e) {} }
   try {
     const snap = await getDocs(collection(db, 'users'));
     const arr = [];
     snap.forEach(d => { const u = { uid: d.id, ...d.data() }; rememberPeer(d.id, u); if (u.uid === currentUser.uid || (typeof isBlocked === 'function' && isBlocked(u.uid))) return; if (!u.displayName) return; if (myContacts.indexOf(u.uid) < 0) return; arr.push(u); });
     arr.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
     callUsersCache = arr;
+    try { localStorage.setItem('gofta_callusers', JSON.stringify(arr.slice(0, 150).map(u => ({ uid: u.uid, displayName: u.displayName || '', photoURL: (typeof u.photoURL === 'string' && u.photoURL.length < 2000) ? u.photoURL : null, lastSeen: u.lastSeen || 0 })))); } catch (e) {}
     renderCallUsers();
     renderInbox();
   } catch (e) { el.innerHTML = '<div class="chatListEmpty noIco">فهرست کاربران بارگذاری نشد</div>'; }
@@ -5470,10 +5472,13 @@ function renderCallUsers() {
 let myContacts = [];
 try { myContacts = JSON.parse(localStorage.getItem('gofta_contacts') || '[]'); if (!Array.isArray(myContacts)) myContacts = []; } catch (e) { myContacts = []; }
 let contactInfo = {};
+try { contactInfo = JSON.parse(localStorage.getItem('gofta_cinfo') || '{}') || {}; } catch (e) { contactInfo = {}; }
+function saveContactInfoLocal() { try { const o = {}; Object.keys(contactInfo).forEach(k => { const c = contactInfo[k] || {}; o[k] = { uid: k, displayName: c.displayName || '', photoURL: (typeof c.photoURL === 'string' && c.photoURL.length < 2000) ? c.photoURL : null, bio: c.bio || '', lastSeen: c.lastSeen || 0 }; }); localStorage.setItem('gofta_cinfo', JSON.stringify(o)); } catch (e) {} }
 function saveContactsLocal() { try { localStorage.setItem('gofta_contacts', JSON.stringify(myContacts)); } catch (e) {} }
 async function saveContactsRemote() { if (!currentUser) return; try { await setDoc(doc(db, 'users', currentUser.uid, 'chats', '_contacts'), { list: myContacts, updatedAt: Date.now() }); } catch (e) { console.warn('[Contacts] save', e); } try { await updateDoc(doc(db, 'users', currentUser.uid), { contacts: deleteField() }); } catch (e) {} }
 async function loadContacts() {
   if (!currentUser) return;
+  try { renderContacts(); } catch (e) {}
   try {
     const [pv, ud] = await Promise.all([getDoc(doc(db, 'users', currentUser.uid, 'chats', '_contacts')), getDoc(doc(db, 'users', currentUser.uid))]);
     const a = (pv.exists() && Array.isArray(pv.data().list)) ? pv.data().list : [];
@@ -5485,6 +5490,7 @@ async function loadContacts() {
 }
 async function refreshContactInfo() {
   await Promise.all(myContacts.map(async uid => { try { const d = await getDoc(doc(db, 'users', uid)); if (d.exists()) contactInfo[uid] = { uid, ...d.data() }; } catch (e) {} }));
+  saveContactInfoLocal();
 }
 async function addContact(uid, silent) {
   if (!uid || !currentUser || uid === currentUser.uid) return;
