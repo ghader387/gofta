@@ -4833,7 +4833,7 @@ function startRingtone(volume = 1) {
 function stopRingtone() { try { if (window.GoftaAndroid && window.GoftaAndroid.ringStop) window.GoftaAndroid.ringStop(); } catch (e) {} if (ringAudioEl) { try { ringAudioEl.pause(); ringAudioEl.currentTime = 0; } catch (e) {} } if (ringtoneInterval && ringtoneInterval !== 'audio') clearInterval(ringtoneInterval); ringtoneInterval = null; if (ringtoneCtx) { ringtoneCtx.close().catch(() => {}); ringtoneCtx = null; } if (navigator.vibrate) navigator.vibrate(0); }
 
 async function startCall(other, type) {
-  clog('start-' + type);
+  clog('start-' + type); callState.__ansApplying = false;
   if (callState.active) return showToast('در حال حاضر در تماس هستی');
   if (!currentUser) return showToast('اول وارد شو');
   try {
@@ -4867,7 +4867,7 @@ async function startCall(other, type) {
     videoToggleBtn.style.display = type === 'video' ? 'flex' : 'none';
     if (type === 'video') { const isM = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); if (isM) switchCameraBtn.style.display = 'flex'; }
     const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
-    await setDoc(callRef, { callerId: currentUser.uid, callerName: currentNickname, calleeId: other.id, calleeName: other.nickname, type, status: 'ringing', offer: { type: offer.type, sdp: offer.sdp }, ts: Date.now() });
+    await setDoc(callRef, { callerId: currentUser.uid, callerName: currentNickname, calleeId: other.id, calleeName: other.nickname, type, status: 'ringing', offer: await packDesc(offer), ts: Date.now() });
     if (!callState.active || callState.callId !== callId) { updateDoc(callRef, { status: 'ended' }).catch(() => {}); return; }
     pushNotify({ call: callId });
 
@@ -4875,7 +4875,7 @@ async function startCall(other, type) {
     const unsubCall = onSnapshot(callRef, snap => {
       if (!snap.exists()) { cleanupCall(); return; }
       const data = snap.data();
-      if (data.answer && !pc.currentRemoteDescription) { pc.setRemoteDescription(new RTCSessionDescription(data.answer)).then(() => { callState.pendingCandidates.forEach(c => pc.addIceCandidate(c).catch(() => {})); callState.pendingCandidates = []; }).catch(() => {}); }
+      if (data.answer && !pc.currentRemoteDescription && !callState.__ansApplying) { callState.__ansApplying = true; unpackDesc(data.answer).then(d => pc.setRemoteDescription(d)).then(() => { callState.pendingCandidates.forEach(c => pc.addIceCandidate(c).catch(() => {})); callState.pendingCandidates = []; }).catch(() => { callState.__ansApplying = false; }); }
       if (data.status === 'rejected') { showToast('تماس رد شد'); cleanupCall(); }
       else if (data.status === 'ended') { cleanupCall(); }
     });
@@ -4901,6 +4901,21 @@ function showIncomingCall(call) {
   prewarmMedia(call);
   if (window.__autoAcceptCallId && window.__autoAcceptCallId === call.id) { window.__autoAcceptCallId = null; try { acceptCallBtn.click(); } catch (e) {} return; }
   incomingCallModal.classList.add('show'); if (window.GoftaAndroid && window.GoftaAndroid.ringStart) { try { window.GoftaAndroid.ringStart(); } catch (e) { startRingtone(); } } else startRingtone();
+}
+async function packDesc(d) {
+  try {
+    if (typeof CompressionStream === 'undefined') throw 0;
+    const cs = new CompressionStream('deflate-raw'); const w = cs.writable.getWriter(); w.write(new TextEncoder().encode(d.sdp)); w.close();
+    const buf = new Uint8Array(await new Response(cs.readable).arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
+    return { type: d.type, sdpz: btoa(bin) };
+  } catch (e) { return { type: d.type, sdp: d.sdp }; }
+}
+async function unpackDesc(d) {
+  if (!d) return d;
+  if (d.sdp || !d.sdpz) return new RTCSessionDescription({ type: d.type, sdp: d.sdp });
+  const bin = atob(d.sdpz); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  const ds = new DecompressionStream('deflate-raw'); const w = ds.writable.getWriter(); w.write(u); w.close();
+  return new RTCSessionDescription({ type: d.type, sdp: await new Response(ds.readable).text() });
 }
 function callConstraints(type) { return { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: type === 'video' ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 }, facingMode: currentFacingMode } : false }; }
 async function prewarmMedia(call) {
@@ -4936,9 +4951,9 @@ acceptCallBtn.addEventListener('click', async () => {
     pc.onicecandidate = e => { if (e.candidate) setDoc(doc(collection(db, 'calls', call.id, 'calleeCandidates')), e.candidate.toJSON()).catch(() => {}); };
     pc.ontrack = e => { if (!callState.remoteStream) callState.remoteStream = new MediaStream(); e.streams[0].getTracks().forEach(t => callState.remoteStream.addTrack(t)); attachRemoteMedia(callState.remoteStream); if (call.type === 'video') { callAvatar.classList.remove('show'); remoteVideo.style.display = 'block'; } };
     pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected') { stopRingtone(); callState.connected = true; callAvatarStatus.textContent = 'وصل شد ✅'; if (!callState.startTime) startCallTimer(); } else if (pc.connectionState === 'failed') { showToast('اتصال برقرار نشد — سرور TURN لازم است'); endCall(); } else if (pc.connectionState === 'disconnected') { setTimeout(() => { if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') { showToast('اتصال قطع شد'); endCall(); } }, 6000); } };
-    await pc.setRemoteDescription(new RTCSessionDescription(call.offer));
+    await pc.setRemoteDescription(await unpackDesc(call.offer));
     const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
-    await updateDoc(callRef, { answer: { type: answer.type, sdp: answer.sdp }, status: 'accepted' });
+    await updateDoc(callRef, { answer: await packDesc(answer), status: 'accepted' });
 
     callState = { ...callState, active: true, connected: false, role: 'callee', type: call.type, callId: call.id, otherUser: { uid: call.callerId, name: call.callerName }, peerConnection: pc, localStream, remoteStream: null, startTime: null, muted: false, videoOff: false, pendingCandidates: [] };
     showCallOverlay();
