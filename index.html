@@ -1435,6 +1435,11 @@ body.tvOpen #tabBar { display: none !important; }
 .bfSub{font-size:12px;opacity:.7;direction:ltr;text-align:right}
 .bfToken{margin-top:10px;background:#0d1418;border-radius:10px;padding:10px;font-size:13px;line-height:1.8;word-break:break-all}
 .bfToken code{direction:ltr;display:block;background:#000;padding:6px;border-radius:6px;margin:4px 0;user-select:all}
+
+.bfGuide summary{cursor:pointer;list-style:none}
+.bfGuide ol,.bfGuide ul{padding-right:18px;margin:6px 0;line-height:1.9;font-size:14px}
+.bfGuide code{background:#0d1418;border-radius:6px;padding:1px 5px;display:inline-block;margin:2px 0;direction:rtl}
+.bfGuide code[dir=ltr]{display:block;direction:ltr;text-align:left;padding:8px;font-size:12px}
 </style>
 </head>
 <body>
@@ -6361,6 +6366,35 @@ function stepStory(d) {
   <div class="bfSheet">
     <div class="bfHead"><b>🧩 بات‌فادر</b><button type="button" id="bfClose" aria-label="بستن">✕</button></div>
     <div class="bfBody">
+      <details class="bfCard bfGuide"><summary class="bfT">📘 راهنمای ساخت ربات (بخوانید)</summary>
+        <ol>
+          <li><b>نام</b> ربات را بنویسید (هر اسمی، مثلاً «دستیار فروشگاه»).</li>
+          <li><b>آیدی</b> را انگلیسی بنویسید و آخرش <code>bot</code> باشد، مثل <code>my_shop_bot</code>. هر آیدی فقط یک‌بار ساخته می‌شود.</li>
+          <li><b>نوع ربات</b> را انتخاب کنید:
+            <ul>
+              <li><b>جواب خودکار:</b> در «قانون‌ها» هر خط یک قانون بنویسید: <code>کلمه =&gt; جواب</code>. اگر پیام کاربر آن کلمه را داشته باشد، همان جواب فرستاده می‌شود. خط <code>* =&gt; ...</code> برای بقیهٔ پیام‌هاست.<br>مثال:<br><code>قیمت =&gt; قیمت‌ها از ۱۰۰ هزار تومان است</code><code>آدرس =&gt; تبریز، خیابان امام</code><code>* =&gt; پیامت رسید، به‌زودی جواب می‌دهیم</code></li>
+              <li><b>هوش مصنوعی:</b> در «شخصیت و دستور» بنویسید ربات کیست و چطور جواب بدهد. مثال: <code>تو مشاور فروش فروشگاه لباس هستی؛ مؤدب و کوتاه جواب بده.</code></li>
+              <li><b>برنامه‌نویسی:</b> مثل ربات تلگرام؛ با توکن، برنامهٔ خودتان پیام‌ها را می‌گیرد و جواب می‌دهد (پایین‌تر).</li>
+            </ul></li>
+          <li><b>پیام خوش‌آمد</b> وقتی فرستاده می‌شود که کاربر <code>/start</code> بنویسد.</li>
+          <li>«ساخت ربات» را بزنید. <b>توکن</b> نمایش داده می‌شود؛ آن را جای امن نگه دارید و به کسی ندهید.</li>
+          <li>در «ربات‌های من» با دکمهٔ <b>گفتگو</b> ربات را امتحان کنید. با <b>ویرایش</b> قانون‌ها را عوض کنید.</li>
+          <li>دیگران ربات شما را با آیدی‌اش در «پیدا کردن ربات» (همین صفحه) پیدا می‌کنند.</li>
+        </ol>
+        <div class="bfT" style="margin-top:8px">برای برنامه‌نویس‌ها (API)</div>
+        <div class="bfSub" style="text-align:left">Base: https://api.goftap.ir/__push/bot&lt;TOKEN&gt;/<br>
+          GET getMe<br>GET getUpdates?offset=&lt;last update_id+1&gt;<br>POST sendMessage {chat_id, text}<br>POST sendPhoto {chat_id, photo: https-url, caption}<br>POST setWebhook {url} · deleteWebhook<br>
+          chat_id = message.chat.id from getUpdates</div>
+<code dir="ltr" style="white-space:pre;overflow:auto">import requests, time
+T = "TOKEN"; B = f"https://api.goftap.ir/__push/bot{T}/"
+off = 0
+while True:
+    for u in requests.get(B+"getUpdates", params={"offset": off}).json()["result"]:
+        off = u["update_id"] + 1
+        m = u["message"]
+        requests.post(B+"sendMessage", json={"chat_id": m["chat"]["id"], "text": "گفتی: " + m["text"]})
+    time.sleep(2)</code>
+      </details>
       <div class="bfCard">
         <div class="bfT">پیدا کردن ربات</div>
         <div class="bfRow"><input id="bfFind" placeholder="@username_bot" dir="ltr" autocomplete="off"><button type="button" id="bfFindBtn">شروع گفتگو</button></div>
