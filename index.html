@@ -1437,6 +1437,8 @@ body.tvOpen #tabBar { display: none !important; }
 .bfToken code{direction:ltr;display:block;background:#000;padding:6px;border-radius:6px;margin:4px 0;user-select:all}
 
 .bfGuide summary{cursor:pointer;list-style:none}
+.bfGuide p{font-size:14px;line-height:1.9;margin:6px 0}
+.bfStep{margin:12px 0 2px;font-size:15px}
 .bfGuide ol,.bfGuide ul{padding-right:18px;margin:6px 0;line-height:1.9;font-size:14px}
 .bfGuide code{background:#0d1418;border-radius:6px;padding:1px 5px;display:inline-block;margin:2px 0;direction:rtl}
 .bfGuide code[dir=ltr]{display:block;direction:ltr;text-align:left;padding:8px;font-size:12px}
@@ -6400,26 +6402,54 @@ function stepStory(d) {
   <div class="bfSheet">
     <div class="bfHead"><b>🧩 بات‌فادر</b><button type="button" id="bfClose" aria-label="بستن">✕</button></div>
     <div class="bfBody">
-      <details class="bfCard bfGuide"><summary class="bfT">📘 راهنمای ساخت ربات (بخوانید)</summary>
+      <details class="bfCard bfGuide"><summary class="bfT">📘 راهنما: ربات چیست و چطور بسازم؟ (بزنید)</summary>
+        <p>ربات یک «حساب خودکار» در گفتاپ است که به‌جای شما به پیام‌ها جواب می‌دهد. چهار نوع دارد؛ برای فروش، نوع <b>فروشگاه</b> را انتخاب کنید.</p>
+
+        <div class="bfStep">🛍 <b>ساخت ربات فروشگاه (۵ قدم)</b></div>
         <ol>
-          <li><b>نام</b> ربات را بنویسید (هر اسمی، مثلاً «دستیار فروشگاه»).</li>
-          <li><b>آیدی</b> را انگلیسی بنویسید و آخرش <code>bot</code> باشد، مثل <code>my_shop_bot</code>. هر آیدی فقط یک‌بار ساخته می‌شود.</li>
-          <li><b>نوع ربات</b> را انتخاب کنید:
-            <ul>
-              <li><b>فروشگاه:</b> هر خط یک محصول: <code>نام | قیمت</code>. مشتری با «🔗 لینک برای مشتری» وارد ربات می‌شود، کالا و تعداد را انتخاب می‌کند و نام، تلفن و آدرس می‌دهد؛ سفارش در گفتگوی شما با همین ربات برایتان می‌آید (با اعلان). اطلاعات کارت را در «اطلاعات پرداخت» بنویسید.</li>
-              <li><b>جواب خودکار:</b> در «قانون‌ها» هر خط یک قانون بنویسید: <code>کلمه =&gt; جواب</code>. اگر پیام کاربر آن کلمه را داشته باشد، همان جواب فرستاده می‌شود. خط <code>* =&gt; ...</code> برای بقیهٔ پیام‌هاست.<br>مثال:<br><code>قیمت =&gt; قیمت‌ها از ۱۰۰ هزار تومان است</code><code>آدرس =&gt; تبریز، خیابان امام</code><code>* =&gt; پیامت رسید، به‌زودی جواب می‌دهیم</code></li>
-              <li><b>هوش مصنوعی:</b> در «شخصیت و دستور» بنویسید ربات کیست و چطور جواب بدهد. مثال: <code>تو مشاور فروش فروشگاه لباس هستی؛ مؤدب و کوتاه جواب بده.</code></li>
-              <li><b>برنامه‌نویسی:</b> مثل ربات تلگرام؛ با توکن، برنامهٔ خودتان پیام‌ها را می‌گیرد و جواب می‌دهد (پایین‌تر).</li>
-            </ul></li>
-          <li><b>پیام خوش‌آمد</b> وقتی فرستاده می‌شود که کاربر <code>/start</code> بنویسد.</li>
-          <li>«ساخت ربات» را بزنید. <b>توکن</b> نمایش داده می‌شود؛ آن را جای امن نگه دارید و به کسی ندهید.</li>
-          <li>در «ربات‌های من» با دکمهٔ <b>گفتگو</b> ربات را امتحان کنید. با <b>ویرایش</b> قانون‌ها را عوض کنید.</li>
-          <li>دیگران ربات شما را با آیدی‌اش در «پیدا کردن ربات» (همین صفحه) پیدا می‌کنند.</li>
+          <li>پایین همین صفحه در «ربات جدید»، یک <b>نام</b> بنویسید؛ مثلاً: <code>فروشگاه لباس قادر</code></li>
+          <li>یک <b>آیدی انگلیسی</b> بنویسید که آخرش <code>bot</code> باشد؛ مثلاً: <code>ghader_shop_bot</code></li>
+          <li>نوع ربات را <b>فروشگاه</b> بگذارید.</li>
+          <li>در «محصولات»، هر کالا را در <b>یک خط</b> بنویسید: اسم، بعد خط صاف <code>|</code>، بعد قیمت:<br><code>پیراهن مردانه | ۴۵۰٬۰۰۰ تومان</code><br><code>شلوار جین | ۶۰۰٬۰۰۰ تومان</code></li>
+          <li>در «اطلاعات پرداخت» شمارهٔ کارت و نام صاحب کارت را بنویسید، بعد دکمهٔ سبز <b>«ساخت ربات»</b> را بزنید.</li>
         </ol>
-        <div class="bfT" style="margin-top:8px">برای برنامه‌نویس‌ها (API)</div>
+
+        <div class="bfStep">📣 <b>رساندن ربات به مشتری‌ها</b></div>
+        <ol>
+          <li>در «ربات‌های من» روی <b>«🔗 لینک برای مشتری»</b> بزنید.</li>
+          <li>لینک را در کانال، بله، واتساپ، اینستاگرام یا پیامک برای مشتری‌ها بفرستید.</li>
+          <li>مشتری با زدن لینک وارد گفتاپ می‌شود (اگر حساب ندارد، اول ثبت‌نام می‌کند) و ربات خودش منو را نشان می‌دهد.</li>
+        </ol>
+
+        <div class="bfStep">🧾 <b>مشتری چطور سفارش می‌دهد؟</b></div>
+        <ol>
+          <li>روی اسم کالا می‌زند و تعداد را انتخاب می‌کند.</li>
+          <li>«ثبت سفارش» را می‌زند و نام، تلفن و آدرس را می‌نویسد.</li>
+          <li>«تأیید سفارش» را می‌زند و شمارهٔ کارت شما را می‌بیند.</li>
+          <li><b>سفارش با اعلان برای شما می‌آید</b>: در گفتگوی خودتان با همین ربات (در فهرست گفتگوها).</li>
+        </ol>
+
+        <div class="bfStep">💬 <b>سفارش‌ها در «بله» هم بیاید (اختیاری)</b></div>
+        <ol>
+          <li>در برنامهٔ بله، <code>@botfather</code> را جستجو کنید و دستور ساخت ربات را بزنید؛ یک کد طولانی به نام <b>توکن</b> می‌دهد.</li>
+          <li>در بله به همان ربات جدید یک بار <code>/start</code> بفرستید.</li>
+          <li>اینجا در ربات فروشگاه «ویرایش» را بزنید، توکن را در خانهٔ «ارسال سفارش‌ها به بله» بگذارید و «ذخیره» بزنید. در بله پیام «اتصال برقرار شد» می‌آید.</li>
+        </ol>
+
+        <div class="bfStep">✏️ <b>تغییر قیمت یا محصول</b></div>
+        <p>در «ربات‌های من» روی <b>ویرایش</b> بزنید، تغییر بدهید و «ذخیره» را بزنید. لینک مشتری عوض نمی‌شود.</p>
+
+        <div class="bfStep">🤖 <b>انواع دیگر ربات</b></div>
+        <ul>
+          <li><b>جواب خودکار:</b> هر خط <code>کلمه =&gt; جواب</code>. مثال: <code>ساعت کاری =&gt; هر روز ۹ تا ۱۸</code>. خط <code>* =&gt; ...</code> جواب بقیهٔ پیام‌هاست.</li>
+          <li><b>هوش مصنوعی:</b> در یک جمله بنویسید ربات چه کسی است؛ مثلاً <code>تو فروشندهٔ مؤدب فروشگاه لباس هستی</code>. خودش جواب می‌دهد.</li>
+          <li><b>برنامه‌نویسی:</b> فقط برای برنامه‌نویس‌ها (پایین).</li>
+        </ul>
+        <p class="bfSub" style="text-align:right;direction:rtl">⚠️ «توکن» مثل رمز است؛ به کسی ندهید. اگر لو رفت، «توکن جدید» بزنید.</p>
+
+        <details><summary class="bfSub" style="text-align:right;direction:rtl;cursor:pointer">برای برنامه‌نویس‌ها (API شبیه تلگرام)</summary>
         <div class="bfSub" style="text-align:left">Base: https://api.goftap.ir/__push/bot&lt;TOKEN&gt;/<br>
-          GET getMe<br>GET getUpdates?offset=&lt;last update_id+1&gt;<br>POST sendMessage {chat_id, text}<br>POST sendPhoto {chat_id, photo: https-url, caption}<br>POST setWebhook {url} · deleteWebhook<br>
-          chat_id = message.chat.id from getUpdates</div>
+          GET getMe · GET getUpdates?offset=&lt;last update_id+1&gt;<br>POST sendMessage {chat_id, text} · POST sendPhoto {chat_id, photo, caption}<br>POST setWebhook {url} · deleteWebhook</div>
 <code dir="ltr" style="white-space:pre;overflow:auto">import requests, time
 T = "TOKEN"; B = f"https://api.goftap.ir/__push/bot{T}/"
 off = 0
@@ -6427,8 +6457,9 @@ while True:
     for u in requests.get(B+"getUpdates", params={"offset": off}).json()["result"]:
         off = u["update_id"] + 1
         m = u["message"]
-        requests.post(B+"sendMessage", json={"chat_id": m["chat"]["id"], "text": "گفتی: " + m["text"]})
+        requests.post(B+"sendMessage", json={"chat_id": m["chat"]["id"], "text": "سلام"})
     time.sleep(2)</code>
+        </details>
       </details>
       <div class="bfCard">
         <div class="bfT">پیدا کردن ربات</div>
