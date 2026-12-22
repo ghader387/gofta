@@ -5396,15 +5396,8 @@ async function loadCallHistory(force) {
   if (!force && Date.now() - callHistLoadedAt < 30000) return;
   callHistLoadedAt = Date.now();
   const uid = currentUser.uid;
-  try {
-    const [out, inc] = await Promise.all([
-      getDocs(query(collection(db, 'calls'), where('callerId', '==', uid))),
-      getDocs(query(collection(db, 'calls'), where('calleeId', '==', uid)))
-    ]);
-    const list = [];
-    out.forEach(d => list.push({ id: d.id, ...d.data() }));
-    inc.forEach(d => { if (!list.some(x => x.id === d.id)) list.push({ id: d.id, ...d.data() }); });
-    list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const _hk = 'gofta_callhist_' + uid;
+  const _render = (list) => {
     if (!list.length) { el.innerHTML = '<div class="chatListEmpty noIco">هنوز تماسی نداشتی</div>'; return; }
     el.innerHTML = '';
     const groups = new Map();
@@ -5434,9 +5427,22 @@ async function loadCallHistory(force) {
       }
       if (!cached) peerInfo(otherId);
     });
+  };
+  try { const c = JSON.parse(localStorage.getItem(_hk) || 'null'); if (Array.isArray(c) && c.length) _render(c); } catch (e) {}
+  try {
+    const [out, inc] = await Promise.all([
+      getDocs(query(collection(db, 'calls'), where('callerId', '==', uid))),
+      getDocs(query(collection(db, 'calls'), where('calleeId', '==', uid)))
+    ]);
+    const list = [];
+    out.forEach(d => list.push({ id: d.id, ...d.data() }));
+    inc.forEach(d => { if (!list.some(x => x.id === d.id)) list.push({ id: d.id, ...d.data() }); });
+    list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    try { localStorage.setItem(_hk, JSON.stringify(list.slice(0, 200).map(c => ({ id: c.id, callerId: c.callerId, calleeId: c.calleeId, callerName: c.callerName || '', calleeName: c.calleeName || '', type: c.type, status: c.status, ts: c.ts || 0, answer: c.answer ? 1 : 0 })))); } catch (e) {}
+    _render(list);
   } catch (e) {
     console.warn('[Calls] history', e);
-    el.innerHTML = '<div class="chatListEmpty noIco">تاریخچه‌ی تماس در دسترس نیست — از «شروع تماس» استفاده کن</div>';
+    if (!localStorage.getItem('gofta_callhist_' + uid)) el.innerHTML = '<div class="chatListEmpty noIco">تاریخچه‌ی تماس در دسترس نیست — از «شروع تماس» استفاده کن</div>';
   }
 }
 async function loadCallUsers(force) {
