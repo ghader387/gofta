@@ -2125,6 +2125,8 @@ let queueCount = 0;
 let isProcessingQueue = false;
 
 // Call state
+function clog(e) { try { const u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.uid.slice(0, 6) : '-'; const c = (callState && callState.callId) ? String(callState.callId).slice(-6) : ((callState && callState.incomingCallData && callState.incomingCallData.id) ? String(callState.incomingCallData.id).slice(-6) : '-'); (new Image()).src = 'https://api.goftap.ir/__clog?u=' + u + '&c=' + c + '&a=' + (window.GoftaAndroid ? 'and' : 'web') + '&e=' + encodeURIComponent(String(e).slice(0, 120)) + '&t=' + Date.now(); } catch (_) {} }
+(function () { const O = window.RTCPeerConnection; if (!O || O.__gx) return; const W = function (cfg) { const pc = new O(cfg); clog('pc-new'); pc.addEventListener('iceconnectionstatechange', () => clog('ice-' + pc.iceConnectionState)); pc.addEventListener('connectionstatechange', () => clog('conn-' + pc.connectionState)); pc.addEventListener('track', e => clog('track-' + (e.track && e.track.kind))); pc.addEventListener('icecandidate', e => { if (e.candidate) { const m = / typ (\w+)/.exec(e.candidate.candidate || ''); clog('cand-' + (m ? m[1] : '?') + '-' + (e.candidate.protocol || '')); } else clog('cand-done'); }); return pc; }; W.prototype = O.prototype; W.__gx = 1; window.RTCPeerConnection = W; })();
 let callState = {
   active: false, connected: false, role: null, type: null, callId: null,
   otherUser: null, peerConnection: null, localStream: null, remoteStream: null,
@@ -4828,6 +4830,7 @@ function startRingtone(volume = 1) {
 function stopRingtone() { try { if (window.GoftaAndroid && window.GoftaAndroid.ringStop) window.GoftaAndroid.ringStop(); } catch (e) {} if (ringAudioEl) { try { ringAudioEl.pause(); ringAudioEl.currentTime = 0; } catch (e) {} } if (ringtoneInterval && ringtoneInterval !== 'audio') clearInterval(ringtoneInterval); ringtoneInterval = null; if (ringtoneCtx) { ringtoneCtx.close().catch(() => {}); ringtoneCtx = null; } if (navigator.vibrate) navigator.vibrate(0); }
 
 async function startCall(other, type) {
+  clog('start-' + type);
   if (callState.active) return showToast('در حال حاضر در تماس هستی');
   if (!currentUser) return showToast('اول وارد شو');
   try {
@@ -4887,6 +4890,7 @@ async function startCall(other, type) {
 }
 
 function showIncomingCall(call) {
+  clog('incoming-' + (call && call.id ? String(call.id).slice(-6) : '') + (callState.active ? '-busy' : ''));
   if (callState.active) return;
   callState.incomingCallData = call;
   incomingCallerName.textContent = call.callerName || 'کاربر';
@@ -4899,7 +4903,7 @@ function hideIncomingCall() { incomingCallModal.classList.remove('show'); callSt
 rejectCallBtn.addEventListener('click', async () => { const c = callState.incomingCallData; if (!c) return; hideIncomingCall(); try { await updateDoc(doc(db, 'calls', c.id), { status: 'rejected' }); } catch (e) {} });
 
 acceptCallBtn.addEventListener('click', async () => {
-  const call = callState.incomingCallData; if (!call) return; hideIncomingCall();
+  const call = callState.incomingCallData; clog('accept-' + (call ? 'ok' : 'nodata')); if (!call) return; hideIncomingCall();
   try {
     const constraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: call.type === 'video' ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 }, facingMode: currentFacingMode } : false };
     const localStream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -4949,7 +4953,7 @@ function attachRemoteMedia(stream) {
     return;
   }
   remoteVideo.muted = true; remoteVideo.srcObject = stream; remoteVideo.play().catch(() => {});
-  if (ra) { ra.srcObject = stream; ra.muted = false; ra.volume = 1; ra.play().catch(() => showToast('🔊 برای شنیدن صدا یک بار روی صفحه تماس بزن')); }
+  if (ra) { ra.srcObject = stream; ra.muted = false; ra.volume = 1; ra.play().then(() => clog('audio-play-ok')).catch(err => { clog('audio-blocked-' + (err && err.name)); showToast('🔊 برای شنیدن صدا یک بار روی صفحه تماس بزن'); }); }
 }
 callOverlay.addEventListener('click', () => { if (window.GoftaAndroid && remoteVideo.srcObject) { remoteVideo.muted = false; } const ra = document.getElementById('remoteAudio'); if (ra && ra.srcObject && ra.paused) ra.play().catch(() => {}); if (remoteVideo.srcObject && remoteVideo.paused) remoteVideo.play().catch(() => {}); });
 let speakerOn = false;
@@ -4977,9 +4981,9 @@ muteBtn.addEventListener('click', () => { if (!callState.localStream) return; ca
 videoToggleBtn.addEventListener('click', () => { if (!callState.localStream) return; const vt = callState.localStream.getVideoTracks(); if (!vt.length) return; callState.videoOff = !callState.videoOff; vt.forEach(t => t.enabled = !callState.videoOff); videoToggleBtn.classList.toggle('off', callState.videoOff); videoToggleBtn.textContent = callState.videoOff ? '📷' : '📹'; localVideo.style.display = callState.videoOff ? 'none' : 'block'; });
 endCallBtn.addEventListener('click', () => endCall());
 
-async function endCall() { if (!callState.active) { cleanupCall(); return; } const cid = callState.callId; if (cid) try { updateDoc(doc(db, 'calls', cid), { status: 'ended' }).catch(() => {}); } catch (e) {} cleanupCall(); }
+async function endCall() { clog('endCall'); if (!callState.active) { cleanupCall(); return; } const cid = callState.callId; if (cid) try { updateDoc(doc(db, 'calls', cid), { status: 'ended' }).catch(() => {}); } catch (e) {} cleanupCall(); }
 
-function cleanupCall() {
+function cleanupCall() { clog('cleanup');
   callState.unsubscribers.forEach(u => { try { u(); } catch (e) {} });
   callState.unsubscribers = [];
   if (callState.peerConnection) { try { callState.peerConnection.close(); } catch (e) {} callState.peerConnection = null; }
