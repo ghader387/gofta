@@ -3586,8 +3586,12 @@ function escapeHtml(s) {
 function subscribeInbox() {
   if (!currentUser) return;
   if (unsubscribeInbox) unsubscribeInbox();
+  const _ik = 'gofta_inbox_' + currentUser.uid;
+  if (!inboxCache.size) { try { const arr = JSON.parse(localStorage.getItem(_ik) || '[]'); if (Array.isArray(arr) && arr.length) { arr.forEach(x => { if (x && x.roomId) inboxCache.set(x.roomId, x); }); renderInbox(); } } catch (e) {} }
   const q = query(collection(db, 'users', currentUser.uid, 'chats'), orderBy('lastTs', 'desc'), limit(50));
   unsubscribeInbox = onSnapshot(q, (snap) => {
+    if (snap.metadata && snap.metadata.fromCache && snap.empty && inboxCache.size) return;
+    setTimeout(() => { try { localStorage.setItem(_ik, JSON.stringify(Array.from(inboxCache.values()).slice(0, 50))); } catch (e) {} }, 0);
     inboxCache.clear();
     snap.forEach(docSnap => {
       const d = docSnap.data() || {};
@@ -3645,7 +3649,7 @@ async function enterRoom(forcedRoom) {
   if (room.length < 3) return showToast('نام اتاق حداقل ۳ کاراکتر');
   if (!/^dm-/.test(room) && currentUser) {
     try {
-      const ms = await getDoc(doc(db, 'rooms', room));
+      let ms; try { ms = await getDocFromCache(doc(db, 'rooms', room)); if (!ms.exists()) throw 0; } catch (_) { ms = await getDoc(doc(db, 'rooms', room)); }
       const m = ms.exists() ? (ms.data() || {}) : null;
       const uid = currentUser.uid;
       const isAdm = m && (m.createdBy === uid || (Array.isArray(m.admins) && m.admins.includes(uid)));
