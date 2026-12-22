@@ -4848,6 +4848,7 @@ async function startCall(other, type) {
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
     tuneVideoSender(pc);
     pc.onicecandidate = e => { if (e.candidate) setDoc(doc(collection(db, 'calls', callId, 'callerCandidates')), e.candidate.toJSON()).catch(() => {}); };
+    syncCands(pc, callId, 'calleeCandidates');
     pc.ontrack = e => {
       if (!callState.remoteStream) callState.remoteStream = new MediaStream();
       e.streams[0].getTracks().forEach(t => callState.remoteStream.addTrack(t));
@@ -4901,6 +4902,14 @@ function showIncomingCall(call) {
   if (window.__autoAcceptCallId && window.__autoAcceptCallId === call.id) { window.__autoAcceptCallId = null; try { acceptCallBtn.click(); } catch (e) {} return; }
   incomingCallModal.classList.add('show'); if (window.GoftaAndroid && window.GoftaAndroid.ringStart) { try { window.GoftaAndroid.ringStart(); } catch (e) { startRingtone(); } } else startRingtone();
 }
+function syncCands(pc, callId, coll) {
+  let n = 0; const seen = new Set();
+  const t = setInterval(async () => {
+    if (++n > 10 || pc.connectionState === 'connected' || pc.connectionState === 'closed' || pc.signalingState === 'closed') { clearInterval(t); return; }
+    if (!pc.remoteDescription) return;
+    try { const qs = await getDocs(collection(db, 'calls', callId, coll)); let added = 0; qs.forEach(d => { if (seen.has(d.id)) return; seen.add(d.id); added++; pc.addIceCandidate(new RTCIceCandidate(d.data())).catch(() => {}); }); clog('resync-' + coll.slice(0, 6) + '-' + qs.size + '-' + added); } catch (e) {}
+  }, 2500);
+}
 async function packDesc(d) {
   try {
     if (typeof CompressionStream === 'undefined') throw 0;
@@ -4930,11 +4939,12 @@ acceptCallBtn.addEventListener('click', async () => {
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
     tuneVideoSender(pc);
     pc.onicecandidate = e => { if (e.candidate) setDoc(doc(collection(db, 'calls', call.id, 'calleeCandidates')), e.candidate.toJSON()).catch(() => {}); };
+    syncCands(pc, call.id, 'callerCandidates');
     pc.ontrack = e => { if (!callState.remoteStream) callState.remoteStream = new MediaStream(); e.streams[0].getTracks().forEach(t => callState.remoteStream.addTrack(t)); attachRemoteMedia(callState.remoteStream); if (call.type === 'video') { callAvatar.classList.remove('show'); remoteVideo.style.display = 'block'; } };
     pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected') { stopRingtone(); callState.connected = true; callAvatarStatus.textContent = 'وصل شد ✅'; if (!callState.startTime) startCallTimer(); } else if (pc.connectionState === 'failed') { showToast('اتصال برقرار نشد — سرور TURN لازم است'); endCall(); } else if (pc.connectionState === 'disconnected') { setTimeout(() => { if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') { showToast('اتصال قطع شد'); endCall(); } }, 6000); } };
     await pc.setRemoteDescription(await unpackDesc(call.offer));
     const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
-    await updateDoc(callRef, { answer: await packDesc(answer), status: 'accepted' });
+    const __ans = await packDesc(answer); updateDoc(callRef, { answer: __ans, status: 'accepted' }).catch(e => clog('ans-err-' + (e && e.code)));
 
     callState = { ...callState, active: true, connected: false, role: 'callee', type: call.type, callId: call.id, otherUser: { uid: call.callerId, name: call.callerName }, peerConnection: pc, localStream, remoteStream: null, startTime: null, muted: false, videoOff: false, pendingCandidates: [] };
     showCallOverlay();
