@@ -26,7 +26,8 @@ try { if ('serviceWorker' in navigator && localStorage.getItem('gofta_sw_reset')
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="گفتاپ">
-<link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://api.goftap.ir" crossorigin>
+<link rel="preconnect" href="https://api.goftap.ir">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firebasestorage.googleapis.com">
 <style>
@@ -3335,6 +3336,7 @@ logoutBtn.addEventListener('click', async () => {
 });
 
 onAuthStateChanged(auth, async user => {
+  try { clog('auth-' + (user ? 'in' : 'out') + '-' + Math.round(performance.now())); } catch (e) {}
   if (user) {
     currentUser = user;
     currentNickname = user.displayName || (user.email ? user.email.split('@')[0] : null) || localStorage.getItem('nickname') || ('کاربر' + Math.floor(Math.random() * 9000 + 1000));
@@ -3591,7 +3593,8 @@ function subscribeInbox() {
   const _ik = 'gofta_inbox_' + currentUser.uid;
   if (!inboxCache.size) { try { const arr = JSON.parse(localStorage.getItem(_ik) || '[]'); if (Array.isArray(arr) && arr.length) { arr.forEach(x => { if (x && x.roomId) inboxCache.set(x.roomId, x); }); renderInbox(); } } catch (e) {} }
   const q = query(collection(db, 'users', currentUser.uid, 'chats'), orderBy('lastTs', 'desc'), limit(50));
-  unsubscribeInbox = onSnapshot(q, (snap) => {
+  unsubscribeInbox = onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
+    try { if (!window.__inboxSrv && snap.metadata && !snap.metadata.fromCache) { window.__inboxSrv = 1; clog('inbox-server-' + Math.round(performance.now())); } } catch (e) {}
     if (snap.metadata && snap.metadata.fromCache && snap.empty && inboxCache.size) return;
     setTimeout(() => { try { localStorage.setItem(_ik, JSON.stringify(Array.from(inboxCache.values()).slice(0, 50))); } catch (e) {} }, 0);
     inboxCache.clear();
