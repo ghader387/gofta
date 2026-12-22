@@ -3987,6 +3987,14 @@ function renderMessage(data, mine) {
   }
   if (roomMeta && roomMeta.pinned && roomMeta.pinned.id === data.id) div.classList.add('pinned-msg');
   div.appendChild(actions);
+  if (!mine && data.contactReq && data.uid && !(typeof myContacts !== 'undefined' && myContacts.includes(data.uid)) && !localStorage.getItem('gofta_creq_no_' + data.uid)) {
+    const kb = document.createElement('div'); kb.className = 'botKb';
+    const yes = document.createElement('button'); yes.type = 'button'; yes.textContent = '➕ افزودن به مخاطبین';
+    const no = document.createElement('button'); no.type = 'button'; no.textContent = '✖️ رد';
+    yes.onclick = async () => { kb.remove(); try { contactInfo[data.uid] = contactInfo[data.uid] || { displayName: data.nickname || 'کاربر' }; await addContact(data.uid); } catch (e) {} };
+    no.onclick = () => { kb.remove(); try { localStorage.setItem('gofta_creq_no_' + data.uid, '1'); } catch (e) {} showToast('رد شد'); setTimeout(() => blockUser(data.uid, data.nickname || 'کاربر'), 300); };
+    kb.appendChild(yes); kb.appendChild(no); div.appendChild(kb);
+  }
   if (!mine && Array.isArray(data.buttons) && data.buttons.length) {
     const kb = document.createElement('div'); kb.className = 'botKb';
     data.buttons.slice(0, 40).forEach(lbl => { const b = document.createElement('button'); b.type = 'button'; b.textContent = String(lbl); b.onclick = () => { try { textInput.value = String(lbl); form.requestSubmit(); } catch (e) {} }; kb.appendChild(b); });
@@ -5710,9 +5718,9 @@ async function shareMyLink() {
       if (!currentUser) return;
       try {
         showToast('در حال جستجو…');
-        const j = await phoneCall('lookup', { phones: [num] });
+        const j = await phoneCall('lookup', { phones: [num], request: true, myName: currentNickname || '' });
         const f = j && j.found && j.found[0];
-        if (f) { try { contactInfo[f.uid] = { displayName: f.name || name || 'کاربر', photoURL: f.photo || '' }; } catch (e) {} await addContact(f.uid); return true; }
+        if (f) { try { contactInfo[f.uid] = { displayName: f.name || name || 'کاربر', photoURL: f.photo || '' }; } catch (e) {} await addContact(f.uid, true); showToast('✅ ' + (f.name || name || 'مخاطب') + ' اضافه شد و پیام درخواست برایش رفت'); return true; }
         if (confirm((name ? '«' + name + '»' : 'این شماره') + ' هنوز در گفتاپ نیست (یا شماره‌اش را ثبت نکرده). لینک دعوت برایش فرستاده شود؟')) smsTo([num]);
       } catch (e) { showToast('⚠️ جستجو نشد؛ دوباره امتحان کن'); }
       return false;
