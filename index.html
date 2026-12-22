@@ -4898,18 +4898,37 @@ function showIncomingCall(call) {
   callState.incomingCallData = call;
   incomingCallerName.textContent = call.callerName || 'کاربر';
   incomingCallType.textContent = call.type === 'voice' ? '📞 تماس صوتی' : '📹 تماس تصویری';
+  prewarmMedia(call);
   if (window.__autoAcceptCallId && window.__autoAcceptCallId === call.id) { window.__autoAcceptCallId = null; try { acceptCallBtn.click(); } catch (e) {} return; }
   incomingCallModal.classList.add('show'); if (window.GoftaAndroid && window.GoftaAndroid.ringStart) { try { window.GoftaAndroid.ringStart(); } catch (e) { startRingtone(); } } else startRingtone();
 }
-function hideIncomingCall() { incomingCallModal.classList.remove('show'); callState.incomingCallData = null; stopRingtone(); }
+function callConstraints(type) { return { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: type === 'video' ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 }, facingMode: currentFacingMode } : false }; }
+async function prewarmMedia(call) {
+  try {
+    if (!call || !navigator.mediaDevices) return;
+    if (!window.GoftaAndroid && navigator.permissions && navigator.permissions.query) {
+      const names = call.type === 'video' ? ['microphone', 'camera'] : ['microphone'];
+      for (const n of names) { const st = await navigator.permissions.query({ name: n }).catch(() => null); if (!st || st.state !== 'granted') return; }
+    } else if (!window.GoftaAndroid) return;
+    if (callState.prewarm && callState.prewarm.id === call.id) return;
+    const p = navigator.mediaDevices.getUserMedia(callConstraints(call.type));
+    callState.prewarm = { id: call.id, p };
+    p.then(() => clog('prewarm-ok')).catch(e => { clog('prewarm-err-' + (e && e.name)); if (callState.prewarm && callState.prewarm.p === p) callState.prewarm = null; });
+  } catch (e) {}
+}
+function dropPrewarm() { const pw = callState.prewarm; callState.prewarm = null; if (pw && pw.p) pw.p.then(st => { try { st.getTracks().forEach(t => t.stop()); } catch (e) {} }).catch(() => {}); }
+function hideIncomingCall() { if (!callState.__accepting) setTimeout(() => { if (!callState.active) dropPrewarm(); }, 1500); incomingCallModal.classList.remove('show'); callState.incomingCallData = null; stopRingtone(); }
 
 rejectCallBtn.addEventListener('click', async () => { const c = callState.incomingCallData; if (!c) return; hideIncomingCall(); try { await updateDoc(doc(db, 'calls', c.id), { status: 'rejected' }); } catch (e) {} });
 
 acceptCallBtn.addEventListener('click', async () => {
-  const call = callState.incomingCallData; clog('accept-' + (call ? 'ok' : 'nodata')); if (!call) return; hideIncomingCall();
+  const call = callState.incomingCallData; clog('accept-' + (call ? 'ok' : 'nodata')); if (!call) return; callState.__accepting = true; hideIncomingCall(); callState.__accepting = false;
   try {
-    const constraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: call.type === 'video' ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 }, facingMode: currentFacingMode } : false };
-    const localStream = await navigator.mediaDevices.getUserMedia(constraints);
+    const constraints = callConstraints(call.type);
+    const pw = (callState.prewarm && callState.prewarm.id === call.id) ? callState.prewarm : null; callState.prewarm = null;
+    let localStream = pw ? await pw.p.catch(() => null) : null;
+    if (localStream && localStream.getTracks().some(t => t.readyState === 'ended')) localStream = null;
+    if (!localStream) localStream = await navigator.mediaDevices.getUserMedia(constraints);
     const callRef = doc(db, 'calls', call.id);
     const pc = new RTCPeerConnection(await getIceConfig());
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
