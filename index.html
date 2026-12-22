@@ -1440,6 +1440,9 @@ body.tvOpen #tabBar { display: none !important; }
 .bfGuide ol,.bfGuide ul{padding-right:18px;margin:6px 0;line-height:1.9;font-size:14px}
 .bfGuide code{background:#0d1418;border-radius:6px;padding:1px 5px;display:inline-block;margin:2px 0;direction:rtl}
 .bfGuide code[dir=ltr]{display:block;direction:ltr;text-align:left;padding:8px;font-size:12px}
+
+.botKb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.botKb button{background:rgba(31,157,85,.18);color:inherit;border:1px solid rgba(31,157,85,.55);border-radius:14px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -3976,6 +3979,11 @@ function renderMessage(data, mine) {
   }
   if (roomMeta && roomMeta.pinned && roomMeta.pinned.id === data.id) div.classList.add('pinned-msg');
   div.appendChild(actions);
+  if (!mine && Array.isArray(data.buttons) && data.buttons.length) {
+    const kb = document.createElement('div'); kb.className = 'botKb';
+    data.buttons.slice(0, 40).forEach(lbl => { const b = document.createElement('button'); b.type = 'button'; b.textContent = String(lbl); b.onclick = () => { try { textInput.value = String(lbl); form.requestSubmit(); } catch (e) {} }; kb.appendChild(b); });
+    div.appendChild(kb);
+  }
 
   messagesEl.appendChild(div);
   if (mine || nearBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -4568,7 +4576,8 @@ function openPrivateChat(other) {
   const ids = [currentUser.uid, other.id].sort();
   const dmRoomId = 'dm-' + ids.join('_');
   membersDrawer.classList.remove('open');
-  if (!confirm(`چت خصوصی با ${other.nickname}؟`)) return;
+  if (!window.__skipDmConfirm && !String(other.id).startsWith('bot_') && !confirm(`چت خصوصی با ${other.nickname}؟`)) return;
+  window.__skipDmConfirm = false;
   if (unsubscribeMessages) unsubscribeMessages();
   if (unsubscribeMembers) unsubscribeMembers();
   if (presenceInterval) clearInterval(presenceInterval);
@@ -5818,7 +5827,7 @@ function stepStory(d) {
 (function () {
   const $ = id => document.getElementById(id);
   const modal = $('botModal'); if (!modal) return;
-  const MODES = { auto: 'جواب خودکار', ai: 'هوش مصنوعی', api: 'برنامه‌نویسی' };
+  const MODES = { shop: 'فروشگاه', auto: 'جواب خودکار', ai: 'هوش مصنوعی', api: 'برنامه‌نویسی' };
   let myBots = [];
   async function call(path, body) {
     const u = window.__goftaAuth && window.__goftaAuth.currentUser; if (!u) throw new Error('ابتدا وارد شوید');
@@ -5837,8 +5846,8 @@ function stepStory(d) {
       '<button type="button" id="bfCopyTok">کپی توکن</button>';
     $('bfCopyTok').onclick = () => { try { navigator.clipboard.writeText(token); showToast('✅ کپی شد'); } catch (e) {} };
   }
-  function syncMode() { const m = $('bfMode').value; $('bfRulesWrap').style.display = m === 'auto' ? '' : 'none'; $('bfPromptWrap').style.display = m === 'ai' ? '' : 'none'; }
-  function resetForm() { $('bfId').value = ''; $('bfName').value = ''; $('bfUser').value = ''; $('bfUser').disabled = false; $('bfMode').value = 'auto'; $('bfWelcome').value = ''; $('bfRules').value = ''; $('bfPrompt').value = ''; $('bfFormTitle').textContent = 'ربات جدید'; $('bfSave').textContent = 'ساخت ربات'; $('bfCancelEdit').style.display = 'none'; syncMode(); }
+  function syncMode() { const m = $('bfMode').value; $('bfRulesWrap').style.display = m === 'auto' ? '' : 'none'; $('bfPromptWrap').style.display = m === 'ai' ? '' : 'none'; $('bfProductsWrap').style.display = m === 'shop' ? '' : 'none'; $('bfPayWrap').style.display = m === 'shop' ? '' : 'none'; }
+  function resetForm() { $('bfId').value = ''; $('bfName').value = ''; $('bfUser').value = ''; $('bfUser').disabled = false; $('bfMode').value = 'shop'; $('bfProducts').value = ''; $('bfPay').value = ''; $('bfWelcome').value = ''; $('bfRules').value = ''; $('bfPrompt').value = ''; $('bfFormTitle').textContent = 'ربات جدید'; $('bfSave').textContent = 'ساخت ربات'; $('bfCancelEdit').style.display = 'none'; syncMode(); }
   function openChat(b) { modal.classList.remove('show'); try { openPrivateChat({ id: b.uid || ('bot_' + b.id), nickname: b.name }); } catch (e) { showToast('⚠️ ' + e.message); } }
   function render() {
     const el = $('bfList');
@@ -5848,12 +5857,18 @@ function stepStory(d) {
       const d = document.createElement('div'); d.className = 'bfItem';
       d.innerHTML = '<div><b>' + esc(b.name) + '</b> — ' + MODES[b.mode] + '</div><div class="bfSub">@' + esc(b.username) + '</div><div class="bfBtns"></div>';
       const bt = d.querySelector('.bfBtns');
-      [['گفتگو', () => openChat(b)], ['ویرایش', () => edit(b)], ['توکن جدید', () => newToken(b)], ['حذف', () => del(b)]].forEach(([t, fn]) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.onclick = fn; bt.appendChild(x); });
+      [['گفتگو', () => openChat(b)], ['🔗 لینک برای مشتری', () => shareLink(b)], ['ویرایش', () => edit(b)], ['توکن جدید', () => newToken(b)], ['حذف', () => del(b)]].forEach(([t, fn]) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.onclick = fn; bt.appendChild(x); });
       el.appendChild(d);
     });
   }
+  function shareLink(b) {
+    const link = 'https://goftap.ir/?bot=' + b.username;
+    const txt = 'برای سفارش از ' + b.name + ' وارد شوید: ' + link;
+    if (navigator.share) { navigator.share({ title: b.name, text: txt, url: link }).catch(() => {}); return; }
+    try { navigator.clipboard.writeText(link); showToast('✅ لینک کپی شد'); } catch (e) { prompt('لینک ربات:', link); }
+  }
   async function load() { $('bfList').textContent = '…'; try { myBots = (await call('list', {})).bots || []; render(); } catch (e) { $('bfList').textContent = e.message; } }
-  function edit(b) { $('bfId').value = b.id; $('bfName').value = b.name; $('bfUser').value = b.username; $('bfUser').disabled = true; $('bfMode').value = b.mode; $('bfWelcome').value = b.welcome || ''; $('bfRules').value = b.rules || ''; $('bfPrompt').value = b.prompt || ''; $('bfFormTitle').textContent = 'ویرایش ' + b.name; $('bfSave').textContent = 'ذخیره'; $('bfCancelEdit').style.display = ''; $('bfTokenBox').style.display = 'none'; syncMode(); $('bfName').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function edit(b) { $('bfId').value = b.id; $('bfName').value = b.name; $('bfUser').value = b.username; $('bfUser').disabled = true; $('bfMode').value = b.mode; $('bfWelcome').value = b.welcome || ''; $('bfRules').value = b.rules || ''; $('bfPrompt').value = b.prompt || ''; $('bfProducts').value = b.products || ''; $('bfPay').value = b.payinfo || ''; $('bfFormTitle').textContent = 'ویرایش ' + b.name; $('bfSave').textContent = 'ذخیره'; $('bfCancelEdit').style.display = ''; $('bfTokenBox').style.display = 'none'; syncMode(); $('bfName').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   async function newToken(b) { if (!confirm('توکن قبلی باطل شود و توکن جدید ساخته شود؟')) return; try { const j = await call('token', { id: b.id }); showToken(b, j.token); $('bfTokenBox').scrollIntoView({ behavior: 'smooth' }); } catch (e) { alert(e.message); } }
   async function del(b) { if (!confirm('ربات ' + b.name + ' حذف شود؟')) return; try { await call('delete', { id: b.id }); showToast('🗑 حذف شد'); load(); } catch (e) { alert(e.message); } }
   $('bfMode').addEventListener('change', syncMode);
@@ -5862,7 +5877,7 @@ function stepStory(d) {
   modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('show'); });
   $('bfSave').onclick = async () => {
     const btn = $('bfSave'); btn.disabled = true;
-    const body = { name: $('bfName').value.trim(), mode: $('bfMode').value, welcome: $('bfWelcome').value, rules: $('bfRules').value, prompt: $('bfPrompt').value };
+    const body = { name: $('bfName').value.trim(), mode: $('bfMode').value, welcome: $('bfWelcome').value, rules: $('bfRules').value, prompt: $('bfPrompt').value, products: $('bfProducts').value, payinfo: $('bfPay').value };
     try {
       if ($('bfId').value) { await call('update', { id: $('bfId').value, ...body }); showToast('✅ ذخیره شد'); resetForm(); }
       else { const j = await call('create', { ...body, username: $('bfUser').value.trim() }); showToast('✅ ربات ساخته شد'); resetForm(); showToken(j.bot, j.token); }
@@ -5873,6 +5888,11 @@ function stepStory(d) {
     const u = $('bfFind').value.trim(); if (!u) return;
     try { const r = await fetch(window.__goftaPush + '/findbot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u }) }); const j = await r.json(); if (!j.ok) return alert('رباتی با این آیدی پیدا نشد'); openChat(j.bot); } catch (e) { alert('خطا در جستجو'); }
   };
+  try {
+    const qb = new URLSearchParams(location.search).get('bot');
+    if (qb) { const go = async () => { try { const r = await fetch(window.__goftaPush + '/findbot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: qb }) }); const j = await r.json(); if (j.ok) { window.__skipDmConfirm = true; openChat(j.bot); history.replaceState(null, '', location.pathname); setTimeout(() => { try { if (!document.querySelector('.msg')) { textInput.value = '/start'; form.requestSubmit(); } } catch (e) {} }, 2500); } } catch (e) {} };
+      const waitUser = setInterval(() => { if (window.__goftaAuth && window.__goftaAuth.currentUser && typeof currentNickname !== 'undefined' && currentNickname) { clearInterval(waitUser); setTimeout(go, 800); } }, 500); setTimeout(() => clearInterval(waitUser), 120000); }
+  } catch (e) {}
   const row = $('meBotsRow'); if (row) row.onclick = () => { modal.classList.add('show'); resetForm(); $('bfTokenBox').style.display = 'none'; load(); };
 })();
 </script>
@@ -6385,6 +6405,7 @@ function stepStory(d) {
           <li><b>آیدی</b> را انگلیسی بنویسید و آخرش <code>bot</code> باشد، مثل <code>my_shop_bot</code>. هر آیدی فقط یک‌بار ساخته می‌شود.</li>
           <li><b>نوع ربات</b> را انتخاب کنید:
             <ul>
+              <li><b>فروشگاه:</b> هر خط یک محصول: <code>نام | قیمت</code>. مشتری با «🔗 لینک برای مشتری» وارد ربات می‌شود، کالا و تعداد را انتخاب می‌کند و نام، تلفن و آدرس می‌دهد؛ سفارش در گفتگوی شما با همین ربات برایتان می‌آید (با اعلان). اطلاعات کارت را در «اطلاعات پرداخت» بنویسید.</li>
               <li><b>جواب خودکار:</b> در «قانون‌ها» هر خط یک قانون بنویسید: <code>کلمه =&gt; جواب</code>. اگر پیام کاربر آن کلمه را داشته باشد، همان جواب فرستاده می‌شود. خط <code>* =&gt; ...</code> برای بقیهٔ پیام‌هاست.<br>مثال:<br><code>قیمت =&gt; قیمت‌ها از ۱۰۰ هزار تومان است</code><code>آدرس =&gt; تبریز، خیابان امام</code><code>* =&gt; پیامت رسید، به‌زودی جواب می‌دهیم</code></li>
               <li><b>هوش مصنوعی:</b> در «شخصیت و دستور» بنویسید ربات کیست و چطور جواب بدهد. مثال: <code>تو مشاور فروش فروشگاه لباس هستی؛ مؤدب و کوتاه جواب بده.</code></li>
               <li><b>برنامه‌نویسی:</b> مثل ربات تلگرام؛ با توکن، برنامهٔ خودتان پیام‌ها را می‌گیرد و جواب می‌دهد (پایین‌تر).</li>
@@ -6418,9 +6439,11 @@ while True:
         <input type="hidden" id="bfId">
         <label>نام ربات<input id="bfName" maxlength="40" placeholder="مثلاً دستیار من"></label>
         <label id="bfUserWrap">آیدی (باید به bot ختم شود)<input id="bfUser" dir="ltr" maxlength="34" placeholder="my_helper_bot" autocomplete="off"></label>
-        <label>نوع ربات<select id="bfMode"><option value="auto">جواب خودکار (کلیدواژه)</option><option value="ai">هوش مصنوعی</option><option value="api">برنامه‌نویسی (مثل تلگرام، با توکن)</option></select></label>
+        <label>نوع ربات<select id="bfMode"><option value="shop">فروشگاه (سفارش‌گیری)</option><option value="auto">جواب خودکار (کلیدواژه)</option><option value="ai">هوش مصنوعی</option><option value="api">برنامه‌نویسی (مثل تلگرام، با توکن)</option></select></label>
         <label>پیام خوش‌آمد (/start)<textarea id="bfWelcome" rows="2" maxlength="1000" placeholder="سلام! خوش آمدی"></textarea></label>
         <label id="bfRulesWrap">قانون‌ها — هر خط: کلمه =&gt; جواب (برای بقیه: * =&gt; جواب)<textarea id="bfRules" rows="5" dir="auto" placeholder="قیمت => قیمت‌ها از ۱۰۰ هزار تومان است&#10;ساعت => هر روز ۹ تا ۱۸&#10;* => پیامت رسید، به‌زودی جواب می‌دهیم"></textarea></label>
+        <label id="bfProductsWrap" style="display:none">محصولات — هر خط: نام | قیمت<textarea id="bfProducts" rows="5" maxlength="6000" placeholder="پیراهن مردانه | ۴۵۰٬۰۰۰ تومان&#10;شلوار جین | ۶۰۰٬۰۰۰ تومان&#10;کفش اسپرت | ۹۰۰٬۰۰۰ تومان"></textarea></label>
+        <label id="bfPayWrap" style="display:none">اطلاعات پرداخت (بعد از ثبت سفارش به مشتری نشان داده می‌شود)<textarea id="bfPay" rows="2" maxlength="1000" placeholder="مبلغ را به کارت ۶۰۳۷-۰۰۰۰-۰۰۰۰-۰۰۰۰ به نام ... واریز کنید و رسید را همین‌جا بفرستید."></textarea></label>
         <label id="bfPromptWrap" style="display:none">شخصیت و دستور هوش مصنوعی<textarea id="bfPrompt" rows="4" maxlength="4000" placeholder="تو دستیار فروشگاه من هستی و مؤدبانه درباره محصولات جواب می‌دهی."></textarea></label>
         <div class="bfRow"><button type="button" id="bfSave" class="bfPrimary">ساخت ربات</button><button type="button" id="bfCancelEdit" style="display:none">انصراف</button></div>
         <div id="bfTokenBox" class="bfToken" style="display:none"></div>
