@@ -2050,7 +2050,7 @@ async function __directOk() {
   } catch (e) { return false; }
 }
 const VIA_RELAY = ON_GOFTAP && !(localStorage.getItem('gofta_force_relay') === '1') && !(await __directOk());
-try { window.__goftaDirect = ON_GOFTAP && !VIA_RELAY; if (ON_GOFTAP) new Image().src = 'https://api.goftap.ir/__clog?u=-&c=-&a=' + (/Android/.test(navigator.userAgent) ? 'and' : 'web') + '&e=mode-' + (VIA_RELAY ? 'relay' : 'direct') + '&t=' + Date.now(); } catch (e) {}
+try { window.__goftaRelay = VIA_RELAY; window.__goftaDirect = ON_GOFTAP && !VIA_RELAY; if (ON_GOFTAP) new Image().src = 'https://api.goftap.ir/__clog?u=-&c=-&a=' + (/Android/.test(navigator.userAgent) ? 'and' : 'web') + '&e=mode-' + (VIA_RELAY ? 'relay' : 'direct') + '&t=' + Date.now(); } catch (e) {}
 const auth = getAuth(app);
 if (VIA_RELAY) { try { auth.config.apiHost = 'api.goftap.ir'; auth.config.tokenApiHost = 'api.goftap.ir'; } catch (e) { console.warn('[relay] auth', e); } }
 auth.languageCode = 'fa'; // ایمیل‌های بازیابی/تأیید به فارسی (در صورت پشتیبانی قالب)
@@ -6352,6 +6352,7 @@ function stepStory(d) {
     });
   }
   function playUrl(url) {
+    try { if (window.__goftaRelay && /^https:\/\/[^/]*(akamaized\.net|akamaihd\.net|livetvstream\.co\.uk|mbcpersia\.live|cloudfront\.net)\//.test(url)) url = 'https://tv.goftap.ir/' + url.replace(/^https:\/\//, ''); } catch (e) {}
     destroy(); hideError(); setLoading(true);
     var v = $('tvVideo'); if (!v || !cur) return;
     var token = ++playToken;
