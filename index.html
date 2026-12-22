@@ -3092,9 +3092,10 @@ async function toInlineUrl(blob, opts = {}) {
     const steps = opts.avatar ? [[256, .8], [192, .7]] : [[1600, .72], [1280, .7], [1024, .6], [800, .55], [640, .5]];
     for (const [side, q] of steps) { b = await __shrinkImage(blob, side, q); if (b.size <= __lim) break; }
   }
-  if (b.size > (opts.max || INLINE_MAX)) {
+  const __hard = opts.max || (ON_GOFTAP ? 20 * 1024 * 1024 : INLINE_MAX);
+  if (b.size > __hard) {
     const kb = Math.round(b.size / 1024);
-    showToast('⚠️ حجم فایل زیاد است (' + kb + ' کیلوبایت). حداکثر ۷۰۰ کیلوبایت');
+    showToast('⚠️ حجم فایل زیاد است (' + kb + ' کیلوبایت). حداکثر ' + Math.round(__hard / 1024) + ' کیلوبایت');
     throw new Error('inline-too-large');
   }
   if (ON_GOFTAP) {
@@ -4155,11 +4156,13 @@ micBtn.addEventListener('click', async () => {
   if (!navigator.mediaDevices?.getUserMedia) return alert('پشتیبانی نمی‌شود');
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    mediaRecorder = new MediaRecorder(stream);
+    let __mt = '';
+    try { for (const t of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg']) { if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) { __mt = t; break; } } } catch (e) {}
+    mediaRecorder = __mt ? new MediaRecorder(stream, { mimeType: __mt }) : new MediaRecorder(stream);
     recordedChunks = [];
-    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
-    mediaRecorder.onstop = () => stream.getTracks().forEach(t => t.stop());
-    mediaRecorder.start();
+    mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.__stopped = new Promise(res => { mediaRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); res(); }; });
+    mediaRecorder.start(500);
     recordingStartTs = Date.now();
     recordingBar.classList.add('active');
     recordingTimerInterval = setInterval(() => {
@@ -4173,9 +4176,13 @@ sendRecBtn.addEventListener('click', () => stopVoiceRec(true));
 async function stopVoiceRec(send) {
   if (!mediaRecorder || mediaRecorder.state === 'inactive') return;
   recordingBar.classList.remove('active'); clearInterval(recordingTimerInterval);
-  const chunks = recordedChunks; mediaRecorder.stop();
-  if (!send || !chunks.length) return;
-  const blob = new Blob(chunks, { type: 'audio/webm' }); const ts = Date.now();
+  const mr = mediaRecorder; mr.stop();
+  try { await Promise.race([mr.__stopped, new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+  const chunks = recordedChunks;
+  if (!send) return;
+  if (!chunks.length) { showToast('⚠️ صدایی ضبط نشد؛ دوباره امتحان کنید'); return; }
+  const __type = ((mr.mimeType || (chunks[0] && chunks[0].type) || 'audio/mp4').split(';')[0]) || 'audio/mp4';
+  const blob = new Blob(chunks, { type: __type }); const ts = Date.now();
   if (navigator.onLine) {
     try {
       statusEl.textContent = 'در حال آپلود...';
@@ -4185,7 +4192,7 @@ async function stopVoiceRec(send) {
       statusEl.textContent = 'متصل ✅';
     } catch (e) { (e.message !== 'inline-too-large' && alert(e.message)); }
   } else {
-    await MediaQueue.add({ type: 'audio', blob, room: currentRoom, nickname: currentNickname, uid: currentUser.uid, ts, mimeType: 'audio/webm' });
+    await MediaQueue.add({ type: 'audio', blob, room: currentRoom, nickname: currentNickname, uid: currentUser.uid, ts, mimeType: __type });
     showLocalPendingMessage({ type: 'audio', blob, ts }); updateQueueBanner();
   }
 }
