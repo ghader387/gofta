@@ -2027,7 +2027,17 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
 }
 
 const app = initializeApp(firebaseConfig);
-const VIA_RELAY = /(^|\.)goftap\.ir$/.test(location.hostname);
+const ON_GOFTAP = /(^|\.)goftap\.ir$/.test(location.hostname);
+// با VPN (یا خارج از ایران) گوگل مستقیم در دسترس است؛ مسیر مستقیم خیلی سریع‌تر از رله‌ی ایران است
+async function __directOk() {
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);
+    await fetch('https://firestore.googleapis.com/?p=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: ctl.signal });
+    clearTimeout(t); return true;
+  } catch (e) { return false; }
+}
+const VIA_RELAY = ON_GOFTAP && !(localStorage.getItem('gofta_force_relay') === '1') && !(await __directOk());
+try { window.__goftaDirect = ON_GOFTAP && !VIA_RELAY; if (ON_GOFTAP) new Image().src = 'https://api.goftap.ir/__clog?u=-&c=-&a=' + (/Android/.test(navigator.userAgent) ? 'and' : 'web') + '&e=mode-' + (VIA_RELAY ? 'relay' : 'direct') + '&t=' + Date.now(); } catch (e) {}
 const auth = getAuth(app);
 if (VIA_RELAY) { try { auth.config.apiHost = 'api.goftap.ir'; auth.config.tokenApiHost = 'api.goftap.ir'; } catch (e) { console.warn('[relay] auth', e); } }
 auth.languageCode = 'fa'; // ایمیل‌های بازیابی/تأیید به فارسی (در صورت پشتیبانی قالب)
@@ -3080,7 +3090,7 @@ async function toInlineUrl(blob, opts = {}) {
     showToast('⚠️ حجم فایل زیاد است (' + kb + ' کیلوبایت). حداکثر ۷۰۰ کیلوبایت');
     throw new Error('inline-too-large');
   }
-  if (VIA_RELAY) {
+  if (ON_GOFTAP) {
     let lastErr = null;
     for (let i = 0; i < 3; i++) {
       try {
@@ -4827,7 +4837,7 @@ const ICE_SERVERS = {
 let _iceCache = null, _iceCacheAt = 0;
 async function getIceConfig() {
   if (_iceCache && Date.now() - _iceCacheAt < 6 * 3600e3) return _iceCache;
-  if (VIA_RELAY) return ICE_SERVERS; // /__turn is empty and slow from Iran
+  if (ON_GOFTAP) return ICE_SERVERS; // own TURN in Iran works for both sides
   let extra = [];
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 3500);
@@ -5758,7 +5768,7 @@ async function postStory(file) {
   try {
     showToast('⏳ در حال آماده‌سازی…');
     let blob = typeof isHeicFile === 'function' && isHeicFile(file) ? await convertHeicToWebP(file, { maxSize: 1080, quality: 0.7 }) : await compressImage(file, 1080, 0.7);
-    let url = VIA_RELAY ? await toInlineUrl(blob) : await __readAsDataURL(blob);
+    let url = ON_GOFTAP ? await toInlineUrl(blob) : await __readAsDataURL(blob);
     if (url.length > 700000) { blob = await compressImage(blob instanceof File ? blob : new File([blob], 's.jpg', { type: blob.type }), 720, 0.6); url = await __readAsDataURL(blob); }
     const text = (prompt('متن روی استوری (اختیاری):', '') || '').slice(0, 200);
     await addDoc(collection(db, 'stories'), { uid: currentUser.uid, name: currentNickname, photo: (currentProfile && currentProfile.photoURL) || null, img: url, text, ts: Date.now() });
