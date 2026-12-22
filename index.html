@@ -1413,6 +1413,28 @@ body.tvOpen #tabBar { display: none !important; }
 #attachMenu label{display:flex!important;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;color:#e9eef2;font-size:15px}
 #attachMenu label:active{background:rgba(255,255,255,.08)}
 #attachMenu label span{white-space:nowrap}
+
+.bfModal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;display:none;align-items:flex-end;justify-content:center}
+.bfModal.show{display:flex}
+.bfSheet{background:#111a20;color:#e9eef2;width:100%;max-width:560px;max-height:92vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;direction:rtl}
+.bfHead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08);font-size:17px}
+.bfHead button{background:none;border:0;color:inherit;font-size:20px;cursor:pointer}
+.bfBody{overflow:auto;padding:12px 14px 30px}
+.bfCard{background:#18232b;border-radius:14px;padding:12px;margin-bottom:12px}
+.bfT{font-weight:700;margin-bottom:8px}
+.bfCard label{display:block;font-size:13px;opacity:.9;margin:8px 0}
+.bfCard input,.bfCard select,.bfCard textarea{width:100%;box-sizing:border-box;margin-top:4px;background:#0d1418;color:#e9eef2;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:9px;font:inherit;font-size:15px}
+.bfRow{display:flex;gap:8px;align-items:center;margin-top:6px}
+.bfRow input{flex:1;margin:0}
+.bfCard button{background:#24343e;color:#e9eef2;border:0;border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer;white-space:nowrap}
+.bfCard button.bfPrimary{background:#1f9d55;color:#fff}
+.bfItem{border-top:1px solid rgba(255,255,255,.07);padding:9px 0}
+.bfItem:first-child{border-top:0}
+.bfItem .bfBtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.bfItem .bfBtns button{padding:6px 10px;font-size:13px}
+.bfSub{font-size:12px;opacity:.7;direction:ltr;text-align:right}
+.bfToken{margin-top:10px;background:#0d1418;border-radius:10px;padding:10px;font-size:13px;line-height:1.8;word-break:break-all}
+.bfToken code{direction:ltr;display:block;background:#000;padding:6px;border-radius:6px;margin:4px 0;user-select:all}
 </style>
 </head>
 <body>
@@ -1590,6 +1612,7 @@ body.tvOpen #tabBar { display: none !important; }
         <button type="button" class="gRow" id="meShareRow"><span class="gIco">🔗</span><span class="gTxt">اشتراک گفتاپ</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <button type="button" class="gRow" id="meApkRow"><span class="gIco">🤖</span><span class="gTxt">اپ اندروید (QR)</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <button type="button" class="gRow" id="meUsersRow"><span class="gIco">🌍</span><span class="gTxt">کاربران آنلاین</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="gRow" id="meBotsRow"><span class="gIco">🧩</span><span class="gTxt">بات‌فادر — ساخت ربات</span></button>
       </div>
       <div class="group">
         <button id="logoutBtn" class="gRow danger" type="button"><span class="gIco">🚪</span><span class="gTxt">خروج از حساب</span></button>
@@ -3011,6 +3034,7 @@ function showNotifBanner() {
 
 // ===================== Push (Cloudflare Worker) =====================
 const PUSH_URL = VIA_RELAY ? 'https://api.goftap.ir/__push' : 'https://gofta-push.gofta.workers.dev';
+window.__goftaPush = PUSH_URL; window.__goftaAuth = auth;
 function pushNotify(body) {
   try { fetch(PUSH_URL + '/notify', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (e) {}
 }
@@ -3041,9 +3065,10 @@ async function __shrinkImage(blob, maxSide, quality) {
 async function toInlineUrl(blob, opts = {}) {
   let b = blob;
   const isImg = (b.type || '').startsWith('image/');
-  if (isImg && (b.size > (opts.max || INLINE_MAX) || opts.avatar)) {
-    const steps = opts.avatar ? [[256, .8], [192, .7]] : [[1600, .75], [1280, .7], [1024, .6], [800, .55], [640, .5]];
-    for (const [side, q] of steps) { b = await __shrinkImage(blob, side, q); if (b.size <= (opts.max || INLINE_MAX)) break; }
+  const __lim = opts.max || (isImg ? 350 * 1024 : INLINE_MAX);
+  if (isImg && (b.size > __lim || opts.avatar)) {
+    const steps = opts.avatar ? [[256, .8], [192, .7]] : [[1600, .72], [1280, .7], [1024, .6], [800, .55], [640, .5]];
+    for (const [side, q] of steps) { b = await __shrinkImage(blob, side, q); if (b.size <= __lim) break; }
   }
   if (b.size > (opts.max || INLINE_MAX)) {
     const kb = Math.round(b.size / 1024);
@@ -5770,6 +5795,68 @@ function stepStory(d) {
 }
 
 { const bs = document.getElementById('bioSuggest'); if (bs) bs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const inp = document.getElementById('profileBioInput'); inp.value = b.textContent.slice(0, 120); inp.dispatchEvent(new Event('input')); }); }
+
+// ===================== BotFather UI =====================
+(function () {
+  const $ = id => document.getElementById(id);
+  const modal = $('botModal'); if (!modal) return;
+  const MODES = { auto: 'جواب خودکار', ai: 'هوش مصنوعی', api: 'برنامه‌نویسی' };
+  let myBots = [];
+  async function call(path, body) {
+    const u = window.__goftaAuth && window.__goftaAuth.currentUser; if (!u) throw new Error('ابتدا وارد شوید');
+    const idToken = await u.getIdToken();
+    const r = await fetch(window.__goftaPush + '/botfather/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken, ...body }) });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) { const m = { taken: 'این آیدی قبلاً گرفته شده', username: 'آیدی باید با حرف انگلیسی شروع شود، فقط حروف/عدد/_ و به bot ختم شود (مثل my_shop_bot)', name: 'نام حداقل ۲ حرف', limit: 'حداکثر ۲۰ ربات', auth: 'دوباره وارد شوید' }; throw new Error(m[j.error] || ('خطا: ' + (j.error || r.status))); }
+    return j;
+  }
+  function esc(t) { return String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+  function showToken(bot, token) {
+    const base = window.__goftaPush.replace('/__push', '') + '/__push/bot' + token;
+    const box = $('bfTokenBox'); box.style.display = 'block';
+    box.innerHTML = '🔑 توکن ربات <b>' + esc(bot.name) + '</b> (جایی امن نگه دار؛ دوباره نشان داده نمی‌شود):<code>' + esc(token) + '</code>' +
+      (bot.mode === 'api' ? 'دریافت پیام‌ها:<code>' + esc(base) + '/getUpdates</code>ارسال پیام:<code>' + esc(base) + '/sendMessage?chat_id=CHAT_ID&amp;text=سلام</code>' : '') +
+      '<button type="button" id="bfCopyTok">کپی توکن</button>';
+    $('bfCopyTok').onclick = () => { try { navigator.clipboard.writeText(token); showToast('✅ کپی شد'); } catch (e) {} };
+  }
+  function syncMode() { const m = $('bfMode').value; $('bfRulesWrap').style.display = m === 'auto' ? '' : 'none'; $('bfPromptWrap').style.display = m === 'ai' ? '' : 'none'; }
+  function resetForm() { $('bfId').value = ''; $('bfName').value = ''; $('bfUser').value = ''; $('bfUser').disabled = false; $('bfMode').value = 'auto'; $('bfWelcome').value = ''; $('bfRules').value = ''; $('bfPrompt').value = ''; $('bfFormTitle').textContent = 'ربات جدید'; $('bfSave').textContent = 'ساخت ربات'; $('bfCancelEdit').style.display = 'none'; syncMode(); }
+  function openChat(b) { modal.classList.remove('show'); try { openPrivateChat({ id: b.uid || ('bot_' + b.id), nickname: b.name }); } catch (e) { showToast('⚠️ ' + e.message); } }
+  function render() {
+    const el = $('bfList');
+    if (!myBots.length) { el.innerHTML = '<div class="bfSub" style="text-align:right">هنوز رباتی نساختی.</div>'; return; }
+    el.innerHTML = '';
+    myBots.forEach(b => {
+      const d = document.createElement('div'); d.className = 'bfItem';
+      d.innerHTML = '<div><b>' + esc(b.name) + '</b> — ' + MODES[b.mode] + '</div><div class="bfSub">@' + esc(b.username) + '</div><div class="bfBtns"></div>';
+      const bt = d.querySelector('.bfBtns');
+      [['گفتگو', () => openChat(b)], ['ویرایش', () => edit(b)], ['توکن جدید', () => newToken(b)], ['حذف', () => del(b)]].forEach(([t, fn]) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.onclick = fn; bt.appendChild(x); });
+      el.appendChild(d);
+    });
+  }
+  async function load() { $('bfList').textContent = '…'; try { myBots = (await call('list', {})).bots || []; render(); } catch (e) { $('bfList').textContent = e.message; } }
+  function edit(b) { $('bfId').value = b.id; $('bfName').value = b.name; $('bfUser').value = b.username; $('bfUser').disabled = true; $('bfMode').value = b.mode; $('bfWelcome').value = b.welcome || ''; $('bfRules').value = b.rules || ''; $('bfPrompt').value = b.prompt || ''; $('bfFormTitle').textContent = 'ویرایش ' + b.name; $('bfSave').textContent = 'ذخیره'; $('bfCancelEdit').style.display = ''; $('bfTokenBox').style.display = 'none'; syncMode(); $('bfName').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  async function newToken(b) { if (!confirm('توکن قبلی باطل شود و توکن جدید ساخته شود؟')) return; try { const j = await call('token', { id: b.id }); showToken(b, j.token); $('bfTokenBox').scrollIntoView({ behavior: 'smooth' }); } catch (e) { alert(e.message); } }
+  async function del(b) { if (!confirm('ربات ' + b.name + ' حذف شود؟')) return; try { await call('delete', { id: b.id }); showToast('🗑 حذف شد'); load(); } catch (e) { alert(e.message); } }
+  $('bfMode').addEventListener('change', syncMode);
+  $('bfCancelEdit').onclick = resetForm;
+  $('bfClose').onclick = () => modal.classList.remove('show');
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('show'); });
+  $('bfSave').onclick = async () => {
+    const btn = $('bfSave'); btn.disabled = true;
+    const body = { name: $('bfName').value.trim(), mode: $('bfMode').value, welcome: $('bfWelcome').value, rules: $('bfRules').value, prompt: $('bfPrompt').value };
+    try {
+      if ($('bfId').value) { await call('update', { id: $('bfId').value, ...body }); showToast('✅ ذخیره شد'); resetForm(); }
+      else { const j = await call('create', { ...body, username: $('bfUser').value.trim() }); showToast('✅ ربات ساخته شد'); resetForm(); showToken(j.bot, j.token); }
+      load();
+    } catch (e) { alert(e.message); } finally { btn.disabled = false; }
+  };
+  $('bfFindBtn').onclick = async () => {
+    const u = $('bfFind').value.trim(); if (!u) return;
+    try { const r = await fetch(window.__goftaPush + '/findbot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u }) }); const j = await r.json(); if (!j.ok) return alert('رباتی با این آیدی پیدا نشد'); openChat(j.bot); } catch (e) { alert('خطا در جستجو'); }
+  };
+  const row = $('meBotsRow'); if (row) row.onclick = () => { modal.classList.add('show'); resetForm(); $('bfTokenBox').style.display = 'none'; load(); };
+})();
 </script>
 <script>
 /* ===================== Phase 2: Live TV tab + player (GoftaTV) =====================
@@ -6269,5 +6356,30 @@ function stepStory(d) {
   document.addEventListener('click', e => { if (!m.contains(e.target) && e.target !== b) m.classList.remove('show'); }, true);
 })();
 </script>
+
+<div id="botModal" class="bfModal" aria-hidden="true">
+  <div class="bfSheet">
+    <div class="bfHead"><b>🧩 بات‌فادر</b><button type="button" id="bfClose" aria-label="بستن">✕</button></div>
+    <div class="bfBody">
+      <div class="bfCard">
+        <div class="bfT">پیدا کردن ربات</div>
+        <div class="bfRow"><input id="bfFind" placeholder="@username_bot" dir="ltr" autocomplete="off"><button type="button" id="bfFindBtn">شروع گفتگو</button></div>
+      </div>
+      <div class="bfCard"><div class="bfT">ربات‌های من</div><div id="bfList" class="bfList">…</div></div>
+      <div class="bfCard">
+        <div class="bfT" id="bfFormTitle">ربات جدید</div>
+        <input type="hidden" id="bfId">
+        <label>نام ربات<input id="bfName" maxlength="40" placeholder="مثلاً دستیار من"></label>
+        <label id="bfUserWrap">آیدی (باید به bot ختم شود)<input id="bfUser" dir="ltr" maxlength="34" placeholder="my_helper_bot" autocomplete="off"></label>
+        <label>نوع ربات<select id="bfMode"><option value="auto">جواب خودکار (کلیدواژه)</option><option value="ai">هوش مصنوعی</option><option value="api">برنامه‌نویسی (مثل تلگرام، با توکن)</option></select></label>
+        <label>پیام خوش‌آمد (/start)<textarea id="bfWelcome" rows="2" maxlength="1000" placeholder="سلام! خوش آمدی"></textarea></label>
+        <label id="bfRulesWrap">قانون‌ها — هر خط: کلمه =&gt; جواب (برای بقیه: * =&gt; جواب)<textarea id="bfRules" rows="5" dir="auto" placeholder="قیمت => قیمت‌ها از ۱۰۰ هزار تومان است&#10;ساعت => هر روز ۹ تا ۱۸&#10;* => پیامت رسید، به‌زودی جواب می‌دهیم"></textarea></label>
+        <label id="bfPromptWrap" style="display:none">شخصیت و دستور هوش مصنوعی<textarea id="bfPrompt" rows="4" maxlength="4000" placeholder="تو دستیار فروشگاه من هستی و مؤدبانه درباره محصولات جواب می‌دهی."></textarea></label>
+        <div class="bfRow"><button type="button" id="bfSave" class="bfPrimary">ساخت ربات</button><button type="button" id="bfCancelEdit" style="display:none">انصراف</button></div>
+        <div id="bfTokenBox" class="bfToken" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+</div>
 </body>
 </html>
