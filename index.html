@@ -1995,7 +1995,7 @@ const VIA_RELAY = /(^|\.)goftap\.ir$/.test(location.hostname);
 const auth = getAuth(app);
 if (false) { try { auth.config.apiHost = 'id.goftap.ir'; auth.config.tokenApiHost = 'st.goftap.ir'; } catch (e) { console.warn('[relay] auth', e); } }
 auth.languageCode = 'fa'; // ایمیل‌های بازیابی/تأیید به فارسی (در صورت پشتیبانی قالب)
-const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, VIA_RELAY ? { host: location.hostname, ssl: true, experimentalForceLongPolling: true, experimentalLongPollingOptions: { timeoutSeconds: 25 } } : { experimentalForceLongPolling: true }));
+const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, VIA_RELAY ? { host: 'api.goftap.ir', ssl: true, experimentalForceLongPolling: true, experimentalLongPollingOptions: { timeoutSeconds: 25 } } : { experimentalForceLongPolling: true }));
 const storage = getStorage(app);
 
 const functions = getFunctions(app);
@@ -2999,7 +2999,7 @@ function showNotifBanner() {
 }
 
 // ===================== Push (Cloudflare Worker) =====================
-const PUSH_URL = VIA_RELAY ? (location.origin + '/__push') : 'https://gofta-push.gofta.workers.dev';
+const PUSH_URL = VIA_RELAY ? 'https://api.goftap.ir/__push' : 'https://gofta-push.gofta.workers.dev';
 function pushNotify(body) {
   try { fetch(PUSH_URL + '/notify', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (e) {}
 }
@@ -4755,6 +4755,8 @@ confirmDeleteBtn.addEventListener('click', async () => {
 // ===================== WebRTC Calls =====================
 const ICE_SERVERS = {
   iceServers: [
+    { urls: 'stun:api.goftap.ir:3478' },
+    { urls: ['turn:api.goftap.ir:3478?transport=udp', 'turn:api.goftap.ir:3478?transport=tcp', 'turns:api.goftap.ir:5349?transport=tcp'], username: 'gofta', credential: '6c05b0eead28945e47c36a99' },
     { urls: 'stun:stun.cloudflare.com:3478' },
     { urls: 'stun:stun.l.google.com:19302' },
     // سرور TURN رایگان expressturn.com
