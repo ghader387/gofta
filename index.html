@@ -3269,12 +3269,12 @@ async function signInWithGoogle() {
   provider.addScope('email');
   provider.setCustomParameters({ prompt: 'select_account' });
   // داخل اپ اندروید (WebView) پنجره popup کار نمی‌کند؛ از redirect استفاده می‌کنیم
-  if (window.GoftaAndroid) { await signInWithRedirect(auth, provider); return; }
+  if (window.GoftaAndroid) { try { localStorage.setItem('gofta_redirect_pending', '1'); } catch (e) {} await signInWithRedirect(auth, provider); return; }
   try {
     await signInWithPopup(auth, provider);
   } catch (err) {
     if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
-      await signInWithRedirect(auth, provider);
+      try { localStorage.setItem('gofta_redirect_pending', '1'); } catch (e) {} await signInWithRedirect(auth, provider);
       return;
     }
     throw err;
@@ -3289,7 +3289,8 @@ googleBtn.addEventListener('click', async () => {
 });
 
 // نتیجه Redirect (موبایل / پاپ‌آپ مسدود)
-getRedirectResult(auth)
+// فقط وقتی واقعاً ورود Redirect شروع شده؛ وگرنه روی iPhone در ایران ~۴۰ ثانیه منتظر iframe گوگل می‌ماند
+(localStorage.getItem('gofta_redirect_pending') ? (localStorage.removeItem('gofta_redirect_pending'), getRedirectResult(auth)) : Promise.resolve(null))
   .then(result => {
     if (result && result.user) showAuthSuccess('✅ ورود با Google موفق بود');
   })
