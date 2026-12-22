@@ -1692,8 +1692,13 @@ body.tvOpen #tabBar { display: none !important; }
       <button id="contactSearchBtn" type="button" style="height:48px;padding:0 20px;border-radius:999px;border:0;font:inherit;font-weight:700;background:var(--lg-green);color:#0b0b0b">جستجو</button>
     </div>
     <div id="contactResults" class="flatList" style="max-height:38vh;overflow:auto"></div>
+    <div style="display:flex;gap:8px;margin:4px 0 8px">
+      <input id="phoneAddInput" type="tel" inputmode="tel" placeholder="شماره موبایل دوستت (بچسبان یا بنویس)" autocomplete="off" style="flex:1;min-width:0;height:48px;padding:0 16px;border-radius:999px;border:0;font:inherit;font-size:16px;background:var(--lg-surface);color:var(--lg-text);outline:none;direction:ltr;text-align:right">
+      <button id="phoneAddBtn" type="button" style="height:48px;padding:0 18px;border-radius:999px;border:0;font:inherit;font-weight:700;background:var(--lg-green);color:#0b0b0b">افزودن</button>
+    </div>
+    <div id="myPhoneRow" class="bfSub" style="text-align:right;direction:rtl;margin:0 6px 10px;font-size:13px;opacity:.85"></div>
     <div class="group">
-      <button type="button" class="gRow" id="contactPhoneBtn" style="display:none"><span class="gIco">📇</span><span class="gTxt"><strong>دعوت از مخاطبین گوشی</strong><small>یک مخاطب گوشی را انتخاب کن، لینک برایش پیامک می‌شود</small></span></button>
+      <button type="button" class="gRow" id="contactPhoneBtn" style="display:none"><span class="gIco">📇</span><span class="gTxt"><strong>انتخاب از مخاطبین گوشی</strong><small>اگر در گفتاپ باشد، مستقیم اضافه می‌شود</small></span></button>
       <button type="button" class="gRow" id="contactShareBtn"><span class="gIco">🔗</span><span class="gTxt"><strong>فرستادن لینک من</strong><small>دوستت لینک را باز کند، خودکار مخاطب هم می‌شوید</small></span></button>
     </div>
   </div>
@@ -5651,7 +5656,7 @@ function renderContacts() {
 function contactSheet(open) {
   const sh = document.getElementById('contactSheet'), bd = document.getElementById('contactBackdrop');
   document.querySelectorAll('#lobbyScreen .sheet.open, #lobbyScreen .sheetBackdrop.open').forEach(e => e.classList.remove('open'));
-  if (open) { sh && sh.classList.add('open'); bd && bd.classList.add('open'); const r = document.getElementById('contactResults'); if (r) r.innerHTML = ''; setTimeout(() => { try { document.getElementById('contactSearch').focus(); } catch (e) {} }, 260); }
+  if (open) { try { window.__goftaRefreshMyPhone && window.__goftaRefreshMyPhone(); } catch (e) {} sh && sh.classList.add('open'); bd && bd.classList.add('open'); const r = document.getElementById('contactResults'); if (r) r.innerHTML = ''; setTimeout(() => { try { document.getElementById('contactSearch').focus(); } catch (e) {} }, 260); }
 }
 async function searchContacts() {
   const q = (document.getElementById('contactSearch').value || '').trim().toLowerCase();
@@ -5696,18 +5701,48 @@ async function shareMyLink() {
     const hasPicker = 'contacts' in navigator && 'ContactsManager' in window;
     const inviteText = () => 'سلام! در «گفتاپ» مخاطب من شو و با هم پیام و تماس رایگان داشته باشیم 👇\n' + myContactLink() + '\n\n📲 اپ اندروید: https://goftap.ir/gofta.apk\n🍎 آیفون: لینک بالا را در Safari باز کن ← اشتراک ← Add to Home Screen';
     const smsTo = nums => { const clean = nums.map(n => String(n || '').replace(/[^\d+]/g, '')).filter(Boolean); if (!clean.length) return showToast('شماره‌ای پیدا نشد'); location.href = 'sms:' + clean.join(',') + '?body=' + encodeURIComponent(inviteText()); };
-    window.__goftaPicked = (name, num) => { if (num) smsTo([num]); };
+    async function phoneCall(path, body) {
+      const idToken = await currentUser.getIdToken();
+      const r = await fetch(PUSH_URL + '/phone/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken, ...body }) });
+      return r.json().catch(() => ({}));
+    }
+    async function addByPhone(num, name) {
+      if (!currentUser) return;
+      try {
+        showToast('در حال جستجو…');
+        const j = await phoneCall('lookup', { phones: [num] });
+        const f = j && j.found && j.found[0];
+        if (f) { try { contactInfo[f.uid] = { displayName: f.name || name || 'کاربر', photoURL: f.photo || '' }; } catch (e) {} await addContact(f.uid); return true; }
+        if (confirm((name ? '«' + name + '»' : 'این شماره') + ' هنوز در گفتاپ نیست (یا شماره‌اش را ثبت نکرده). لینک دعوت برایش فرستاده شود؟')) smsTo([num]);
+      } catch (e) { showToast('⚠️ جستجو نشد؛ دوباره امتحان کن'); }
+      return false;
+    }
+    window.__goftaAddByPhone = addByPhone;
+    const pIn = document.getElementById('phoneAddInput'), pBtn = document.getElementById('phoneAddBtn');
+    if (pBtn) pBtn.addEventListener('click', async () => { const v = (pIn.value || '').trim(); if (!v) { try { const t = await navigator.clipboard.readText(); if (t) { pIn.value = t.trim(); } } catch (e) {} return; } if (await addByPhone(v)) pIn.value = ''; });
+    if (pIn) pIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pBtn.click(); } });
+    async function refreshMyPhone() {
+      const row = document.getElementById('myPhoneRow'); if (!row || !currentUser) return;
+      try {
+        const j = await phoneCall('me', {});
+        row.innerHTML = j.has ? ('📱 شمارهٔ شما ثبت است (…' + j.last4 + ') — <a href="#" id="myPhoneEdit">تغییر</a>') : '📱 شمارهٔ خودت را <a href="#" id="myPhoneEdit">ثبت کن</a> تا دوستانت با شماره پیدایت کنند.';
+        const a = document.getElementById('myPhoneEdit'); if (a) a.onclick = async ev => { ev.preventDefault(); const v = prompt('شماره موبایل شما (مثلاً 0912…)'); if (!v) return; const r = await phoneCall('set', { phone: v }); if (r.ok) { showToast('✅ شماره ثبت شد'); refreshMyPhone(); } else alert(r.error === 'taken' ? 'این شماره قبلاً برای حساب دیگری ثبت شده' : 'شماره درست نیست'); };
+      } catch (e) {}
+    }
+    window.__goftaRefreshMyPhone = refreshMyPhone;
+    window.__goftaPicked = (name, num) => { if (num) addByPhone(num, name); };
     if (pb && (hasBridge || hasPicker)) {
       pb.style.display = '';
       pb.addEventListener('click', async () => {
         if (!currentUser) return;
         if (hasBridge) { try { window.GoftaAndroid.pickContact(); } catch (e) {} return; }
-        try { const list = await navigator.contacts.select(['name', 'tel'], { multiple: true }); const nums = []; (list || []).forEach(c => (c.tel || []).slice(0, 1).forEach(t => nums.push(t))); smsTo(nums); } catch (e) {}
+        try { const list = await navigator.contacts.select(['name', 'tel'], { multiple: true }); for (const c of (list || [])) { const t = (c.tel || [])[0]; if (t) await addByPhone(t, (c.name || [])[0] || ''); } } catch (e) {}
       });
     }
     else if (pb && navigator.share) {
       // آیفون اجازه خواندن مخاطبین را به برنامه‌های وب نمی‌دهد → منوی اشتراک (Messages/WhatsApp) تا خودش مخاطب را انتخاب کند
       pb.style.display = '';
+      try { pb.querySelector('strong').textContent = 'دعوت دوستان (پیامک / واتساپ)'; pb.querySelector('small').textContent = 'برای کسی که هنوز گفتاپ ندارد'; } catch (e) {}
       pb.addEventListener('click', () => { if (!currentUser) return; navigator.share({ title: 'گفتاپ', text: inviteText() }).catch(() => {}); });
     }
   }
