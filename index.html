@@ -5705,6 +5705,11 @@ async function shareMyLink() {
         try { const list = await navigator.contacts.select(['name', 'tel'], { multiple: true }); const nums = []; (list || []).forEach(c => (c.tel || []).slice(0, 1).forEach(t => nums.push(t))); smsTo(nums); } catch (e) {}
       });
     }
+    else if (pb && navigator.share) {
+      // آیفون اجازه خواندن مخاطبین را به برنامه‌های وب نمی‌دهد → منوی اشتراک (Messages/WhatsApp) تا خودش مخاطب را انتخاب کند
+      pb.style.display = '';
+      pb.addEventListener('click', () => { if (!currentUser) return; navigator.share({ title: 'گفتاپ', text: inviteText() }).catch(() => {}); });
+    }
   }
   const inp = document.getElementById('contactSearch'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchContacts(); } });
   let addUid = new URLSearchParams(location.search).get('add');
