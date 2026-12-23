@@ -3884,6 +3884,7 @@ function renderMessage(data, mine) {
   if (data.type === 'system') {
     const div = document.createElement('div');
     div.className = 'msg system'; div.dataset.msgId = data.id; div.textContent = data.systemText || '';
+    if (data.groupCall && Date.now() - (data.ts || 0) < 3 * 3600 * 1000) { const kb = document.createElement('div'); kb.className = 'botKb'; kb.style.justifyContent = 'center'; const jb = document.createElement('button'); jb.type = 'button'; jb.textContent = '📹 پیوستن به تماس گروهی'; jb.onclick = () => window.joinGroupCall(currentRoom); kb.appendChild(jb); div.appendChild(kb); }
     messagesEl.appendChild(div); messagesEl.scrollTop = messagesEl.scrollHeight; return;
   }
   const nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 200;
@@ -5297,10 +5298,26 @@ async function handleIncomingCallFromPush(callId, autoAccept) {
   } catch (e) {}
 }
 
-// ===================== Group Call (LiveKit) =====================
-// دکمه دوربین بالا: تماس تصویری دونفره (تماس گروهی به Cloud Functions پولی نیاز دارد)
+// ===================== Group Call (LiveKit, self-hosted on api.goftap.ir) =====================
+// دکمه دوربین بالا: در چت دونفره = تماس تصویری دونفره؛ در گروه = تماس گروهی تا ۸ نفر
+const LK_TOKEN_URL = 'https://api.goftap.ir/__lk/token', LK_MAX = 8;
 groupCallBtn.title = 'تماس تصویری'; groupCallBtn.setAttribute('aria-label', 'تماس تصویری');
-groupCallBtn.addEventListener('click', () => {
+function lkChoose() {
+  return new Promise(res => {
+    const bg = document.createElement('div');
+    bg.style.cssText = 'position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
+    const box = document.createElement('div');
+    box.style.cssText = 'background:var(--panel,#1f2937);color:inherit;width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:16px;direction:rtl;display:flex;flex-direction:column;gap:10px;font:inherit';
+    const t = document.createElement('div'); t.textContent = 'تماس گروهی (تا ' + LK_MAX + ' نفر)'; t.style.cssText = 'font-weight:700;text-align:center;margin-bottom:4px'; box.appendChild(t);
+    const mk = (txt, v, st) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.style.cssText = 'padding:13px;border-radius:12px;border:0;font:inherit;font-size:16px;cursor:pointer;' + st; b.onclick = () => { bg.remove(); res(v); }; box.appendChild(b); };
+    mk('📹 تماس تصویری', 'video', 'background:#1f9d55;color:#fff');
+    mk('🎤 فقط صوتی', 'audio', 'background:#2563eb;color:#fff');
+    mk('لغو', null, 'background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4)');
+    bg.onclick = e => { if (e.target === bg) { bg.remove(); res(null); } };
+    bg.appendChild(box); document.body.appendChild(bg);
+  });
+}
+groupCallBtn.addEventListener('click', async () => {
   if (!currentRoom) return showToast('اول وارد اتاق شو');
   if (currentRoom.startsWith('dm-') && currentUser) {
     const otherId = currentRoom.slice(3).split('_').find(id => id !== currentUser.uid);
@@ -5309,49 +5326,94 @@ groupCallBtn.addEventListener('click', () => {
       return startCall({ id: otherId, nickname: nick }, 'video');
     }
   }
-  membersBtn.click();
-  showToast('📹 کنار اسم دوستت روی دوربین یا 📞 بزن');
+  const mode = await lkChoose();
+  if (mode) startGroupCall(mode);
 });
+window.joinGroupCall = (room) => { if (room && room !== currentRoom) return showToast('اول وارد همان گروه شو'); lkChoose().then(m => { if (m) startGroupCall(m); }); };
 
-async function startGroupCall() {
-  if (livekitRoom) return;
+async function startGroupCall(mode = 'video') {
+  if (livekitRoom) { groupCallOverlay.classList.add('active'); return; }
+  if (!currentUser) return showToast('اول وارد حساب شو');
+  const room = currentRoom;
   try {
     showToast('در حال اتصال به تماس گروهی...');
-    const res = await getLiveKitToken({ roomName: 'group-' + currentRoom, displayName: currentNickname });
-    const { token, url } = res.data;
+    const idt = await currentUser.getIdToken();
+    const r = await fetch(LK_TOKEN_URL, { method: 'POST', headers: { 'Authorization': 'Bearer ' + idt, 'Content-Type': 'text/plain' }, body: JSON.stringify({ room, name: currentNickname || 'کاربر' }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 403) return showToast('فقط اعضای این گروه می‌توانند وارد تماس شوند');
+    if (r.status === 409) return showToast('تماس پر است (حداکثر ' + LK_MAX + ' نفر)');
+    if (!r.ok || !d.token) throw new Error(d.error || ('HTTP ' + r.status));
     await window.loadLib(window.LIB_LIVEKIT);
-    livekitRoom = new LivekitClient.Room({ adaptiveStream: true, dynacast: true });
+    const L = window.LivekitClient;
+    livekitRoom = new L.Room({ adaptiveStream: true, dynacast: true,
+      videoCaptureDefaults: { resolution: L.VideoPresets.h360.resolution, facingMode: 'user' },
+      publishDefaults: { simulcast: true, videoCodec: 'vp8' } });
     livekitRoom.on('participantConnected', p => { addGroupParticipant(p); });
-    livekitRoom.on('participantDisconnected', p => { const el = $('p-' + p.identity); if (el) el.remove(); });
+    livekitRoom.on('participantDisconnected', p => { const el = $('p-' + p.identity); if (el) el.remove(); lkLayout(); });
     livekitRoom.on('trackSubscribed', (t, pub, p) => attachGroupTrack(t, p));
-    livekitRoom.on('trackUnsubscribed', t => t.detach().forEach(el => el.remove()));
-    livekitRoom.on('disconnected', endGroupCall);
-    await livekitRoom.connect(url, token);
-    await livekitRoom.localParticipant.enableCameraAndMicrophone();
+    livekitRoom.on('trackUnsubscribed', (t, pub, p) => { t.detach().forEach(el => el.remove()); lkAvatar(p); });
+    livekitRoom.on('localTrackPublished', pub => { if (pub.track) attachGroupTrack(pub.track, livekitRoom.localParticipant, true); });
+    livekitRoom.on('localTrackUnpublished', pub => { if (pub.track) pub.track.detach().forEach(el => el.remove()); lkAvatar(livekitRoom.localParticipant); });
+    livekitRoom.on('trackMuted', (pub, p) => { if (pub.kind === 'video') lkAvatar(p, true); });
+    livekitRoom.on('trackUnmuted', (pub, p) => { if (pub.kind === 'video') lkAvatar(p, false); });
+    livekitRoom.on('disconnected', () => endGroupCall());
+    livekitRoom.on('audioPlaybackChanged', () => { if (livekitRoom && !livekitRoom.canPlaybackAudio) showToast('برای شنیدن صدا یک بار روی صفحه بزن'); });
+    await livekitRoom.connect(d.url, d.token);
     groupCallOverlay.classList.add('active');
     addGroupParticipant(livekitRoom.localParticipant, true);
-    livekitRoom.remoteParticipants.forEach(p => addGroupParticipant(p));
-    showToast('✅ پیوستی');
-  } catch (err) { alert('خطا: ' + err.message); endGroupCall(); }
+    livekitRoom.remoteParticipants.forEach(p => { addGroupParticipant(p); p.trackPublications.forEach(pub => { if (pub.track && pub.isSubscribed) attachGroupTrack(pub.track, p); }); });
+    try { await livekitRoom.startAudio(); } catch (e) {}
+    try { await livekitRoom.localParticipant.setMicrophoneEnabled(true); } catch (e) { showToast('میکروفون اجازه ندارد'); }
+    if (mode === 'video') { try { await livekitRoom.localParticipant.setCameraEnabled(true); } catch (e) { showToast('دوربین اجازه ندارد'); } }
+    groupMuteBtn.classList.remove('off'); groupVideoBtn.classList.toggle('off', mode !== 'video');
+    if (livekitRoom.remoteParticipants.size === 0) {
+      try { await addRoomMsg(room, { type: 'system', groupCall: true, callMode: mode, systemText: '📞 ' + (currentNickname || 'کاربر') + ' تماس ' + (mode === 'video' ? 'تصویری' : 'صوتی') + ' گروهی را شروع کرد', uid: currentUser.uid, nickname: currentNickname || '', ts: Date.now() }); } catch (e) {}
+    }
+    showToast('✅ وارد تماس شدی');
+  } catch (err) {
+    showToast('اتصال تماس گروهی نشد: ' + (err && err.message || err));
+    try { new Image().src = 'https://api.goftap.ir/__clog?u=-&c=-&a=lk&e=' + encodeURIComponent('lkerr-' + String(err && err.message || err).slice(0, 80)) + '&t=' + Date.now(); } catch (e) {}
+    endGroupCall();
+  }
 }
 
+function lkLayout() {
+  const n = groupGrid.children.length;
+  groupGrid.style.gridTemplateColumns = n <= 1 ? '1fr' : (n <= 4 ? 'repeat(2,1fr)' : (window.innerWidth > 700 ? 'repeat(4,1fr)' : 'repeat(2,1fr)'));
+  [...groupGrid.children].forEach(c => { c.style.minHeight = n <= 2 ? '40vh' : (n <= 4 ? '30vh' : '20vh'); });
+}
+function lkAvatar(p, show) {
+  const div = p && $('p-' + p.identity); if (!div) return;
+  const hasV = !!div.querySelector('video'); const av = div.querySelector('.avatar');
+  if (show === undefined) show = !hasV;
+  if (av) av.style.display = show ? '' : 'none';
+  div.querySelectorAll('video').forEach(v => v.style.display = show ? 'none' : '');
+}
 function addGroupParticipant(p, isLocal = false) {
   const id = 'p-' + p.identity; if ($(id)) return;
   const div = document.createElement('div'); div.id = id; div.className = 'participant';
-  const av = document.createElement('div'); av.className = 'avatar'; av.textContent = (p.name || p.identity).charAt(0).toUpperCase(); div.appendChild(av);
+  const av = document.createElement('div'); av.className = 'avatar'; av.textContent = (p.name || p.identity || '?').charAt(0).toUpperCase(); div.appendChild(av);
   const tag = document.createElement('div'); tag.className = 'nameTag'; tag.textContent = (p.name || 'کاربر') + (isLocal ? ' (تو)' : ''); div.appendChild(tag);
-  groupGrid.appendChild(div);
+  if (isLocal) groupGrid.prepend(div); else groupGrid.appendChild(div);
+  lkLayout();
 }
-function attachGroupTrack(track, p) {
+function attachGroupTrack(track, p, isLocal = false) {
+  if (!$('p-' + p.identity)) addGroupParticipant(p, isLocal);
   const div = $('p-' + p.identity); if (!div) return;
-  if (track.kind === 'video') { const v = document.createElement('video'); v.autoplay = true; v.playsInline = true; track.attach(v); div.appendChild(v); const av = div.querySelector('.avatar'); if (av) av.style.display = 'none'; }
-  else if (track.kind === 'audio') { const a = document.createElement('audio'); a.autoplay = true; track.attach(a); div.appendChild(a); }
+  if (track.kind === 'video') {
+    div.querySelectorAll('video').forEach(v => v.remove());
+    const v = document.createElement('video'); v.autoplay = true; v.playsInline = true; v.muted = true; v.setAttribute('playsinline', '');
+    if (isLocal) v.style.transform = 'scaleX(-1)';
+    track.attach(v); div.prepend(v); lkAvatar(p, false);
+  } else if (track.kind === 'audio' && !isLocal) { const a = document.createElement('audio'); a.autoplay = true; track.attach(a); div.appendChild(a); }
 }
-groupMuteBtn.addEventListener('click', () => { if (!livekitRoom) return; const en = livekitRoom.localParticipant.isMicrophoneEnabled; livekitRoom.localParticipant.setMicrophoneEnabled(!en); groupMuteBtn.classList.toggle('off', en); });
-groupVideoBtn.addEventListener('click', () => { if (!livekitRoom) return; const en = livekitRoom.localParticipant.isCameraEnabled; livekitRoom.localParticipant.setCameraEnabled(!en); groupVideoBtn.classList.toggle('off', en); });
+groupMuteBtn.addEventListener('click', async () => { if (!livekitRoom) return; const en = livekitRoom.localParticipant.isMicrophoneEnabled; await livekitRoom.localParticipant.setMicrophoneEnabled(!en); groupMuteBtn.classList.toggle('off', en); });
+groupVideoBtn.addEventListener('click', async () => { if (!livekitRoom) return; const en = livekitRoom.localParticipant.isCameraEnabled; try { await livekitRoom.localParticipant.setCameraEnabled(!en); groupVideoBtn.classList.toggle('off', en); } catch (e) { showToast('دوربین اجازه ندارد'); } });
 endGroupCallBtn.addEventListener('click', endGroupCall);
+groupCallOverlay.addEventListener('click', () => { try { if (livekitRoom && !livekitRoom.canPlaybackAudio) livekitRoom.startAudio(); } catch (e) {} });
 async function endGroupCall() {
-  if (livekitRoom) { try { await livekitRoom.disconnect(); } catch (e) {} livekitRoom = null; }
+  const r = livekitRoom; livekitRoom = null;
+  if (r) { try { await r.disconnect(); } catch (e) {} }
   groupCallOverlay.classList.remove('active'); groupGrid.innerHTML = '';
 }
 
