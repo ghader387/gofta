@@ -1456,7 +1456,62 @@ body.tvOpen #tabBar { display: none !important; }
 .botKb button{background:rgba(31,157,85,.18);color:inherit;border:1px solid rgba(31,157,85,.55);border-radius:14px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
 </style>
 <script>window.__gdbOldApp=function(){try{var k="gdb_oldapp_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<12*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){}var d=document.createElement("div");d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ جدید اپ اندروید گفتاپ آمده. برای اینکه تماس‌ها و پیام‌ها وقتی برنامه بسته است برسند، آن را نصب کنید. <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};
-window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersion||A.appVersion()>=10)return;var k="gofta_upd19_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<24*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){return}var d=document.createElement("div");d.id="goftaUpd19";d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ ۱.۹ اپ اندروید گفتاپ آمده: تلویزیون تمام‌صفحه‌ی واقعی (بدون نوار بالا و پایین گوشی). <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود و نصب</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};</script></head>
+window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersion||A.appVersion()>=10)return;var k="gofta_upd19_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<24*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){return}var d=document.createElement("div");d.id="goftaUpd19";d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ ۱.۹ اپ اندروید گفتاپ آمده: تلویزیون تمام‌صفحه‌ی واقعی (بدون نوار بالا و پایین گوشی). <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود و نصب</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};</script><script>window.__GOFTA_WEB_VER='202612232258';
+/* update59: new-version notice. Web: /version.json "web" newer than this page -> top bar that reloads fresh.
+   Android apps without the native updater (< 2.0 / versionCode 11): APK banner on every open. */
+(function(){
+  var CUR = window.__GOFTA_WEB_VER, lastCheck = 0, webBar = null, apkBar = null, apkClosed = false;
+  function el(id){ return document.getElementById(id); }
+  function reloadFresh(){
+    if (webBar) webBar.textContent = '⏳ در حال به‌روزرسانی…';
+    var go = function(){ try { location.reload(); } catch (e) { location.href = location.href; } };
+    var t = setTimeout(go, 4000);
+    try { fetch(location.pathname + location.search, { cache: 'reload', credentials: 'same-origin' }).then(function(){ clearTimeout(t); go(); }, function(){ clearTimeout(t); go(); }); } catch (e) { go(); }
+  }
+  function showWebBar(){
+    if (webBar || !document.body) return;
+    webBar = document.createElement('div'); webBar.id = 'goftaWebUpd'; webBar.setAttribute('role', 'button');
+    webBar.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:2147483000;background:#25D366;color:#0b0b0b;font:15px/1.6 Vazirmatn,system-ui,sans-serif;font-weight:700;padding:12px 14px;border-radius:14px;direction:rtl;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.35);cursor:pointer';
+    webBar.innerHTML = '🔄 نسخه جدید آماده است — <u>به‌روزرسانی</u>';
+    webBar.onclick = reloadFresh; document.body.appendChild(webBar);
+  }
+  function appCode(){ var A = window.GoftaAndroid; if (!A) return -1; try { return A.appVersion ? +A.appVersion() || 0 : 0; } catch (e) { return 0; } }
+  function showApkBar(apk){
+    if (apkBar || apkClosed || !document.body) return;
+    var old = el('goftaUpd19'); if (old) old.remove();
+    apkBar = document.createElement('div'); apkBar.id = 'goftaApkUpd';
+    apkBar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147482000;background:#075E54;color:#fff;font:14px/1.7 Vazirmatn,system-ui,sans-serif;padding:12px 14px;border-radius:14px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.35)';
+    var notes = String(apk.notes || '').replace(/[<>&]/g, '');
+    apkBar.innerHTML = '<span style="float:left;cursor:pointer;padding:0 6px;font-size:18px" data-x>✕</span><b>📲 به‌روزرسانی گفتاپ ' + String(apk.versionName || '').replace(/[<>&]/g, '') + '</b><br>' + (notes ? notes + '<br>' : '') +
+      '<a href="' + (apk.url || 'https://goftap.ir/gofta.apk') + '" style="display:inline-block;margin-top:6px;background:#25D366;color:#0b0b0b;font-weight:700;padding:6px 16px;border-radius:999px;text-decoration:none">دانلود و نصب</a>' +
+      '<div style="font-size:12px;opacity:.85;margin-top:6px">بعد از دانلود، اعلان «دانلود کامل شد» را بزن و «نصب» را انتخاب کن. اگر اندروید پرسید، «اجازه از این منبع» را روشن کن.</div>';
+    apkBar.querySelector('[data-x]').onclick = function(){ apkClosed = true; apkBar.remove(); };
+    document.body.appendChild(apkBar);
+  }
+  function apply(j){
+    if (!j) return;
+    if (j.web && String(j.web) > String(CUR)) showWebBar();
+    var c = appCode(), A = window.GoftaAndroid;
+    if (c >= 0 && j.apk && j.apk.versionCode && c < +j.apk.versionCode) {
+      if (A && A.hasUpdater) { /* 2.0+: native dialog + notification */ }
+      else showApkBar(j.apk);
+    }
+  }
+  function check(force){
+    var now = Date.now(); if (!force && now - lastCheck < 15000) return; lastCheck = now;
+    try { fetch('./version.json?t=' + now, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ window.__goftaVersionInfo = j; apply(j); }, function(){}); } catch (e) {}
+  }
+  window.__goftaVersionCheck = check;
+  window.__goftaAppUpd = function(){ check(true); };   /* old hook (called after setSession) */
+  window.__gdbOldApp = function(){ check(true); };     /* old hook (app < 1.8) */
+  var start = function(){ setTimeout(function(){ check(true); }, 2500); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  setInterval(function(){ check(true); }, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') check(false); });
+  window.addEventListener('pageshow', function(e){ if (e.persisted) check(true); });
+  window.addEventListener('online', function(){ check(false); });
+  window.addEventListener('focus', function(){ check(false); });
+})();</script></head>
 <body>
 
 <!-- Auth -->
@@ -1702,7 +1757,7 @@ window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersi
     <div class="sheetGrab"></div>
     <div class="sheetHead"><strong>افزودن مخاطب</strong><button type="button" id="contactClose" class="lgRoundBtn" aria-label="بستن">✕</button></div>
     <div style="display:flex;gap:8px;margin:0 0 8px">
-      <input id="contactSearch" type="search" placeholder="ایمیل یا نام دوستت" autocomplete="off" autocapitalize="off" style="flex:1;min-width:0;height:48px;padding:0 16px;border-radius:999px;border:0;font:inherit;font-size:16px;background:var(--lg-surface);color:var(--lg-text);outline:none">
+      <input id="contactSearch" type="search" placeholder="ایمیل، نام یا شماره موبایل دوستت" autocomplete="off" autocapitalize="off" style="flex:1;min-width:0;height:48px;padding:0 16px;border-radius:999px;border:0;font:inherit;font-size:16px;background:var(--lg-surface);color:var(--lg-text);outline:none">
       <button id="contactSearchBtn" type="button" style="height:48px;padding:0 20px;border-radius:999px;border:0;font:inherit;font-weight:700;background:var(--lg-green);color:#0b0b0b">جستجو</button>
     </div>
     <div id="contactResults" class="flatList" style="max-height:38vh;overflow:auto"></div>
@@ -1710,6 +1765,7 @@ window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersi
       <input id="phoneAddInput" type="tel" inputmode="tel" placeholder="شماره موبایل دوستت (بچسبان یا بنویس)" autocomplete="off" style="flex:1;min-width:0;height:48px;padding:0 16px;border-radius:999px;border:0;font:inherit;font-size:16px;background:var(--lg-surface);color:var(--lg-text);outline:none;direction:ltr;text-align:right">
       <button id="phoneAddBtn" type="button" style="height:48px;padding:0 18px;border-radius:999px;border:0;font:inherit;font-weight:700;background:var(--lg-green);color:#0b0b0b">افزودن</button>
     </div>
+    <div id="phoneAddResult" style="display:none;margin:0 2px 10px;padding:12px 14px;border-radius:14px;background:var(--lg-surface);font-size:14px;line-height:1.7;direction:rtl;text-align:right"></div>
     <div id="myPhoneRow" class="bfSub" style="text-align:right;direction:rtl;margin:0 6px 10px;font-size:13px;opacity:.85"></div>
     <div class="group">
       <button type="button" class="gRow" id="contactPhoneBtn" style="display:none"><span class="gIco">📇</span><span class="gTxt"><strong>انتخاب از مخاطبین گوشی</strong><small>اگر در گفتاپ باشد، مستقیم اضافه می‌شود</small></span></button>
@@ -2035,12 +2091,12 @@ import {
   sendPasswordResetEmail, sendEmailVerification, updateProfile,
   setPersistence, browserLocalPersistence, deleteUser,
   linkWithCredential, reload, fetchSignInMethodsForEmail
-} from './lib/gdb.js?v=12231802';
+} from './lib/gdb.js?v=12232250';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, addDoc, doc, updateDoc, deleteDoc, query, orderBy,
   onSnapshot, limit, setDoc, getDoc, getDocFromCache, getDocs, where, Timestamp, deleteField
-} from './lib/gdb.js?v=12231802';
+} from './lib/gdb.js?v=12232250';
 import {
   getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject
 } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-storage.js';
@@ -5911,7 +5967,8 @@ let contactInfo = {};
 try { contactInfo = JSON.parse(localStorage.getItem('gofta_cinfo') || '{}') || {}; } catch (e) { contactInfo = {}; }
 function saveContactInfoLocal() { try { const o = {}; Object.keys(contactInfo).forEach(k => { const c = contactInfo[k] || {}; o[k] = { uid: k, displayName: c.displayName || '', photoURL: (typeof c.photoURL === 'string' && c.photoURL.length < 2000) ? c.photoURL : null, bio: c.bio || '', lastSeen: c.lastSeen || 0 }; }); localStorage.setItem('gofta_cinfo', JSON.stringify(o)); } catch (e) {} }
 function saveContactsLocal() { try { localStorage.setItem('gofta_contacts', JSON.stringify(myContacts)); } catch (e) {} }
-async function saveContactsRemote() { if (!currentUser) return; try { await setDoc(doc(db, 'users', currentUser.uid, 'chats', '_contacts'), { list: myContacts, updatedAt: Date.now() }); } catch (e) { console.warn('[Contacts] save', e); } try { await updateDoc(doc(db, 'users', currentUser.uid), { contacts: deleteField() }); } catch (e) {} }
+const removedContacts = new Set();
+async function saveContactsRemote() { if (!currentUser) return; try { try { const r = await getDoc(doc(db, 'users', currentUser.uid, 'chats', '_contacts')); const rl = (r.exists() && Array.isArray(r.data().list)) ? r.data().list : []; const add = rl.filter(u => myContacts.indexOf(u) < 0 && !removedContacts.has(u) && u !== currentUser.uid); if (add.length) { myContacts = myContacts.concat(add); saveContactsLocal(); try { renderContacts(); } catch (e) {} } } catch (e) {} await setDoc(doc(db, 'users', currentUser.uid, 'chats', '_contacts'), { list: myContacts, updatedAt: Date.now() }); } catch (e) { console.warn('[Contacts] save', e); } try { await updateDoc(doc(db, 'users', currentUser.uid), { contacts: deleteField() }); } catch (e) {} }
 async function loadContacts() {
   if (!currentUser) return;
   try { renderContacts(); } catch (e) {}
@@ -5930,12 +5987,13 @@ async function refreshContactInfo() {
 }
 async function addContact(uid, silent) {
   if (!uid || !currentUser || uid === currentUser.uid) return;
-  if (myContacts.indexOf(uid) < 0) { myContacts.unshift(uid); saveContactsLocal(); await saveContactsRemote(); }
+  removedContacts.delete(uid);
+  if (myContacts.indexOf(uid) < 0) { myContacts.unshift(uid); saveContactsLocal(); try { renderContacts(); } catch (e) {} await saveContactsRemote(); }
   try { const d = await getDoc(doc(db, 'users', uid)); if (d.exists()) contactInfo[uid] = { uid, ...d.data() }; } catch (e) {}
   renderContacts(); if (!silent) showToast('✅ ' + ((contactInfo[uid] && contactInfo[uid].displayName) || 'مخاطب') + ' اضافه شد');
 }
 function removeContact(uid) {
-  myContacts = myContacts.filter(x => x !== uid); saveContactsLocal(); saveContactsRemote(); renderContacts(); showToast('از مخاطبین برداشته شد');
+  removedContacts.add(uid); myContacts = myContacts.filter(x => x !== uid); saveContactsLocal(); saveContactsRemote(); renderContacts(); showToast('از مخاطبین برداشته شد');
 }
 const CHAT_SVG = '<svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.5L3.5 20.5l1.4-4.5A8.4 8.4 0 1 1 20.5 11.6z"/></svg>';
 function renderContacts() {
@@ -5957,17 +6015,18 @@ function renderContacts() {
 function contactSheet(open) {
   const sh = document.getElementById('contactSheet'), bd = document.getElementById('contactBackdrop');
   document.querySelectorAll('#lobbyScreen .sheet.open, #lobbyScreen .sheetBackdrop.open').forEach(e => e.classList.remove('open'));
-  if (open) { try { window.__goftaRefreshMyPhone && window.__goftaRefreshMyPhone(); } catch (e) {} sh && sh.classList.add('open'); bd && bd.classList.add('open'); const r = document.getElementById('contactResults'); if (r) r.innerHTML = ''; setTimeout(() => { try { document.getElementById('contactSearch').focus(); } catch (e) {} }, 260); }
+  if (open) { try { window.__goftaRefreshMyPhone && window.__goftaRefreshMyPhone(); } catch (e) {} sh && sh.classList.add('open'); bd && bd.classList.add('open'); const r = document.getElementById('contactResults'); if (r) r.innerHTML = ''; const pr = document.getElementById('phoneAddResult'); if (pr) { pr.style.display = 'none'; pr.innerHTML = ''; } setTimeout(() => { try { document.getElementById('contactSearch').focus(); } catch (e) {} }, 260); }
 }
 async function searchContacts() {
   const q = (document.getElementById('contactSearch').value || '').trim().toLowerCase();
   const out = document.getElementById('contactResults'); if (!out) return;
   if (q.length < 2) { out.innerHTML = '<div class="chatListEmpty noIco">حداقل دو حرف بنویس</div>'; return; }
+  { const dg = q.replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)); if (/^[+\d\s()-]{8,}$/.test(dg) && dg.replace(/\D/g, '').length >= 10) { out.innerHTML = ''; if (window.__goftaAddByPhone && await window.__goftaAddByPhone(q)) document.getElementById('contactSearch').value = ''; return; } }
   out.innerHTML = '<div class="chatListEmpty noIco">در حال جستجو…</div>';
   let users = [];
   try { const snap = await getDocs(collection(db, 'users')); snap.forEach(d => users.push({ uid: d.id, ...d.data() })); } catch (e) { out.innerHTML = '<div class="chatListEmpty noIco">جستجو انجام نشد. اینترنت را بررسی کن.</div>'; return; }
   const res = users.filter(u => u.uid !== (currentUser && currentUser.uid) && (String(u.email || '').toLowerCase() === q || String(u.email || '').toLowerCase().split('@')[0] === q || String(u.displayName || '').toLowerCase().indexOf(q) >= 0)).slice(0, 20);
-  if (!res.length) { out.innerHTML = '<div class="chatListEmpty noIco">کسی پیدا نشد. لینک خودت را برایش بفرست.</div>'; return; }
+  if (!res.length) { out.innerHTML = '<div class="chatListEmpty noIco">کسی با این نام یا ایمیل پیدا نشد. ایمیل کامل یا شمارهٔ موبایلش را امتحان کن، یا «فرستادن لینک من» را بزن.</div>'; return; }
   out.innerHTML = '';
   res.forEach(u => {
     const has = myContacts.indexOf(u.uid) >= 0;
@@ -6007,29 +6066,81 @@ async function shareMyLink() {
       const r = await fetch(PUSH_URL + '/phone/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken, ...body }) });
       return r.json().catch(() => ({}));
     }
+    const esc = t => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function showPhoneResult0(html) { const b = document.getElementById('phoneAddResult'); if (!b) return; if (!html) { b.style.display = 'none'; b.innerHTML = ''; return; } b.innerHTML = html; b.style.display = ''; const i = b.querySelector('[data-sms]'); if (i) i.onclick = () => smsTo([i.getAttribute('data-sms')]); const l = b.querySelector('[data-share]'); if (l) l.onclick = () => shareMyLink(); }
+    let phoneSeq = 0;
     async function addByPhone(num, name) {
-      if (!currentUser) return;
+      if (!currentUser) return false;
+      num = String(num || '').trim(); if (!num) return false;
+      const my = ++phoneSeq; const showPhoneResult = h => { if (my === phoneSeq) showPhoneResult0(h); };
+      const who = name ? '«' + esc(name) + '»' : '<span dir="ltr">' + esc(num) + '</span>';
+      showPhoneResult('');
       try {
         showToast('در حال جستجو…');
         const j = await phoneCall('lookup', { phones: [num], request: true, myName: currentNickname || '' });
+        if (j && j.error === 'auth') { showToast('⚠️ دوباره وارد حساب شو'); return false; }
+        if (j && j.error === 'rate') { showToast('⚠️ جستجوی زیاد؛ یک ساعت دیگر امتحان کن'); return false; }
         const f = j && j.found && j.found[0];
-        if (f) { try { contactInfo[f.uid] = { displayName: f.name || name || 'کاربر', photoURL: f.photo || '' }; } catch (e) {} await addContact(f.uid, true); showToast('✅ ' + (f.name || name || 'مخاطب') + ' اضافه شد و پیام درخواست برایش رفت'); return true; }
-        if (confirm((name ? '«' + name + '»' : 'این شماره') + ' هنوز در گفتاپ نیست (یا شماره‌اش را ثبت نکرده). لینک دعوت برایش فرستاده شود؟')) smsTo([num]);
-      } catch (e) { showToast('⚠️ جستجو نشد؛ دوباره امتحان کن'); }
+        if (f) { try { contactInfo[f.uid] = { displayName: f.name || name || 'کاربر', photoURL: f.photo || '' }; } catch (e) {} await addContact(f.uid, true); showToast('✅ ' + (f.name || name || 'مخاطب') + ' اضافه شد و پیام درخواست برایش رفت'); showPhoneResult('✅ <b>' + esc(f.name || name || 'مخاطب') + '</b> به مخاطبینت اضافه شد. حالا از فهرست مخاطبین می‌توانی پیام بدهی یا تماس بگیری.'); return true; }
+        if (j && j.self) { showToast('این شمارهٔ خودت است'); showPhoneResult('📱 این شمارهٔ خودت است. شمارهٔ دوستت را بنویس.'); return false; }
+        if (j && j.invalid && j.invalid.length) { showToast('شماره درست نیست'); showPhoneResult('⚠️ شماره درست نیست. شمارهٔ موبایل را کامل بنویس، مثلاً <span dir="ltr">0912 123 4567</span>'); return false; }
+        showToast('⏳ ' + (name || 'این شماره') + ' هنوز در گفتاپ ثبت نشده');
+        showPhoneResult(who + ' هنوز با این شماره در گفتاپ ثبت نشده (یا گفتاپ دارد ولی شماره‌اش را ثبت نکرده).<br>' +
+          ((j && j.pending && j.pending.length) ? '✅ درخواستت ذخیره شد: هر وقت این شماره در گفتاپ ثبت شود، خودکار مخاطب هم می‌شوید.<br>' : '') +
+          'اگر گفتاپ دارد، بگو در «افزودن مخاطب» شمارهٔ خودش را ثبت کند؛ یا با <b>ایمیل یا نامش</b> در کادر بالا جستجو کن.' +
+          '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="pillBtn" data-sms="' + esc(num) + '">📩 دعوت با پیامک</button><button type="button" class="pillBtn" data-share="1">🔗 فرستادن لینک من</button></div>');
+      } catch (e) { showToast('⚠️ جستجو نشد؛ اینترنت را بررسی کن و دوباره بزن'); }
       return false;
     }
     window.__goftaAddByPhone = addByPhone;
     const pIn = document.getElementById('phoneAddInput'), pBtn = document.getElementById('phoneAddBtn');
     if (pBtn) pBtn.addEventListener('click', async () => { const v = (pIn.value || '').trim(); if (!v) { try { const t = await navigator.clipboard.readText(); if (t) { pIn.value = t.trim(); } } catch (e) {} return; } if (await addByPhone(v)) pIn.value = ''; });
     if (pIn) pIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pBtn.click(); } });
+    function myPhoneForm(row, cur) {
+      row.innerHTML = '<div style="padding:12px 14px;border-radius:14px;background:var(--lg-surface);opacity:1">' +
+        '<div style="font-weight:700;margin-bottom:4px">📱 ' + (cur ? 'تغییر شمارهٔ شما' : 'شمارهٔ موبایل خودت را ثبت کن') + '</div>' +
+        '<div style="margin-bottom:8px">تا دوستانت با شماره یا از دفترچه تلفن گوشی پیدایت کنند. شماره به کسی نشان داده نمی‌شود.</div>' +
+        '<div style="display:flex;gap:8px"><input id="myPhoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="مثلاً 0912…" style="flex:1;min-width:0;height:44px;padding:0 14px;border-radius:999px;border:0;font:inherit;font-size:16px;background:var(--lg-bg,#fff);color:var(--lg-text);direction:ltr;text-align:right">' +
+        '<button id="myPhoneSave" type="button" style="height:44px;padding:0 16px;border-radius:999px;border:0;font:inherit;font-weight:700;background:var(--lg-green);color:#0b0b0b">ثبت</button></div></div>';
+      const i = document.getElementById('myPhoneInput'), b = document.getElementById('myPhoneSave');
+      const save = async () => {
+        const v = (i.value || '').trim(); if (!v) { i.focus(); return; }
+        b.disabled = true; b.textContent = '…';
+        try {
+          const r = await phoneCall('set', { phone: v });
+          if (r.ok) { showToast('✅ شمارهٔ شما ثبت شد'); try { localStorage.setItem('gofta_phone_ok', '1'); } catch (e) {} if (r.matched) setTimeout(() => showToast('👋 ' + r.matched + ' نفر دنبال این شماره بودند؛ درخواستشان در گفتگوها آمد'), 2100); refreshMyPhone(); return; }
+          alert(r.error === 'taken' ? 'این شماره قبلاً برای حساب دیگری در گفتاپ ثبت شده.' : r.error === 'auth' ? 'دوباره وارد حساب شو.' : 'شماره درست نیست. شمارهٔ موبایل کامل را بنویس، مثلاً 09121234567');
+        } catch (e) { alert('ثبت نشد؛ اینترنت را بررسی کن.'); }
+        b.disabled = false; b.textContent = 'ثبت';
+      };
+      b.onclick = save; i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+    }
     async function refreshMyPhone() {
       const row = document.getElementById('myPhoneRow'); if (!row || !currentUser) return;
       try {
         const j = await phoneCall('me', {});
-        row.innerHTML = j.has ? ('📱 شمارهٔ شما ثبت است (…' + j.last4 + ') — <a href="#" id="myPhoneEdit">تغییر</a>') : '📱 شمارهٔ خودت را <a href="#" id="myPhoneEdit">ثبت کن</a> تا دوستانت با شماره پیدایت کنند.';
-        const a = document.getElementById('myPhoneEdit'); if (a) a.onclick = async ev => { ev.preventDefault(); const v = prompt('شماره موبایل شما (مثلاً 0912…)'); if (!v) return; const r = await phoneCall('set', { phone: v }); if (r.ok) { showToast('✅ شماره ثبت شد'); refreshMyPhone(); } else alert(r.error === 'taken' ? 'این شماره قبلاً برای حساب دیگری ثبت شده' : 'شماره درست نیست'); };
+        if (j.has) {
+          try { localStorage.setItem('gofta_phone_ok', '1'); } catch (e) {}
+          row.innerHTML = '📱 شمارهٔ شما ثبت است (…' + j.last4 + ') — دوستانت با شماره پیدایت می‌کنند. <a href="#" id="myPhoneEdit">تغییر</a>';
+          const a = document.getElementById('myPhoneEdit'); if (a) a.onclick = ev => { ev.preventDefault(); myPhoneForm(row, true); };
+        } else { try { localStorage.removeItem('gofta_phone_ok'); } catch (e) {} myPhoneForm(row, false); }
       } catch (e) {}
     }
+    // nudge (max every 3 days) for accounts without a registered number
+    window.__goftaPhoneNudge = async () => {
+      try {
+        if (!currentUser || currentUser.isAnonymous || localStorage.getItem('gofta_phone_ok')) return;
+        const k = 'gofta_phone_nag', t = +localStorage.getItem(k) || 0; if (Date.now() - t < 3 * 86400e3) return;
+        const j = await phoneCall('me', {}); if (!j || j.has) { if (j && j.has) localStorage.setItem('gofta_phone_ok', '1'); return; }
+        localStorage.setItem(k, Date.now());
+        const d = document.createElement('div'); d.id = 'goftaPhoneNudge';
+        d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:99990;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:14px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3);line-height:1.7';
+        d.innerHTML = '📱 شمارهٔ موبایلت را در گفتاپ ثبت کن تا دوستانت از دفترچه تلفن پیدایت کنند. <button type="button" style="margin-right:6px;background:#25D366;color:#0b0b0b;border:0;border-radius:999px;padding:4px 12px;font:inherit;font-weight:700">ثبت شماره</button><span style="float:left;cursor:pointer;padding:0 4px">✕</span>';
+        d.querySelector('button').onclick = () => { d.remove(); contactSheet(true); setTimeout(() => { try { document.getElementById('myPhoneInput').focus(); } catch (e) {} }, 900); };
+        d.querySelector('span').onclick = () => d.remove();
+        document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 20000);
+      } catch (e) {}
+    };
     window.__goftaRefreshMyPhone = refreshMyPhone;
     window.__goftaPicked = (name, num) => { if (num) addByPhone(num, name); };
     if (pb && (hasBridge || hasPicker)) {
@@ -6054,6 +6165,7 @@ async function shareMyLink() {
     if (!u) return;
     setTimeout(async () => {
       await loadContacts();
+      setTimeout(() => { try { window.__goftaPhoneNudge && window.__goftaPhoneNudge(); } catch (e) {} }, 4000);
       if (addUid && addUid !== u.uid) {
         await addContact(addUid);
         try { await setDoc(doc(db, 'users', addUid), { contactRequests: { [u.uid]: Date.now() } }, { merge: true }); } catch (e) {}
