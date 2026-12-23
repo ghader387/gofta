@@ -6096,7 +6096,7 @@ function stepStory(d) {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var M3U_URLS = ['channels.m3u', 'https://raw.githubusercontent.com/ghader387/gofta/main/channels.m3u'];
-  var LS_FAV = 'gofta_tv_favs', LS_RECENT = 'gofta_tv_recent', LS_LAST = 'gofta_tv_last', LS_CACHE = 'gofta_tv_m3u2', SS_BAD = 'gofta_tv_bad', LS_PROBE = 'gofta_tv_probe';
+  var LS_FAV = 'gofta_tv_favs', LS_RECENT = 'gofta_tv_recent', LS_LAST = 'gofta_tv_last', LS_CACHE = 'gofta_tv_m3u3', SS_BAD = 'gofta_tv_bad', LS_PROBE = 'gofta_tv_probe';
   var STALL_MS = 20000;
 
   // Built-in list: fallback when the playlist can't be fetched, and Persian names / backup URLs for known streams.
@@ -6104,8 +6104,9 @@ function stepStory(d) {
     { id: 'iranintl', name: 'ایران اینترنشنال', en: 'Iran International', group: 'News Satellite', urls: ['https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8', 'https://live.livetvstream.co.uk/LS-63503-4/index.m3u8'] },
     { id: 'bbcpersian', name: 'بی‌بی‌سی فارسی', en: 'BBC Persian', group: 'News Satellite', urls: ['https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8', 'https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/pc_hd_abr_v2.m3u8'] },
     { id: 'voapersian', name: 'صدای آمریکا فارسی', en: 'VOA Persian', group: 'News Satellite', urls: ['https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8', 'https://voa-lh.akamaihd.net/i/voapnn_7@72817/master.m3u8'] },
-    { id: 'radiofarda', name: 'رادیو فردا TV', en: 'Radio Farda TV', group: 'News Satellite', urls: ['https://rfe-lh.akamaihd.net/i/rfe_tvmc1@383622/master.m3u8'] },
-    { id: 'manoto', name: 'منوتو', en: 'Manoto', group: 'Entertainment', urls: ['https://d6kn5bcgzkd2t.cloudfront.net/live_1500.m3u8'] },
+    { id: 'radiofarda', name: 'رادیو فردا TV', en: 'Radio Farda TV', group: 'News Satellite', urls: ['https://rferl-ingest.akamaized.net/hls/live/2121768/tvmc01/playlist.m3u8'] },
+    { id: 'radiofardaaudio', name: 'رادیو فردا (صوتی)', en: 'Radio Farda', group: 'News Satellite', urls: ['https://rferl-ingest.akamaized.net/hls/live/2121744/axia15/playlistaxia15.m3u8'] },
+    { id: 'radioazadi', name: 'رادیو آزادی (صوتی)', en: 'Radio Azadi', group: 'News Satellite', urls: ['https://rferl-ingest.akamaized.net/hls/live/2121752/axia05/master.m3u8'] },
     { id: 'mbcpersia', name: 'MBC Persia', en: 'MBC Persia', group: 'Entertainment', urls: ['https://hls.mbcpersia.live/hls/stream.m3u8'] }
   ];
   var GROUP_FA = { 'news satellite': 'خبر ماهواره‌ای', 'news': 'خبری', 'entertainment': 'سرگرمی', 'national ir': 'ملی / داخلی', 'national': 'ملی / داخلی', 'sports': 'ورزشی', 'sport': 'ورزشی', 'kids': 'کودک', 'music': 'موسیقی', 'movies': 'فیلم', 'religious': 'مذهبی', 'documentary': 'مستند' };
@@ -6414,7 +6415,7 @@ function stepStory(d) {
     });
   }
   function playUrl(url) {
-    try { if (window.__goftaRelay && /^https:\/\/[^/]*(akamaized\.net|akamaihd\.net|livetvstream\.co\.uk|mbcpersia\.live|cloudfront\.net)\//.test(url)) url = 'https://tv.goftap.ir/' + url.replace(/^https:\/\//, ''); } catch (e) {}
+    try { if (window.__goftaRelay && /^https:\/\/[^/]*(akamaized\.net|akamaihd\.net|livetvstream\.co\.uk|mbcpersia\.live|cloudfront\.net|edgenextcdn\.net)\//.test(url)) url = 'https://api.goftap.ir/__tv/' + url.replace(/^https:\/\//, ''); } catch (e) {}
     destroy(); hideError(); setLoading(true);
     var v = $('tvVideo'); if (!v || !cur) return;
     var token = ++playToken;
