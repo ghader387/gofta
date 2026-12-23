@@ -1,0 +1,11 @@
+{
+ "web": "202612232258",
+ "apk": {
+  "versionCode": 11,
+  "versionName": "2.0",
+  "url": "https://goftap.ir/gofta.apk",
+  "size": 103692,
+  "sha256": "f6f27d64088ad5a06bf78f8f0514adcebf70f8d25d7f0d2d80ae14c809716df4",
+  "notes": "به‌روزرسانی خودکار داخل برنامه، افزودن مخاطب با شماره درست شد."
+ }
+}
