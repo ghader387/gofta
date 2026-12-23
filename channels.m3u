@@ -11,9 +11,11 @@ https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persia
 #EXTINF:-1 group-title="خبری",صدای آمریکا فارسی
 https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8
 #EXTINF:-1 group-title="خبری",رادیو فردا TV
-https://rfe-lh.akamaihd.net/i/rfe_tvmc1@383622/master.m3u8
-#EXTINF:-1 group-title="سرگرمی و عمومی",من و تو
-https://d6kn5bcgzkd2t.cloudfront.net/live_1500.m3u8
+https://rferl-ingest.akamaized.net/hls/live/2121768/tvmc01/playlist.m3u8
+#EXTINF:-1 group-title="خبری",رادیو فردا (صوتی)
+https://rferl-ingest.akamaized.net/hls/live/2121744/axia15/playlistaxia15.m3u8
+#EXTINF:-1 group-title="خبری",رادیو آزادی (صوتی)
+https://rferl-ingest.akamaized.net/hls/live/2121752/axia05/master.m3u8
 #EXTINF:-1 group-title="سرگرمی و عمومی",MBC Persia
 https://hls.mbcpersia.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://www.aparatchi.com/images/chanells-logo/4kurd.svg" group-title="موسیقی",4Kurd
@@ -161,8 +163,6 @@ https://itnhls.wns.live/hls/stream.m3u8
 https://hls.yourtime.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="" group-title="سرگرمی و عمومی",AVA Family
 https://familyhls.avatv.live/hls/stream.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/4uTMnPb.png" group-title="خبری",BBC Persian
-https://vs-cmaf-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/hevc_iptv_mse_v0.mpd
 #EXTINF:-1 tvg-logo="https://i.imgur.com/TnQYtKh.png" group-title="سرگرمی و عمومی",Ganj e Hozour TV
 https://media.parvizshahbazi.com/ganjehozour/Main_tv/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/aeS4Sjv.png" group-title="مذهبی",ICnet 1
