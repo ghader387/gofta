@@ -1446,7 +1446,7 @@ body.tvOpen #tabBar { display: none !important; }
 .botKb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .botKb button{background:rgba(31,157,85,.18);color:inherit;border:1px solid rgba(31,157,85,.55);border-radius:14px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
 </style>
-</head>
+<script>window.__gdbOldApp=function(){try{var k="gdb_oldapp_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<12*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){}var d=document.createElement("div");d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ جدید اپ اندروید گفتاپ آمده. برای اینکه تماس‌ها و پیام‌ها وقتی برنامه بسته است برسند، آن را نصب کنید. <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};</script></head>
 <body>
 
 <!-- Auth -->
@@ -2025,12 +2025,12 @@ import {
   sendPasswordResetEmail, sendEmailVerification, updateProfile,
   setPersistence, browserLocalPersistence, deleteUser,
   linkWithCredential, reload, fetchSignInMethodsForEmail
-} from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
+} from './lib/gdb.js?v=12231802';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, addDoc, doc, updateDoc, deleteDoc, query, orderBy,
   onSnapshot, limit, setDoc, getDoc, getDocFromCache, getDocs, where, Timestamp, deleteField
-} from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+} from './lib/gdb.js?v=12231802';
 import {
   getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject
 } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-storage.js';
@@ -3196,7 +3196,7 @@ function showNotifBanner() {
 }
 
 // ===================== Push (Cloudflare Worker) =====================
-const PUSH_URL = VIA_RELAY ? 'https://api.goftap.ir/__push' : 'https://gofta-push.gofta.workers.dev';
+const PUSH_URL = 'https://api.goftap.ir/db';
 window.__goftaPush = PUSH_URL; window.__goftaAuth = auth;
 function pushNotify(body) {
   try { fetch(PUSH_URL + '/notify', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (e) {}
@@ -3586,7 +3586,7 @@ onAuthStateChanged(auth, async user => {
         try { await sendEmailVerification(auth.currentUser); showToast('📧 لینک تأیید فرستاده شد'); } catch (e) { showToast('ارسال نشد؛ بعداً دوباره امتحان کن'); }
       }
     }, 2500);
-    try { if (window.GoftaAndroid && window.GoftaAndroid.setSession) window.GoftaAndroid.setSession(user.uid, user.refreshToken || '', String(currentNickname || '')); } catch (e) {}
+    try { if (window.GoftaAndroid && window.GoftaAndroid.setSession) { if (window.GoftaAndroid.supportsGdb) window.GoftaAndroid.setSession(user.uid, user.refreshToken || '', String(currentNickname || '')); else { try { window.GoftaAndroid.clearSession(); } catch (x) {} window.__gdbOldApp && window.__gdbOldApp(); } } } catch (e) {}
   } else {
     currentUser = null;
     try { localStorage.removeItem('gofta_auth'); } catch (e) {}
@@ -5448,7 +5448,7 @@ async function handleIncomingCallFromPush(callId, autoAccept) {
 
 // ===================== Group Call (LiveKit, self-hosted on api.goftap.ir) =====================
 // دکمه دوربین بالا: در چت دونفره = تماس تصویری دونفره؛ در گروه = تماس گروهی تا ۸ نفر
-const LK_TOKEN_URL = 'https://api.goftap.ir/__lk/token', LK_MAX = 8;
+const LK_TOKEN_URL = 'https://api.goftap.ir/db/lk/token', LK_MAX = 8;
 groupCallBtn.title = 'تماس تصویری'; groupCallBtn.setAttribute('aria-label', 'تماس تصویری');
 function lkChoose() {
   return new Promise(res => {
@@ -6179,7 +6179,7 @@ function stepStory(d) {
   }
   function esc(t) { return String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
   function showToken(bot, token) {
-    const base = window.__goftaPush.replace('/__push', '') + '/__push/bot' + token;
+    const base = window.__goftaPush + '/bot' + token;
     const box = $('bfTokenBox'); box.style.display = 'block';
     box.innerHTML = '🔑 توکن ربات <b>' + esc(bot.name) + '</b> (جایی امن نگه دار؛ دوباره نشان داده نمی‌شود):<code>' + esc(token) + '</code>' +
       (bot.mode === 'api' ? 'دریافت پیام‌ها:<code>' + esc(base) + '/getUpdates</code>ارسال پیام:<code>' + esc(base) + '/sendMessage?chat_id=CHAT_ID&amp;text=سلام</code>' : '') +
@@ -6788,10 +6788,10 @@ function stepStory(d) {
         <p class="bfSub" style="text-align:right;direction:rtl">⚠️ «توکن» مثل رمز است؛ به کسی ندهید. اگر لو رفت، «توکن جدید» بزنید.</p>
 
         <details><summary class="bfSub" style="text-align:right;direction:rtl;cursor:pointer">برای برنامه‌نویس‌ها (API شبیه تلگرام)</summary>
-        <div class="bfSub" style="text-align:left">Base: https://api.goftap.ir/__push/bot&lt;TOKEN&gt;/<br>
+        <div class="bfSub" style="text-align:left">Base: https://api.goftap.ir/db/bot&lt;TOKEN&gt;/<br>
           GET getMe · GET getUpdates?offset=&lt;last update_id+1&gt;<br>POST sendMessage {chat_id, text} · POST sendPhoto {chat_id, photo, caption}<br>POST setWebhook {url} · deleteWebhook</div>
 <code dir="ltr" style="white-space:pre;overflow:auto">import requests, time
-T = "TOKEN"; B = f"https://api.goftap.ir/__push/bot{T}/"
+T = "TOKEN"; B = f"https://api.goftap.ir/db/bot{T}/"
 off = 0
 while True:
     for u in requests.get(B+"getUpdates", params={"offset": off}).json()["result"]:
