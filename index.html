@@ -1776,6 +1776,16 @@ body.tvOpen #tabBar { display: none !important; }
     <div class="reply-info"><strong id="replySender"></strong><span id="replyText"></span></div>
     <button id="cancelReplyBtn">✕</button>
   </div>
+  <div id="emojiKb" style="display:none;max-height:42vh;overflow-y:auto;background:var(--bg-form,#1f2c34);padding:6px 6px 10px;border-top:1px solid rgba(127,127,127,.25)">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:4px 2px 8px;position:sticky;top:0;background:inherit;z-index:1">
+      <button type="button" id="dictateBtn" style="border:0;border-radius:18px;padding:7px 12px;background:#0f9d58;color:#fff;font:inherit;font-size:14px">🗣 گفتن به‌جای نوشتن</button>
+      <button type="button" data-fmt="*" style="border:0;border-radius:14px;padding:6px 10px;font-weight:700">B</button>
+      <button type="button" data-fmt="_" style="border:0;border-radius:14px;padding:6px 10px;font-style:italic">I</button>
+      <button type="button" data-fmt="~" style="border:0;border-radius:14px;padding:6px 10px;text-decoration:line-through">S</button>
+      <button type="button" data-fmt="```" style="border:0;border-radius:14px;padding:6px 10px;font-family:monospace">&lt;/&gt;</button>
+    </div>
+    <div id="emojiKbGrid" style="display:grid;grid-template-columns:repeat(8,1fr);gap:2px;font-size:26px;text-align:center"></div>
+  </div>
   <div id="recordingBar">
     <span class="redDot"></span><span id="recordingTime">0:00</span>
     <button class="cancelRec" id="cancelRecBtn">لغو</button>
@@ -1785,6 +1795,7 @@ body.tvOpen #tabBar { display: none !important; }
   <form id="form">
     <div class="composer">
       <input type="text" id="text" placeholder="پیام" autocomplete="off" enterkeyhint="send">
+      <button type="button" id="emojiKbBtn" title="اموجی" aria-label="اموجی" style="background:none;border:0;font-size:22px;padding:4px 6px;cursor:pointer;line-height:1">😊</button>
       <button type="button" id="attachBtn" title="پیوست" aria-label="پیوست"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></svg></button>
       <div id="attachMenu" role="menu"><label for="imageInput" title="عکس" aria-label="عکس"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.5-2h6.4l1.5 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.7"/></svg><span>عکس / دوربین</span></label><input type="file" id="imageInput" accept="image/*,.heic,.heif,image/heic,image/heif"><label for="videoInput" title="ویدیو" aria-label="ویدیو"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></svg><span>فیلم</span></label><input type="file" id="videoInput" accept="video/*,video/mp4,video/webm,video/quicktime"><label for="fileInput" title="فایل" aria-label="فایل"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></svg><span>فایل</span></label><input type="file" id="fileInput"></div>
     </div>
@@ -2782,6 +2793,66 @@ function createChatImage(url, { openOnClick = true } = {}) {
   return img;
 }
 
+
+// ===================== Rich text (WhatsApp style) + emoji keyboard + dictation =====================
+function richText(el, text) {
+  text = String(text == null ? '' : text);
+  const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  let h = esc(text);
+  const codes = [];
+  h = h.replace(/```([\s\S]+?)```/g, (m, c) => { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  h = h.replace(/(https?:\/\/[^\s<]+[^\s<.,!?؟،)\]])/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:#53bdeb;text-decoration:underline;word-break:break-all">$1</a>');
+  h = h.replace(/(^|[\s(])\*([^*\n]+)\*(?=$|[\s).,!?؟،])/g, '$1<b>$2</b>');
+  h = h.replace(/(^|[\s(])_([^_\n]+)_(?=$|[\s).,!?؟،])/g, '$1<i>$2</i>');
+  h = h.replace(/(^|[\s(])~([^~\n]+)~(?=$|[\s).,!?؟،])/g, '$1<s>$2</s>');
+  h = h.replace(/\u0000(\d+)\u0000/g, (m, i) => '<code style="font-family:monospace;background:rgba(127,127,127,.18);padding:1px 4px;border-radius:4px">' + codes[+i] + '</code>');
+  h = h.replace(/\n/g, '<br>');
+  el.innerHTML = h;
+}
+(function initEmojiKb() {
+  const btn = document.getElementById('emojiKbBtn'), kb = document.getElementById('emojiKb'), grid = document.getElementById('emojiKbGrid');
+  if (!btn || !kb || !grid) return;
+  const EM = '😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 🤥 😶 😐 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👿 👻 💀 👽 🤖 💩 😺 😸 😹 😻 😼 😽 🙀 😿 😾 👋 🤚 ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 ✍️ 💪 🦾 👀 👁 👄 💋 👶 👧 🧒 👦 👩 🧑 👨 👵 🧓 👴 👮 👷 💂 🕵️ 👩‍⚕️ 👨‍⚕️ 👩‍🎓 👨‍🎓 👩‍🍳 👨‍🍳 👰 🤵 👸 🤴 🧕 👲 🤰 🤱 🎅 🤶 🧑‍🎄 💃 🕺 👪 👫 👬 👭 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ☮️ ✝️ ☪️ 🕉 ☯️ ✨ ⭐️ 🌟 💫 🔥 💥 ☀️ 🌤 ⛅️ 🌧 ⛈ ❄️ ☃️ 🌈 🌙 🌸 🌹 🌺 🌻 🌼 🌷 🌱 🌿 ☘️ 🍀 🍁 🍂 🌳 🌴 🌵 🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦅 🦉 🐴 🦄 🐝 🦋 🐌 🐞 🐢 🐍 🐟 🐬 🐳 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🥦 🥒 🌶 🌽 🥕 🥔 🍞 🧀 🥚 🍳 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🌮 🥗 🍝 🍜 🍲 🍛 🍣 🍚 🍰 🎂 🧁 🍫 🍬 🍭 🍩 🍪 ☕️ 🍵 🥤 🧃 🥛 🍷 🍺 ⚽️ 🏀 🏈 ⚾️ 🎾 🏐 🏓 🏸 🥊 🏆 🥇 🎮 🎲 🎯 🎵 🎶 🎤 🎧 🎹 🎸 🎁 🎉 🎊 🎈 🕯 💡 📱 💻 ⌚️ 📷 📞 ☎️ 📺 📻 ⏰ ⏳ 💰 💵 💳 💎 🔑 🏠 🏡 🏢 🏥 🏫 🕌 ⛪️ 🚗 🚕 🚌 🚑 🚒 🚲 🛵 ✈️ 🚀 🚢 ⛵️ 🗺 🇮🇷 ✅ ❌ ❗️ ❓ ⚠️ 💯 🔔 📌 📍 ✏️ 📝 📚 📖 💬 💭 🗨 ➕ ➖ ✔️ ☑️ 🔴 🟢 🔵 ⚪️ ⚫️'.split(' ').filter(Boolean);
+  let built = false;
+  const insert = t => {
+    const i = textInput; const a = i.selectionStart != null ? i.selectionStart : i.value.length, b = i.selectionEnd != null ? i.selectionEnd : a;
+    i.value = i.value.slice(0, a) + t + i.value.slice(b); const p = a + t.length;
+    try { i.setSelectionRange(p, p); } catch (e) {}
+    i.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const build = () => {
+    if (built) return; built = true;
+    let recent = []; try { recent = JSON.parse(localStorage.getItem('gofta_emoji_recent') || '[]'); } catch (e) {}
+    const list = recent.concat(EM.filter(x => !recent.includes(x)));
+    grid.innerHTML = list.map(e => '<button type="button" style="background:none;border:0;font-size:26px;padding:4px 0;cursor:pointer">' + e + '</button>').join('');
+  };
+  btn.addEventListener('click', e => { e.preventDefault(); build(); const show = kb.style.display === 'none'; kb.style.display = show ? 'block' : 'none'; if (show) { try { textInput.blur(); } catch (e) {} } });
+  textInput.addEventListener('focus', () => { kb.style.display = 'none'; });
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const em = b.textContent; insert(em);
+    try { let r = JSON.parse(localStorage.getItem('gofta_emoji_recent') || '[]'); r = [em].concat(r.filter(x => x !== em)).slice(0, 16); localStorage.setItem('gofta_emoji_recent', JSON.stringify(r)); } catch (e2) {}
+  });
+  kb.querySelectorAll('[data-fmt]').forEach(fb => fb.addEventListener('click', () => {
+    const m = fb.getAttribute('data-fmt'), i = textInput; const a = i.selectionStart || 0, b = i.selectionEnd || 0;
+    if (b > a) { i.value = i.value.slice(0, a) + m + i.value.slice(a, b) + m + i.value.slice(b); try { i.setSelectionRange(b + 2 * m.length, b + 2 * m.length); } catch (e) {} }
+    else { insert(m + m); try { const p = (i.selectionStart || 0) - m.length; i.setSelectionRange(p, p); } catch (e) {} }
+    i.focus();
+  }));
+  const dict = document.getElementById('dictateBtn');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  if (dict) dict.addEventListener('click', () => {
+    if (!SR) { alert('برای تبدیل صدا به متن، روی کادر پیام بزنید و دکمه‌ی میکروفون کیبورد گوشی را بزنید و حرف بزنید (در آیفون و اندروید هست).\nاگر میکروفون کیبورد را ندارید، در تنظیمات کیبورد «دیکته / Voice typing» را روشن کنید و زبان فارسی را اضافه کنید.'); return; }
+    if (rec) { try { rec.stop(); } catch (e) {} return; }
+    rec = new SR(); rec.lang = 'fa-IR'; rec.interimResults = false; rec.continuous = false;
+    dict.textContent = '🔴 در حال گوش دادن... (برای توقف بزن)';
+    rec.onresult = ev => { let t = ''; for (let k = ev.resultIndex; k < ev.results.length; k++) t += ev.results[k][0].transcript; if (t) insert((textInput.value && !/\s$/.test(textInput.value) ? ' ' : '') + t); };
+    rec.onerror = ev => { showToast(ev.error === 'not-allowed' ? 'اجازه‌ی میکروفون داده نشد' : 'تشخیص صدا کار نکرد؛ از میکروفون کیبورد گوشی استفاده کنید'); };
+    rec.onend = () => { rec = null; dict.textContent = '🗣 گفتن به‌جای نوشتن'; };
+    try { rec.start(); } catch (e) { rec = null; dict.textContent = '🗣 گفتن به‌جای نوشتن'; }
+  });
+})();
+
 // ===================== Photo save / viewer / cache =====================
 async function saveImageToPhone(url, silent) {
   try {
@@ -3302,7 +3373,7 @@ if (e2eSetKeyBtn) {
         const t = el.querySelector('.text-content');
         if (t) {
           if (plain != null) {
-            t.textContent = plain;
+            richText(t, plain);
             el.classList.remove('e2e-fail');
           } else {
             t.textContent = '🔒 قابل خواندن نیست — رمز اتاق را یکسان کنید';
@@ -3979,7 +4050,7 @@ function renderMessage(data, mine) {
     div.dataset.iv = data.iv || '';
     E2E.decryptText(currentRoom, data).then(plain => {
       if (plain != null) {
-        t.textContent = plain;
+        richText(t, plain);
         data._plain = plain;
       } else {
         t.textContent = '🔒 قابل خواندن نیست — از «تنظیم رمز اتاق» رمز یکسان بگذارید';
@@ -3987,7 +4058,7 @@ function renderMessage(data, mine) {
       }
     });
   } else if (data.text) {
-    const t = document.createElement('span'); t.className = 'text-content'; t.textContent = data.text; div.appendChild(t);
+    const t = document.createElement('span'); t.className = 'text-content'; richText(t, data.text); div.appendChild(t);
   }
   if (data.imageUrl) { div.appendChild(createChatImage(data.imageUrl)); try { AutoSave.maybe(data); } catch (e) {} }
   if (data.videoUrl) {
