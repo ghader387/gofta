@@ -1359,6 +1359,15 @@ body.dark .tvThumb.hasLogo { background: #2c2c2e; }
 #tvFsExit { position: absolute; top: calc(10px + var(--sat)); left: calc(10px + var(--sal)); z-index: 6; display: none; background: rgba(0,0,0,.5); }
 #tvOverlay.isFs #tvFsExit { display: inline-flex; }
 #tvOverlay.fakeFs #tvPlayerWrap { position: fixed; inset: 0; z-index: 5; max-height: none; aspect-ratio: auto; height: 100%; }
+/* update58: immersive TV (button or landscape) - video fills the whole screen, chrome auto-hides */
+#tvOverlay.tvImm { overflow: hidden !important; }
+#tvOverlay.tvImm #tvPlayerWrap { position: fixed; left: 0; top: 0; right: auto; bottom: auto; width: 100vw; height: 100vh; height: 100dvh; max-height: none !important; aspect-ratio: auto; z-index: 5; background: #000; }
+#tvOverlay.tvImm #tvVideo { top: var(--sat); left: var(--sal); right: auto; bottom: auto; width: calc(100% - var(--sal) - var(--sar)); height: calc(100% - var(--sat) - var(--sab)); object-fit: contain; background: #000; }
+#tvOverlay.tvImm #tvCtrlBar, #tvOverlay.tvImm .tvPlBody, #tvOverlay.tvImm #tvFsExit { display: none !important; }
+#tvOverlay.tvImm #tvHeader { position: fixed; top: 0; left: 0; right: 0; z-index: 7; min-height: 0; background: linear-gradient(rgba(0,0,0,.78), rgba(0,0,0,.35) 70%, rgba(0,0,0,0)); padding: calc(8px + var(--sat)) calc(12px + var(--sar)) 22px calc(12px + var(--sal)); opacity: 0; pointer-events: none; transition: opacity .25s; }
+#tvOverlay.tvImm.tvUi #tvHeader { opacity: 1; pointer-events: auto; }
+#tvOverlay.tvImm:not(.tvUi) #tvPlayerWrap { cursor: none; }
+#tvOverlay:fullscreen, #tvOverlay:-webkit-full-screen { width: 100%; height: 100%; background: #000; }
 #tvPlayerWrap:fullscreen { max-height: none; aspect-ratio: auto; height: 100%; }
 #tvPlayerWrap:-webkit-full-screen { max-height: none; height: 100%; }
 #tvCtrlBar { display: flex; gap: 10px; padding: 10px calc(12px + var(--sar)) 6px calc(12px + var(--sal)); background: #0b0b0b; flex-shrink: 0; }
@@ -1446,7 +1455,8 @@ body.tvOpen #tabBar { display: none !important; }
 .botKb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .botKb button{background:rgba(31,157,85,.18);color:inherit;border:1px solid rgba(31,157,85,.55);border-radius:14px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
 </style>
-<script>window.__gdbOldApp=function(){try{var k="gdb_oldapp_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<12*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){}var d=document.createElement("div");d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ جدید اپ اندروید گفتاپ آمده. برای اینکه تماس‌ها و پیام‌ها وقتی برنامه بسته است برسند، آن را نصب کنید. <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};</script></head>
+<script>window.__gdbOldApp=function(){try{var k="gdb_oldapp_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<12*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){}var d=document.createElement("div");d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ جدید اپ اندروید گفتاپ آمده. برای اینکه تماس‌ها و پیام‌ها وقتی برنامه بسته است برسند، آن را نصب کنید. <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};
+window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersion||A.appVersion()>=10)return;var k="gofta_upd19_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<24*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){return}var d=document.createElement("div");d.id="goftaUpd19";d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ ۱.۹ اپ اندروید گفتاپ آمده: تلویزیون تمام‌صفحه‌ی واقعی (بدون نوار بالا و پایین گوشی). <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود و نصب</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};</script></head>
 <body>
 
 <!-- Auth -->
@@ -3586,7 +3596,7 @@ onAuthStateChanged(auth, async user => {
         try { await sendEmailVerification(auth.currentUser); showToast('📧 لینک تأیید فرستاده شد'); } catch (e) { showToast('ارسال نشد؛ بعداً دوباره امتحان کن'); }
       }
     }, 2500);
-    try { if (window.GoftaAndroid && window.GoftaAndroid.setSession) { if (window.GoftaAndroid.supportsGdb) window.GoftaAndroid.setSession(user.uid, user.refreshToken || '', String(currentNickname || '')); else { try { window.GoftaAndroid.clearSession(); } catch (x) {} window.__gdbOldApp && window.__gdbOldApp(); } } } catch (e) {}
+    try { if (window.GoftaAndroid && window.GoftaAndroid.setSession) { if (window.GoftaAndroid.supportsGdb) { window.GoftaAndroid.setSession(user.uid, user.refreshToken || '', String(currentNickname || '')); try { window.__goftaAppUpd && window.__goftaAppUpd(); } catch (x) {} } else { try { window.GoftaAndroid.clearSession(); } catch (x) {} window.__gdbOldApp && window.__gdbOldApp(); } } } catch (e) {}
   } else {
     currentUser = null;
     try { localStorage.removeItem('gofta_auth'); } catch (e) {}
@@ -6640,6 +6650,7 @@ function stepStory(d) {
     }
     if (!ch) ch = byId(lsGet(LS_LAST, '')) || channels[0];
     play(ch);
+    setTimeout(onOrient, 0);
   }
   function doClose() {
     exitFs();
@@ -6650,34 +6661,109 @@ function stepStory(d) {
     renderHome();
   }
   function close() {
-    if (pushed) { pushed = false; try { history.back(); } catch (e) {} }
+    var n = 0; if (fsPushed) { fsPushed = false; n++; } if (pushed) { pushed = false; n++; }
     doClose();
+    if (n) { try { history.go(-n); } catch (e) {} }
   }
-  window.addEventListener('popstate', function () { if (pushed && isOpen()) { pushed = false; doClose(); } });
+  window.addEventListener('popstate', function () { if (ignorePop || fsPushed) return; if (pushed && isOpen()) { pushed = false; doClose(); } });
 
-  // ---------- fullscreen ----------
+  // ---------- fullscreen (update58: immersive TV) ----------
+  // tvImm = video fills the whole screen (CSS), header auto-hides after 3 s, tap shows it.
+  // Android app 1.9+: GoftaAndroid.setFullscreen(true) hides status + navigation bars (immersive) and allows landscape.
+  // Other browsers: Fullscreen API on the overlay (+ orientation lock); iPhone button: native video fullscreen.
+  var imm = false, immBy = '', uiT = null, fsPushed = false, ignorePop = false, realFsAt = 0, oldAppHinted = false;
   function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
-  function exitFs() {
-    var o = $('tvOverlay'); if (o && o.classList.contains('fakeFs')) { o.classList.remove('fakeFs', 'isFs'); }
-    if (fsEl()) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
-    try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
-  }
-  function enterFs() {
-    var w = $('tvPlayerWrap'), v = $('tvVideo'), o = $('tvOverlay');
-    function fake() { o.classList.add('fakeFs', 'isFs'); }
-    if (isIOS() && v && v.webkitEnterFullscreen && !w.requestFullscreen) { try { v.webkitEnterFullscreen(); return; } catch (e) {} }
-    var req = w.requestFullscreen || w.webkitRequestFullscreen;
-    if (!req) { if (v && v.webkitEnterFullscreen) { try { v.webkitEnterFullscreen(); return; } catch (e) {} } fake(); return; }
+  function nativeFs(on, by) {
+    var A = window.GoftaAndroid;
     try {
-      var p = req.call(w);
-      var after = function () { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} };
-      if (p && p.then) p.then(after).catch(fake); else after();
-    } catch (e) { fake(); }
+      if (A && typeof A.setImmersive === 'function') { A.setImmersive(!!on, !!on && by === 'btn'); return true; } // rotation-entered: don't lock landscape, so turning back to portrait exits
+      if (A && typeof A.setFullscreen === 'function') { A.setFullscreen(!!on); return true; }
+    } catch (e) {}
+    return false;
   }
-  function toggleFs() { var o = $('tvOverlay'); if (fsEl() || (o && o.classList.contains('fakeFs'))) exitFs(); else enterFs(); }
-  function onFsChange() { var o = $('tvOverlay'); if (o && !o.classList.contains('fakeFs')) o.classList.toggle('isFs', !!fsEl()); }
+  function isLandscape() { try { return window.matchMedia('(orientation: landscape)').matches; } catch (e) { return window.innerWidth > window.innerHeight; } }
+  function isTouch() { try { return window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; } catch (e) { return false; } }
+  function showUi() {
+    var o = $('tvOverlay'), v = $('tvVideo'); if (!o || !imm) return;
+    o.classList.add('tvUi'); if (v) v.controls = true;
+    clearTimeout(uiT); uiT = setTimeout(hideUi, 3000);
+  }
+  function hideUi() {
+    clearTimeout(uiT); uiT = null;
+    var o = $('tvOverlay'), v = $('tvVideo'); if (!o || !imm) return;
+    o.classList.remove('tvUi'); if (v) v.controls = false;
+  }
+  function setImm(on, by) {
+    var o = $('tvOverlay'), v = $('tvVideo'); if (!o) return;
+    if (on) {
+      if (!imm) { try { history.pushState({ goftaTv: 1, goftaTvFs: 1 }, ''); fsPushed = true; } catch (e) { fsPushed = false; } }
+      imm = true; immBy = by || immBy || 'btn';
+      o.classList.add('tvImm', 'isFs'); document.body.classList.add('tvImmOn');
+      if (!nativeFs(true, immBy) && window.GoftaAndroid && !oldAppHinted) {
+        oldAppHinted = true; try { window.GoftaAndroid.toast('برای تمام‌صفحه‌ی کامل (بدون نوار گوشی) نسخهٔ ۱.۹ اپ را از goftap.ir نصب کنید'); } catch (e) {}
+      }
+      showUi();
+    } else {
+      if (!imm) return;
+      imm = false; immBy = '';
+      clearTimeout(uiT); uiT = null;
+      o.classList.remove('tvImm', 'tvUi', 'isFs', 'fakeFs'); document.body.classList.remove('tvImmOn');
+      if (v) v.controls = true;
+      nativeFs(false);
+      if (fsPushed) { fsPushed = false; ignorePop = true; try { history.back(); } catch (e) { ignorePop = false; } }
+    }
+  }
+  function lockLandscape() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} }
+  function unlockOrientation() { try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {} }
+  function exitFs() {
+    setImm(false);
+    if (fsEl()) { try { var p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    unlockOrientation();
+  }
+  function enterFs(by) {
+    var o = $('tvOverlay'), v = $('tvVideo'); if (!o) return;
+    by = by || 'btn';
+    // iPhone (no element fullscreen): the native video player is the only real full screen
+    if (by === 'btn' && isIOS() && v && v.webkitEnterFullscreen && !o.requestFullscreen && !o.webkitRequestFullscreen) {
+      try { v.webkitEnterFullscreen(); return; } catch (e) {}
+    }
+    setImm(true, by);
+    if (window.GoftaAndroid && (typeof window.GoftaAndroid.setImmersive === 'function' || typeof window.GoftaAndroid.setFullscreen === 'function')) return; // app handles bars + rotation
+    if (by !== 'btn') return; // Fullscreen API needs a user gesture
+    var req = o.requestFullscreen || o.webkitRequestFullscreen;
+    if (!req) return; // CSS immersive only
+    try {
+      var p = req.call(o);
+      if (p && p.then) p.then(lockLandscape).catch(function () {}); else lockLandscape();
+    } catch (e) {}
+  }
+  function toggleFs() { if (imm || fsEl()) exitFs(); else enterFs('btn'); }
+  function onFsChange() {
+    if (fsEl()) { realFsAt = Date.now(); return; }
+    // left real fullscreen (system back / Esc): leave immersive too - unless the WebView bounced it immediately
+    if (realFsAt && imm && Date.now() - realFsAt > 1000 && !(immBy === 'rot' && isLandscape() && isTouch())) { setImm(false); unlockOrientation(); }
+    realFsAt = 0;
+  }
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
+  function onOrient() {
+    if (!isOpen() || !isTouch()) return;
+    if (isLandscape()) { if (!imm) enterFs('rot'); }
+    else if (imm && immBy === 'rot') exitFs();
+  }
+  try { var mqL = window.matchMedia('(orientation: landscape)'); if (mqL.addEventListener) mqL.addEventListener('change', onOrient); else if (mqL.addListener) mqL.addListener(onOrient); } catch (e) {}
+  window.addEventListener('orientationchange', function () { setTimeout(onOrient, 250); });
+  (function () {
+    var w = $('tvPlayerWrap'); if (!w) return;
+    // tap anywhere on the picture shows the header + controls for 3 s
+    w.addEventListener('click', function (e) { if (!imm || e.target.closest('#tvError button, #tvError a')) return; showUi(); }, true);
+    w.addEventListener('mousemove', function () { if (imm) showUi(); });
+    var h = $('tvHeader'); if (h) h.addEventListener('click', function () { if (imm) showUi(); });
+  })();
+  window.addEventListener('popstate', function (e) {
+    if (ignorePop) { ignorePop = false; return; }
+    if (fsPushed && imm) { fsPushed = false; setImm(false); if (fsEl()) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (x) {} } unlockOrientation(); }
+  });
 
   // ---------- wiring ----------
   function bind(id, fn) { var el = $(id); if (el) el.addEventListener('click', fn); }
@@ -6712,7 +6798,7 @@ function stepStory(d) {
   (function () {
     var o = $('tvOverlay'); if (!o) return; var sx = 0, sy = 0, on = false;
     o.addEventListener('touchstart', function (e) {
-      if (o.classList.contains('isFs') || e.touches.length !== 1) { on = false; return; }
+      if (o.classList.contains('isFs') || o.classList.contains('tvImm') || e.touches.length !== 1) { on = false; return; }
       on = !!e.target.closest('#tvHeader, #tvPlayerWrap') && !e.target.closest('video'); sx = e.touches[0].clientX; sy = e.touches[0].clientY;
     }, { passive: true });
     o.addEventListener('touchend', function (e) {
