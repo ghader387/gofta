@@ -3966,7 +3966,7 @@ function subscribeMessages() {
         const el = document.querySelector(`[data-msg-id="${doc.id}"]`);
         if (el) {
           if (pending) el.classList.add('pending'); else el.classList.remove('pending');
-          const t = el.querySelector('.text-content'); if (t && data.text !== undefined) t.textContent = data.text;
+          const t = el.querySelector('.text-content'); if (t && data.text !== undefined) richText(t, data.text);
           const pl = el.querySelector('.pendingLabel'); if (!pending && pl) pl.remove();
         }
       } else if (change.type === 'removed') {
