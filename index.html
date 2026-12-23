@@ -4305,7 +4305,7 @@ if (videoInput) videoInput.addEventListener('change', async () => {
 micBtn.addEventListener('click', async () => {
   if (!navigator.mediaDevices?.getUserMedia) return alert('پشتیبانی نمی‌شود');
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); try { stream.__voiceMsg = true; } catch (e) {}
     let __mt = '';
     try { for (const t of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg']) { if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) { __mt = t; break; } } } catch (e) {}
     mediaRecorder = __mt ? new MediaRecorder(stream, { mimeType: __mt }) : new MediaRecorder(stream);
@@ -5312,7 +5312,21 @@ endCallBtn.addEventListener('click', () => endCall());
 
 async function endCall() { clog('endCall'); if (!callState.active) { cleanupCall(); return; } const cid = callState.callId; if (cid) try { updateDoc(doc(db, 'calls', cid), { status: 'ended' }).catch(() => {}); } catch (e) {} cleanupCall(); }
 
+
+// ---- track every camera/mic stream so ending a call always turns the camera/mic off (iOS red pill) ----
+window.__gStreams = window.__gStreams || new Set();
+try { if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && !navigator.mediaDevices.__gWrapped) {
+  const _gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+  navigator.mediaDevices.getUserMedia = async function (c) { const st = await _gum(c); try { window.__gStreams.add(st); } catch (e) {} return st; };
+  navigator.mediaDevices.__gWrapped = true;
+} } catch (e) {}
+function stopAllMedia(keepVoice) {
+  try { window.__gStreams.forEach(st => { if (keepVoice && st.__voiceMsg) return; try { st.getTracks().forEach(t => t.stop()); } catch (e) {} window.__gStreams.delete(st); }); } catch (e) {}
+  try { document.querySelectorAll('video').forEach(v => { if (v.srcObject && v.id !== 'tvVideo') { try { v.srcObject.getTracks && v.srcObject.getTracks().forEach(t => { if (t.readyState === 'live' && (t.kind === 'video' || t.kind === 'audio') && !t.remote) {} }); } catch (e) {} } }); } catch (e) {}
+}
 function cleanupCall() { clog('cleanup');
+  try { setTimeout(() => stopAllMedia(true), 0); setTimeout(() => stopAllMedia(true), 1500); } catch (e) {}
+  try { ['localVideo'].forEach(id => { const v = document.getElementById(id); if (v) v.srcObject = null; }); } catch (e) {}
   callState.unsubscribers.forEach(u => { try { u(); } catch (e) {} });
   callState.unsubscribers = [];
   if (callState.peerConnection) { try { callState.peerConnection.close(); } catch (e) {} callState.peerConnection = null; }
@@ -5548,7 +5562,9 @@ groupCallOverlay.addEventListener('click', () => { try { if (livekitRoom && !liv
 async function endGroupCall() {
   const r = livekitRoom; livekitRoom = null;
   if (r) { try { await r.disconnect(); } catch (e) {} }
+  try { if (r && r.localParticipant) r.localParticipant.trackPublications.forEach(p => { try { p.track && p.track.stop(); } catch (e) {} }); } catch (e) {}
   groupCallOverlay.classList.remove('active'); groupGrid.innerHTML = '';
+  try { stopAllMedia(true); setTimeout(() => stopAllMedia(true), 1500); } catch (e) {}
 }
 
 // ===================== URL params / Auto join =====================
