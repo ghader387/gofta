@@ -2055,7 +2055,7 @@ const auth = getAuth(app);
 if (VIA_RELAY) { try { auth.config.apiHost = 'api.goftap.ir'; auth.config.tokenApiHost = 'api.goftap.ir'; } catch (e) { console.warn('[relay] auth', e); } }
 auth.languageCode = 'fa'; // ایمیل‌های بازیابی/تأیید به فارسی (در صورت پشتیبانی قالب)
 if (VIA_RELAY) { try { if (!localStorage.getItem('gofta_qreset1')) { localStorage.setItem('gofta_qreset1', '1'); indexedDB.deleteDatabase('firestore/[DEFAULT]/' + firebaseConfig.projectId + '/main'); } } catch (e) {} }
-const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, VIA_RELAY ? { host: 'api.goftap.ir', ssl: true, experimentalAutoDetectLongPolling: true } : { experimentalForceLongPolling: true }));
+const db = initializeFirestore(app, Object.assign({ localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, VIA_RELAY ? { host: 'api.goftap.ir', ssl: true, experimentalForceLongPolling: true, experimentalLongPollingOptions: { timeoutSeconds: 25 } } : { experimentalForceLongPolling: true }));
 const storage = getStorage(app);
 
 const functions = getFunctions(app);
