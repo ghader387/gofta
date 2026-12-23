@@ -1638,6 +1638,10 @@ body.tvOpen #tabBar { display: none !important; }
       <button type="button" class="gRow" id="setNotifRow"><span class="gIco">🔔</span><span class="gTxt" id="setNotifTxt">اعلان‌ها</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
     <div class="group">
+      <button type="button" class="gRow" id="setAutoSaveRow"><span class="gIco">🖼</span><span class="gTxt" id="setAutoSaveTxt">ذخیره خودکار عکس‌ها در گوشی: خاموش</span></button>
+      <button type="button" class="gRow" id="setClearCacheRow"><span class="gIco">🧹</span><span class="gTxt">پاک کردن کش گوشی</span></button>
+    </div>
+    <div class="group">
       <a class="gRow" href="info.html#help" style="text-decoration:none;color:inherit"><span class="gIco">📘</span><span class="gTxt">راهنما</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
       <a class="gRow" href="info.html#terms" style="text-decoration:none;color:inherit"><span class="gIco">📜</span><span class="gTxt">قوانین و مقررات</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
       <a class="gRow" href="info.html#privacy" style="text-decoration:none;color:inherit"><span class="gIco">🔒</span><span class="gTxt">حریم خصوصی</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
@@ -2741,7 +2745,7 @@ function createChatImage(url, { openOnClick = true } = {}) {
       img.alt = 'تصویر';
       loadNow();
       if (openOnClick) {
-        img.onclick = () => window.open(url, '_blank');
+        img.onclick = () => openPhotoViewer(url);
       }
     };
     return img;
@@ -2773,10 +2777,70 @@ function createChatImage(url, { openOnClick = true } = {}) {
   }
 
   if (openOnClick) {
-    img.onclick = () => window.open(url, '_blank');
+    img.onclick = () => openPhotoViewer(url);
   }
   return img;
 }
+
+// ===================== Photo save / viewer / cache =====================
+async function saveImageToPhone(url, silent) {
+  try {
+    const r = await fetch(url); const b = await r.blob();
+    const ext = ((b.type || '').split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+    const name = 'gofta_' + Date.now() + '.' + ext;
+    if (window.GoftaAndroid && window.GoftaAndroid.saveBase64) {
+      const d = await new Promise((res, rej) => { const f = new FileReader(); f.onloadend = () => res(String(f.result)); f.onerror = rej; f.readAsDataURL(b); });
+      window.GoftaAndroid.saveBase64(d.substring(d.indexOf(',') + 1), name, b.type || 'image/jpeg'); return true;
+    }
+    if (silent) return false;
+    const file = new File([b], name, { type: b.type || 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) {} return true; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    return true;
+  } catch (e) { if (!silent) showToast('ذخیره نشد'); return false; }
+}
+function openPhotoViewer(url) {
+  let ov = document.getElementById('photoViewer');
+  if (!ov) {
+    ov = document.createElement('div'); ov.id = 'photoViewer';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center';
+    ov.innerHTML = '<img style="max-width:100%;max-height:80vh;object-fit:contain" alt=""><div style="display:flex;gap:12px;margin-top:16px"><button type="button" data-a="save" style="padding:12px 20px;border-radius:24px;border:0;background:#0f9d58;color:#fff;font:inherit;font-size:16px">💾 ذخیره در گوشی</button><button type="button" data-a="close" style="padding:12px 20px;border-radius:24px;border:0;background:#444;color:#fff;font:inherit;font-size:16px">✕ بستن</button></div><div data-a="hint" style="color:#bbb;font-size:13px;margin-top:10px;text-align:center;padding:0 16px"></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => { const a = e.target.getAttribute && e.target.getAttribute('data-a'); if (a === 'save') saveImageToPhone(ov.dataset.url); else if (a === 'close' || e.target === ov) ov.style.display = 'none'; });
+  }
+  ov.dataset.url = url; ov.querySelector('img').src = url;
+  ov.querySelector('[data-a="hint"]').textContent = (window.GoftaAndroid ? '' : (/iPhone|iPad/.test(navigator.userAgent) ? 'در آیفون بعد از زدن ذخیره، «Save Image» را انتخاب کنید' : ''));
+  ov.style.display = 'flex';
+}
+const AutoSave = {
+  on() { try { return localStorage.getItem('gofta_autosave') === '1'; } catch (e) { return false; } },
+  done(id) { try { const a = JSON.parse(localStorage.getItem('gofta_autosaved') || '[]'); if (a.includes(id)) return true; a.push(id); localStorage.setItem('gofta_autosaved', JSON.stringify(a.slice(-500))); } catch (e) {} return false; },
+  maybe(data) {
+    if (!data || !data.imageUrl || !data.id || !this.on() || !(window.GoftaAndroid && window.GoftaAndroid.saveBase64)) return;
+    if (currentUser && data.uid === currentUser.uid) return;
+    if (Date.now() - (Number(data.ts) || 0) > 3 * 86400000) return;
+    if (this.done(data.id)) return;
+    saveImageToPhone(data.imageUrl, true);
+  }
+};
+async function clearPhoneCache() {
+  if (!confirm('کش گوشی پاک شود؟ (پیام‌ها و حساب شما پاک نمی‌شوند)')) return;
+  try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) {}
+  try { Object.keys(localStorage).forEach(k => { if (/^gofta_(tv_|my_photo_|img|thumb|autosaved)/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+  try { sessionStorage.clear(); } catch (e) {}
+  try { if (navigator.serviceWorker) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update().catch(() => {}))); } } catch (e) {}
+  showToast('🧹 کش پاک شد'); setTimeout(() => location.reload(), 800);
+}
+setTimeout(() => {
+  const ar = document.getElementById('setAutoSaveRow'), at = document.getElementById('setAutoSaveTxt'), cr = document.getElementById('setClearCacheRow');
+  const upd = () => { if (at) at.textContent = 'ذخیره خودکار عکس‌ها در گوشی: ' + (AutoSave.on() ? 'روشن ✅' : 'خاموش'); };
+  upd();
+  if (ar) ar.addEventListener('click', () => {
+    const v = !AutoSave.on(); try { localStorage.setItem('gofta_autosave', v ? '1' : '0'); } catch (e) {} upd();
+    if (v && !window.GoftaAndroid) alert('در آیفون ذخیره خودکار ممکن نیست؛ روی عکس بزنید و «ذخیره در گوشی» را انتخاب کنید. در اپ اندروید عکس‌های رسیده خودکار ذخیره می‌شوند.');
+  });
+  if (cr) cr.addEventListener('click', clearPhoneCache);
+}, 0);
 
 // ===================== Theme =====================
 function applyTheme(dark, keepAuto) { document.body.classList.toggle('dark', dark); themeToggle.textContent = dark ? '☀️' : '🌙'; if (keepAuto) localStorage.removeItem('theme'); else localStorage.setItem('theme', dark ? 'dark' : 'light'); try { syncThemeSeg(); } catch (e) {} }
@@ -3765,7 +3829,7 @@ async function enterRoom(forcedRoom) {
   restorePendingFromQueue();
   markChatRead(room);
   upsertMyChat(room, { title: room, lastText: 'وارد شدید', lastTs: Date.now(), lastUid: currentUser?.uid, lastNickname: currentNickname, bumpUnread: false });
-  setTimeout(() => addSystemMessage(`${currentNickname} وارد شد`), 500);
+  try { const _k = 'gofta_entered_' + currentRoom, _l = +localStorage.getItem(_k) || 0; if (Date.now() - _l > 6 * 3600000) { localStorage.setItem(_k, String(Date.now())); setTimeout(() => addSystemMessage(`${currentNickname} وارد شد`), 500); } } catch (e) {}
   if (callState.active) endCall();
   try { updateChatHeader(room); } catch (e) {}
 }
@@ -3784,7 +3848,6 @@ async function restorePendingFromQueue() {
 }
 
 leaveBtn.addEventListener('click', async () => {
-  if (!confirm('از اتاق خارج شوی؟')) return;
   if (callState.active) endCall();
   if (unsubscribeMessages) unsubscribeMessages();
   if (unsubscribeMembers) unsubscribeMembers();
@@ -3793,8 +3856,7 @@ leaveBtn.addEventListener('click', async () => {
   const _e2b = document.getElementById('e2eBar'); if (_e2b) _e2b.classList.remove('show');
   if (presenceInterval) clearInterval(presenceInterval);
   if (currentUser && currentRoom) {
-    try { await addSystemMessage(`${currentNickname} خارج شد`); } catch (e) {}
-    try { await setDoc(doc(db, 'rooms', currentRoom, 'presence', currentUser.uid), { lastSeen: 0, typing: false }, { merge: true }); } catch (e) {}
+    try { setDoc(doc(db, 'rooms', currentRoom, 'presence', currentUser.uid), { lastSeen: 0, typing: false }, { merge: true }).catch(() => {}); } catch (e) {}
   }
   currentRoom = '';
   chatScreen.classList.remove('active');
@@ -3927,7 +3989,7 @@ function renderMessage(data, mine) {
   } else if (data.text) {
     const t = document.createElement('span'); t.className = 'text-content'; t.textContent = data.text; div.appendChild(t);
   }
-  if (data.imageUrl) { div.appendChild(createChatImage(data.imageUrl)); }
+  if (data.imageUrl) { div.appendChild(createChatImage(data.imageUrl)); try { AutoSave.maybe(data); } catch (e) {} }
   if (data.videoUrl) {
     const v = document.createElement('video');
     v.className = 'chat-video';
