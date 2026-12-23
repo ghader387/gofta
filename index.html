@@ -3354,10 +3354,11 @@ emailSignupBtn.addEventListener('click', async () => {
     }
     await updateProfile(user, { displayName: name });
     try {
+      if (VIA_RELAY) { showAuthSuccess('✅ ثبت‌نام شد'); throw 0; }
       await sendEmailVerification(user);
       showAuthSuccess(`✅ ثبت‌نام شد. لینک تأیید به ${email} فرستاده شد`);
     } catch (ve) {
-      showAuthSuccess('✅ ثبت‌نام شد (ارسال ایمیل تأیید ناموفق بود)');
+      if (ve !== 0) showAuthSuccess('✅ ثبت‌نام شد (ارسال ایمیل تأیید ناموفق بود)');
     }
     await setDoc(doc(db, 'users', user.uid), {
       displayName: name,
@@ -3440,7 +3441,7 @@ onAuthStateChanged(auth, async user => {
     setTimeout(showNotifBanner, 1500);
     startGlobalHeartbeat();
     setTimeout(() => processMediaQueue(), 1000);
-    if (provider === 'password' && !user.emailVerified) setTimeout(async () => {
+    if (provider === 'password' && !user.emailVerified && !VIA_RELAY) setTimeout(async () => {
       try { await user.reload(); } catch (e) {}
       if (auth.currentUser && auth.currentUser.emailVerified) return;
       let n = 0; try { n = +localStorage.getItem('gofta_verify_nag') || 0; } catch (e) {}
