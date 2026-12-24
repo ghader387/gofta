@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#075E54">
 <title>پنل مدیریت گفتاپ</title>
-<link rel="icon" href="/favicon.ico">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-@font-face{font-family:Vazirmatn;src:url(/Vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url(Vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--g:#075E54;--g2:#128C7E;--bg:#f2f4f5;--c:#fff;--t:#1c2526;--m:#6b7778;--r:#c62828;--o:#ef6c00}
 html,body{margin:0;background:var(--bg);color:var(--t);font:15px/1.6 Vazirmatn,Tahoma,sans-serif;-webkit-text-size-adjust:100%}
@@ -307,7 +307,7 @@ function openThread(uid) {
 // ---------- data requests ----------
 function dataTab() {
   var el = $('#tab-data'); if (el.innerHTML) return;
-  el.innerHTML = '<div class="card muted">درخواست‌های حریم خصوصی (طبق <a href="/privacy.html" target="_blank">سیاست حریم خصوصی</a>): کاربر را پیدا کنید، خروجی JSON داده‌هایش را بگیرید و برایش بفرستید، یا حسابش را کامل حذف کنید. پیام‌هایی که قبلاً به دیگران رسیده نزد آن‌ها می‌ماند. هر خروجی و حذف در «سوابق» ثبت می‌شود.</div><div id="dataSearch"></div>';
+  el.innerHTML = '<div class="card muted">درخواست‌های حریم خصوصی (طبق <a href="privacy.html" target="_blank">سیاست حریم خصوصی</a>): کاربر را پیدا کنید، خروجی JSON داده‌هایش را بگیرید و برایش بفرستید، یا حسابش را کامل حذف کنید. پیام‌هایی که قبلاً به دیگران رسیده نزد آن‌ها می‌ماند. هر خروجی و حذف در «سوابق» ثبت می‌شود.</div><div id="dataSearch"></div>';
   searchBox($('#dataSearch'), function (uid, box) { userDetail(uid, box, 'data'); }, 'ایمیل، نام یا شناسهٔ کاربر');
 }
 
