@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy Policy — Goftap</title>
+<meta name="description" content="Goftap messenger privacy policy: what data is stored, where, for how long, and your rights.">
+<link rel="canonical" href="https://goftap.ir/en/privacy.html">
+<link rel="icon" href="../favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<meta name="robots" content="index,follow">
+<style>@font-face{font-family:Vazirmatn;src:url(../Vazirmatn.woff2) format('woff2');font-display:swap}
+:root{color-scheme:light dark;--bg:#f4f6f8;--card:#fff;--fg:#111b21;--mut:#54656f;--acc:#0b8a4a;--line:rgba(127,127,127,.25)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b141a;--card:#111b21;--fg:#e9edef;--mut:#aebac1;--acc:#25d366}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:Vazirmatn,Tahoma,system-ui,sans-serif;line-height:2;font-size:15.5px}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header a{color:inherit;text-decoration:none;padding:5px 12px;border-radius:999px;background:rgba(37,211,102,.14);font-size:14px}header a.back{background:#25d366;color:#000;font-weight:700}header a[aria-current]{outline:2px solid #25d366}
+main{max-width:780px;margin:0 auto;padding:18px 16px 30px}article{background:var(--card);border-radius:18px;padding:20px 20px 10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+h1{font-size:23px;margin:0 0 4px;line-height:1.6}h2{font-size:18px;color:var(--acc);margin:26px 0 6px}h3{font-size:16px;margin:16px 0 4px}
+.meta{color:var(--mut);font-size:13.5px;margin:0 0 14px}a{color:var(--acc)}ul,ol{padding-inline-start:22px;margin:6px 0}li{margin:3px 0}
+.box{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:12px 0;background:rgba(37,211,102,.06)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:start}th{background:rgba(127,127,127,.08)}
+code{font-size:13px}footer{max-width:780px;margin:0 auto;padding:0 16px calc(30px + env(safe-area-inset-bottom));color:var(--mut);font-size:13.5px;text-align:center}footer a{color:inherit;margin:0 6px}</style>
+</head>
+<body>
+<header><a class="back" href="../">← Back to Goftap</a><a href="privacy.html" aria-current=page>Privacy Policy</a><a href="../terms.html" lang="fa">قوانین (فارسی)</a><a href="../privacy.html" lang="fa">حریم خصوصی (فارسی)</a></header>
+<main><article>
+<h1>Goftap Privacy Policy</h1>
+<p class="meta">Effective date: 24 December 2026 (3 Dey 1405) · Version 1 · <a href="../privacy.html">نسخهٔ فارسی</a></p>
+
+<p>This policy explains what information the Goftap messenger (the website <a href="https://goftap.ir/">goftap.ir</a> and the Android app <code>com.gofta.app</code>; "Goftap", "we") collects, why, where it is stored, for how long, and what choices you have. The Persian version is the governing text; this English version is provided for convenience.</p>
+
+<div class="box"><b>Summary</b>
+<ul>
+<li>Goftap's data (accounts, messages, photos, voice messages, files) is stored on Goftap's own server located in Iran.</li>
+<li>Traffic between the app and the server is encrypted in transit (HTTPS/TLS), but <b>messages are not end-to-end encrypted</b> and are stored on the server in readable form.</li>
+<li>No ads, no sale of personal data, no third-party advertising or analytics trackers.</li>
+<li>Your phone's address book is never uploaded in bulk; an optional phone number is stored only as a hash.</li>
+<li>You can delete your account in the app at any time.</li>
+</ul></div>
+
+<h2>1. Information we collect</h2>
+<h3>1.1 Account</h3>
+<ul>
+<li><b>Email account:</b> email address, password and display name. Passwords are never stored in plain text, only as a scrypt hash.</li>
+<li><b>Guest (anonymous) account:</b> a random identifier with no email. If you do not link it to an email, it cannot be recovered after uninstalling the app or clearing browser data.</li>
+<li><b>Profile (optional):</b> profile photo, bio/about text and username. These are visible to other Goftap users.</li>
+</ul>
+<h3>1.2 Phone number (optional)</h3>
+<p>Adding a phone number is optional and only lets people who know your number find you. The full number is not stored: we keep a one-way SHA-256 hash and the last 4 digits (shown only to you). When you type or pick a number to add a contact, it is sent over an encrypted connection, hashed on the server and compared with registered hashes. If that person is not a member yet, only the hash and your request are kept so they can be added to your contacts when they join.</p>
+<h3>1.3 Address book and contacts</h3>
+<p>The app does not request the READ_CONTACTS permission and never uploads your address book. Only when you tap "pick from phone contacts" does the Android system picker open, and only the single contact you choose is passed to the app. Your Goftap contact list (users you added) is stored on the server so it is available on all your devices; only you can see it.</p>
+<h3>1.4 Messages and content</h3>
+<p>Message text, photos, videos, voice messages, files, stories, reactions and group/channel content are stored on Goftap's server so they can be delivered and your history is available across devices. Content is encrypted in transit but is <b>not end-to-end encrypted</b>, so it is technically accessible to the server administrators. We do not analyse conversations for advertising or profiling. Media files are stored under random, unguessable links; anyone who has a file's link can open it, so do not publish links to private files.</p>
+<h3>1.5 Voice and video calls</h3>
+<ul>
+<li>One-to-one calls use WebRTC; audio and video are encrypted in transit with DTLS-SRTP and flow either directly between the two devices or through Goftap's own TURN relay in Iran. On some networks, public STUN servers (Google, Cloudflare) or a public relay (ExpressTURN) may be used to establish the connection; they can see IP addresses but not the encrypted call content.</li>
+<li>Group calls pass through a LiveKit media server that Goftap runs on its own server.</li>
+<li>Call audio and video are <b>never recorded or stored</b>. We keep technical call records (caller, callee, time, voice/video, status) and the data needed to set up the connection.</li>
+</ul>
+<h3>1.6 Presence</h3>
+<p>Last seen, online status, typing indicator and read receipts are stored and shown to the people you chat with.</p>
+<h3>1.7 Notifications</h3>
+<ul>
+<li><b>Android app:</b> to receive calls and messages while closed, the app checks Goftap's server in Iran periodically; it does not depend on Google services.</li>
+<li><b>Web / browser:</b> if you enable notifications, a push token from Google Firebase Cloud Messaging is stored on our server. To deliver a notification, its title (sender or group name) and a short message preview (up to 120 characters) are sent through a relay on Cloudflare Workers to Google. Turn off browser notifications or mute a chat if you do not want this.</li>
+</ul>
+<h3>1.8 Bots</h3>
+<ul>
+<li>Bots are created by other users. Messages you send to a bot are available to the bot's owner and may be forwarded to the owner's own server (webhook).</li>
+<li><b>AI bots:</b> to generate a reply, up to the last 12 messages of your conversation with that bot are sent to Cloudflare Workers AI (outside Iran). Do not send sensitive information to AI bots.</li>
+<li><b>Shop bots:</b> the order details you enter (name, phone, address, items) are sent to the shop owner and, if the owner enabled it, to the owner's account on the Bale messenger. Goftap is not a party to the transaction.</li>
+</ul>
+<h3>1.9 Technical logs</h3>
+<p>Like any website, the server logs IP address, request time, requested URL and status code for security and troubleshooting. The app also records limited technical events (e.g. call setup steps, app version, update result) with a shortened user identifier. Logs are kept for at most 14 days.</p>
+<h3>1.10 Storage on your device</h3>
+<p>Session, settings, blocked users, chat previews and the TV channel list are stored on your device (localStorage/cache). You can clear them under Settings → Clear cache.</p>
+
+<h2>2. TV and radio</h2>
+<p>The TV section is only a list of links to live streams owned by third parties. Goftap does not produce, own, host or store this content. During playback your device connects to the broadcaster's server (which sees your IP address), or on some networks the stream passes through Goftap's server purely as a technical relay without being stored. "Recent" and "Favourites" are kept only on your device.</p>
+
+<h2>3. Android permissions</h2>
+<table>
+<tr><th>Permission</th><th>Why</th></tr>
+<tr><td>CAMERA</td><td>Video calls and taking photos to send; only while in use and with your consent.</td></tr>
+<tr><td>RECORD_AUDIO, MODIFY_AUDIO_SETTINGS</td><td>Voice/video calls, voice messages, dictation; speaker/earpiece switching during calls.</td></tr>
+<tr><td>POST_NOTIFICATIONS</td><td>Showing incoming messages and calls.</td></tr>
+<tr><td>FOREGROUND_SERVICE, RECEIVE_BOOT_COMPLETED, WAKE_LOCK, USE_FULL_SCREEN_INTENT, VIBRATE</td><td>Ringing for incoming calls and delivering messages while the app is closed.</td></tr>
+<tr><td>REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (optional)</td><td>Only if you accept, so the system does not cut incoming-call connectivity.</td></tr>
+<tr><td>REQUEST_INSTALL_PACKAGES</td><td>Only to install a newer version of Goftap itself downloaded from goftap.ir (in-app update). Store builds do not use this.</td></tr>
+<tr><td>WRITE_EXTERNAL_STORAGE (Android 9 and older only)</td><td>Saving received photos/files to the phone when you ask.</td></tr>
+<tr><td>INTERNET, ACCESS_NETWORK_STATE</td><td>Sending and receiving messages and calls.</td></tr>
+</table>
+<p>Goftap does not access your location, SMS, phone call log or address book.</p>
+
+<h2>4. How we use information</h2>
+<p>To provide messaging, calls, groups, channels, stories and bots; to create and secure accounts (abuse, spam and unauthorised-access prevention); to handle abuse reports and enforce the <a href="../terms.html">Terms</a>; to fix bugs and improve the service; and to meet legal obligations. We do not sell personal data or share it for advertising.</p>
+
+<h2>5. Sharing</h2>
+<ul>
+<li><b>Other users:</b> your name, photo, bio and the messages you send are visible to the participants of that chat, group or channel.</li>
+<li><b>Technical providers:</b> only as described in section 1 (Cloudflare for the notification/AI relay and DNS, Google for browser push, STUN/TURN servers for call connectivity).</li>
+<li><b>Authorities:</b> in compliance with the laws of the Islamic Republic of Iran, only upon a written order of a competent judicial authority and within the scope of that order.</li>
+</ul>
+
+<h2>6. Where data is stored</h2>
+<p>Goftap's database and media files are stored on Goftap's dedicated server in Iran. Until 23 December 2026 data was stored on Google Firebase and has been migrated; an inactive legacy copy may remain on Firebase until the migration period ends and will then be deleted. The web mirror on GitHub Pages contains only application code, no user data.</p>
+
+<h2>7. Retention and account deletion</h2>
+<ul>
+<li>Account data and messages are kept while your account is active. You can delete your own messages at any time; group/channel admins can delete messages in their groups.</li>
+<li><b>Delete account:</b> Settings → Delete account. This immediately deletes your login, profile, contact and chat lists, phone hash, pending contact requests, push tokens, stories, bots you created and your call records, and signs out all sessions. Messages you already sent to other people remain in their conversations, as in other messengers; delete them first if you do not want them kept.</li>
+<li>Server backups are kept for at most 30 days; technical logs for at most 14 days.</li>
+<li>Abuse reports and data that must be retained by law or judicial order are kept as long as required.</li>
+<li>If you cannot sign in and want your account deleted, email <a href="mailto:support@goftap.ir">support@goftap.ir</a> from the account's email address.</li>
+</ul>
+
+<h2>8. Your rights</h2>
+<p>View and edit your name, photo, bio and phone number in the app; delete your messages and your account; block any user and report abuse; request a copy of your account data or ask questions at <a href="mailto:support@goftap.ir">support@goftap.ir</a> (answered within 30 days).</p>
+
+<h2>9. Security</h2>
+<p>Connections use TLS, passwords are stored as scrypt hashes, sessions use signed, revocable tokens, and server access is limited to Goftap's administrators. No system is perfectly secure; use a strong, unique password.</p>
+
+<h2>10. Children</h2>
+<p>The minimum age is 13. Users under 18 must use Goftap with the knowledge and consent of a parent or legal guardian. If we learn that an account belongs to a child under 13, we delete it; parents can contact us to request this.</p>
+
+<h2>11. Changes</h2>
+<p>We may update this policy. The new version will be published at this address with a new effective date, and material changes will be announced in the app.</p>
+
+<h2>12. Contact</h2>
+<p>Email: <a href="mailto:support@goftap.ir">support@goftap.ir</a> · Website: <a href="https://goftap.ir/">goftap.ir</a></p>
+
+</article></main>
+<footer>© Goftap · <a href="privacy.html">Privacy</a> · <a href="../terms.html">Terms (fa)</a> · <a href="mailto:support@goftap.ir">support@goftap.ir</a></footer>
+</body>
+</html>
