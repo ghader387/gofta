@@ -1460,7 +1460,7 @@ body.tvOpen #tabBar { display: none !important; }
 .botKb button{background:rgba(31,157,85,.18);color:inherit;border:1px solid rgba(31,157,85,.55);border-radius:14px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
 </style>
 <script>window.__gdbOldApp=function(){try{var k="gdb_oldapp_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<12*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){}var d=document.createElement("div");d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ جدید اپ اندروید گفتاپ آمده. برای اینکه تماس‌ها و پیام‌ها وقتی برنامه بسته است برسند، آن را نصب کنید. <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};
-window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersion||A.appVersion()>=10)return;var k="gofta_upd19_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<24*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){return}var d=document.createElement("div");d.id="goftaUpd19";d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ ۱.۹ اپ اندروید گفتاپ آمده: تلویزیون تمام‌صفحه‌ی واقعی (بدون نوار بالا و پایین گوشی). <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود و نصب</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};</script><script>window.__GOFTA_WEB_VER='202612241824';
+window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersion||A.appVersion()>=10)return;var k="gofta_upd19_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<24*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){return}var d=document.createElement("div");d.id="goftaUpd19";d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ ۱.۹ اپ اندروید گفتاپ آمده: تلویزیون تمام‌صفحه‌ی واقعی (بدون نوار بالا و پایین گوشی). <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود و نصب</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};</script><script>window.__GOFTA_WEB_VER='202612241844';
 /* update59: new-version notice. Web: /version.json "web" newer than this page -> top bar that reloads fresh.
    Android apps without the native updater (< 2.0 / versionCode 11): APK banner on every open. */
 (function(){
@@ -3020,6 +3020,19 @@ setTimeout(() => {
     if (v && !window.GoftaAndroid) alert('در آیفون ذخیره خودکار ممکن نیست؛ روی عکس بزنید و «ذخیره در گوشی» را انتخاب کنید. در اپ اندروید عکس‌های رسیده خودکار ذخیره می‌شوند.');
   });
   if (cr) cr.addEventListener('click', clearPhoneCache);
+  // update61: Android 2.0.2+ - can calls ring while the app is closed? (FCM token, notifications, full-screen, battery)
+  try {
+    const GA = window.GoftaAndroid;
+    if (GA && GA.callReadiness && cr) {
+      const row = document.createElement('button'); row.type = 'button'; row.className = 'gRow'; row.id = 'setCallReadyRow';
+      row.innerHTML = '<span class="gIco">📞</span><span class="gTxt" id="setCallReadyTxt">دریافت تماس وقتی برنامه بسته است</span>';
+      cr.parentNode.insertBefore(row, cr);
+      const upd2 = () => { try { const r = JSON.parse(GA.callReadiness() || '{}'); const ok = r.notif && r.fsi && r.battery; document.getElementById('setCallReadyTxt').textContent = 'دریافت تماس وقتی برنامه بسته است: ' + (ok ? (r.fcm ? 'آماده ✅' : 'آماده (بدون سرویس گوگل)') : 'نیاز به تنظیم ⚠️'); return r; } catch (e) { return null; } };
+      row.addEventListener('click', () => { try { GA.openCallSettings(); } catch (e) {} });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) upd2(); });
+      setTimeout(() => { const r = upd2(); if (r) clog('rdy-f' + (r.fcm ? 1 : 0) + 'n' + (r.notif ? 1 : 0) + 's' + (r.fsi ? 1 : 0) + 'b' + (r.battery ? 1 : 0) + 'v' + (r.service ? 1 : 0) + '-' + String(r.fcmErr || '').slice(0, 24) + '-' + String(r.oem || '').slice(0, 10)); }, 8000);
+    }
+  } catch (e) {}
 }, 0);
 
 // ===================== Theme =====================
@@ -5378,9 +5391,14 @@ async function startCall(other, type) {
   }
 }
 
+// update61: one accept per call. Android cold start used to accept twice (incoming listener + ?incoming_call
+// handler, and the app reloading a page that already showed the call) -> two RTCPeerConnections, the second
+// getUserMedia took the camera from the first -> no picture/no sound.
+var __acceptingCallId = null;
 function showIncomingCall(call) {
   clog('incoming-' + (call && call.id ? String(call.id).slice(-6) : '') + (callState.active ? '-busy' : ''));
   if (callState.active) return;
+  if (call && __acceptingCallId === call.id) return;
   callState.incomingCallData = call;
   incomingCallerName.textContent = call.callerName || 'کاربر';
   incomingCallType.textContent = call.type === 'voice' ? '📞 تماس صوتی' : '📹 تماس تصویری';
@@ -5415,7 +5433,10 @@ function hideIncomingCall() { incomingCallModal.classList.remove('show'); callSt
 rejectCallBtn.addEventListener('click', async () => { const c = callState.incomingCallData; if (!c) return; hideIncomingCall(); try { await updateDoc(doc(db, 'calls', c.id), { status: 'rejected' }); } catch (e) {} });
 
 acceptCallBtn.addEventListener('click', async () => {
-  const call = callState.incomingCallData; clog('accept-' + (call ? 'ok' : 'nodata')); if (!call) return; hideIncomingCall();
+  const call = callState.incomingCallData;
+  if (call && (__acceptingCallId === call.id || (callState.active && callState.callId === call.id))) { clog('accept-dup'); hideIncomingCall(); return; }
+  clog('accept-' + (call ? 'ok' : 'nodata')); if (!call) return; hideIncomingCall();
+  __acceptingCallId = call.id; window.__autoAcceptCallId = null;
   try {
     const constraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: call.type === 'video' ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 }, facingMode: currentFacingMode } : false };
     const localStream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -5444,7 +5465,7 @@ acceptCallBtn.addEventListener('click', async () => {
     callState.unsubscribers.push(unsubCC);
     const unsubCall = onSnapshot(callRef, snap => { if (!snap.exists()) { cleanupCall(); return; } if (snap.data().status === 'ended') cleanupCall(); });
     callState.unsubscribers.push(unsubCall);
-  } catch (err) { alert('خطا: ' + err.message); }
+  } catch (err) { __acceptingCallId = null; clog('accept-err-' + (err && err.name)); alert('خطا: ' + err.message); }
 });
 
 function tuneVideoSender(pc) {
@@ -5508,7 +5529,7 @@ function stopAllMedia(keepVoice) {
   try { window.__gStreams.forEach(st => { if (keepVoice && st.__voiceMsg) return; try { st.getTracks().forEach(t => t.stop()); } catch (e) {} window.__gStreams.delete(st); }); } catch (e) {}
   try { document.querySelectorAll('video').forEach(v => { if (v.srcObject && v.id !== 'tvVideo') { try { v.srcObject.getTracks && v.srcObject.getTracks().forEach(t => { if (t.readyState === 'live' && (t.kind === 'video' || t.kind === 'audio') && !t.remote) {} }); } catch (e) {} } }); } catch (e) {}
 }
-function cleanupCall() { clog('cleanup');
+function cleanupCall() { clog('cleanup'); __acceptingCallId = null;
   try { setTimeout(() => stopAllMedia(true), 0); setTimeout(() => stopAllMedia(true), 1500); } catch (e) {}
   try { ['localVideo'].forEach(id => { const v = document.getElementById(id); if (v) v.srcObject = null; }); } catch (e) {}
   callState.unsubscribers.forEach(u => { try { u(); } catch (e) {} });
@@ -5617,11 +5638,11 @@ if ('serviceWorker' in navigator) {
 }
 async function handleIncomingCallFromPush(callId, autoAccept) {
   try {
-    if (callState.active) return;
+    if (callState.active || __acceptingCallId === callId) return;
     if (callState.incomingCallData && callState.incomingCallData.id === callId) { if (autoAccept) { window.__autoAcceptCallId = null; acceptCallBtn.click(); } return; }
     if (autoAccept) window.__autoAcceptCallId = callId;
     const snap = await getDoc(doc(db, 'calls', callId));
-    if (callState.active || (autoAccept && !window.__autoAcceptCallId)) return;
+    if (callState.active || __acceptingCallId === callId || (autoAccept && !window.__autoAcceptCallId)) return;
     if (!snap.exists()) return;
     const call = { id: callId, ...snap.data() };
     if (call.status !== 'ringing') return;
@@ -5629,6 +5650,14 @@ async function handleIncomingCallFromPush(callId, autoAccept) {
     else showIncomingCall(call);
   } catch (e) {}
 }
+// update61: the Android app hands a notification answer/tap to the already loaded page instead of reloading it
+window.__goftaAnswerCall = (callId, accept) => {
+  clog('app-answer-' + String(callId).slice(-6) + (accept ? '-a' : '-t'));
+  if (!currentUser) return 'no';
+  if (__acceptingCallId === callId || (callState.active && callState.callId === callId)) return 'ok';
+  if (callState.incomingCallData && callState.incomingCallData.id === callId) { if (accept) acceptCallBtn.click(); return 'ok'; }
+  handleIncomingCallFromPush(callId, !!accept); return 'ok';
+};
 
 // ===================== Group Call (LiveKit, self-hosted on api.goftap.ir) =====================
 // دکمه دوربین بالا: در چت دونفره = تماس تصویری دونفره؛ در گروه = تماس گروهی تا ۸ نفر
