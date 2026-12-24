@@ -1460,7 +1460,7 @@ body.tvOpen #tabBar { display: none !important; }
 .botKb button{background:rgba(31,157,85,.18);color:inherit;border:1px solid rgba(31,157,85,.55);border-radius:14px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
 </style>
 <script>window.__gdbOldApp=function(){try{var k="gdb_oldapp_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<12*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){}var d=document.createElement("div");d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ جدید اپ اندروید گفتاپ آمده. برای اینکه تماس‌ها و پیام‌ها وقتی برنامه بسته است برسند، آن را نصب کنید. <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};
-window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersion||A.appVersion()>=10)return;var k="gofta_upd19_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<24*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){return}var d=document.createElement("div");d.id="goftaUpd19";d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ ۱.۹ اپ اندروید گفتاپ آمده: تلویزیون تمام‌صفحه‌ی واقعی (بدون نوار بالا و پایین گوشی). <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود و نصب</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};</script><script>window.__GOFTA_WEB_VER='202612241844';
+window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersion||A.appVersion()>=10)return;var k="gofta_upd19_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<24*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){return}var d=document.createElement("div");d.id="goftaUpd19";d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ ۱.۹ اپ اندروید گفتاپ آمده: تلویزیون تمام‌صفحه‌ی واقعی (بدون نوار بالا و پایین گوشی). <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود و نصب</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};</script><script>window.__GOFTA_WEB_VER='202612241907';
 /* update59: new-version notice. Web: /version.json "web" newer than this page -> top bar that reloads fresh.
    Android apps without the native updater (< 2.0 / versionCode 11): APK banner on every open. */
 (function(){
@@ -3031,6 +3031,32 @@ setTimeout(() => {
       row.addEventListener('click', () => { try { GA.openCallSettings(); } catch (e) {} });
       document.addEventListener('visibilitychange', () => { if (!document.hidden) upd2(); });
       setTimeout(() => { const r = upd2(); if (r) clog('rdy-f' + (r.fcm ? 1 : 0) + 'n' + (r.notif ? 1 : 0) + 's' + (r.fsi ? 1 : 0) + 'b' + (r.battery ? 1 : 0) + 'v' + (r.service ? 1 : 0) + '-' + String(r.fcmErr || '').slice(0, 24) + '-' + String(r.oem || '').slice(0, 10)); }, 8000);
+    }
+  } catch (e) {}
+  // update62: support chat row (everyone), admin panel row (admins only, checked server-side), Android app-version ping
+  try {
+    if (cr) {
+      const sr = document.createElement('button'); sr.type = 'button'; sr.className = 'gRow'; sr.id = 'setSupportRow';
+      sr.innerHTML = '<span class="gIco">💬</span><span class="gTxt">پشتیبانی گفتاپ (پیام به ما)</span>';
+      cr.parentNode.insertBefore(sr, cr);
+      sr.addEventListener('click', () => { if (!currentUser) return; window.__skipDmConfirm = true; openPrivateChat({ id: 'goftasupport', nickname: 'پشتیبانی گفتاپ' }); });
+      const ad = document.createElement('a'); ad.className = 'gRow'; ad.id = 'setAdminRow'; ad.href = 'admin.html'; ad.style.display = 'none'; ad.style.textDecoration = 'none'; ad.style.color = 'inherit';
+      ad.innerHTML = '<span class="gIco">🛠</span><span class="gTxt">پنل مدیریت</span>';
+      cr.parentNode.insertBefore(ad, cr);
+      let doneFor = null;
+      const chk = async () => {
+        if (!currentUser || currentUser.isAnonymous || doneFor === currentUser.uid) { if (!currentUser) { doneFor = null; ad.style.display = 'none'; } return; }
+        doneFor = currentUser.uid;
+        try {
+          const idToken = await currentUser.getIdToken();
+          const r = await fetch(PUSH_URL + '/admin/me', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idToken }, body: '{}' });
+          ad.style.display = r.status === 200 ? '' : 'none';
+          const GA = window.GoftaAndroid; let vc = 0, vn = '';
+          if (GA) { try { vc = GA.appVersion ? +GA.appVersion() || 0 : 0; } catch (e) {} try { vn = GA.version ? String(GA.version()) : ''; } catch (e) {} }
+          if (vc) fetch(PUSH_URL + '/appver', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idToken }, body: JSON.stringify({ vc, vn }) }).catch(() => {});
+        } catch (e) { doneFor = null; }
+      };
+      setInterval(chk, 4000); setTimeout(chk, 1500);
     }
   } catch (e) {}
 }, 0);
