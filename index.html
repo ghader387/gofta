@@ -21,6 +21,10 @@ try { if ('serviceWorker' in navigator && localStorage.getItem('gofta_sw_reset')
 <link rel="manifest" href="./manifest.json?v=2">
 <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="./favicon-16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="./favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="./favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="./favicon-192.png" type="image/png" sizes="192x192">
+<link rel="shortcut icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" sizes="180x180">
 <meta name="theme-color" content="#075e54">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1456,7 +1460,7 @@ body.tvOpen #tabBar { display: none !important; }
 .botKb button{background:rgba(31,157,85,.18);color:inherit;border:1px solid rgba(31,157,85,.55);border-radius:14px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
 </style>
 <script>window.__gdbOldApp=function(){try{var k="gdb_oldapp_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<12*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){}var d=document.createElement("div");d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ جدید اپ اندروید گفتاپ آمده. برای اینکه تماس‌ها و پیام‌ها وقتی برنامه بسته است برسند، آن را نصب کنید. <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};
-window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersion||A.appVersion()>=10)return;var k="gofta_upd19_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<24*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){return}var d=document.createElement("div");d.id="goftaUpd19";d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ ۱.۹ اپ اندروید گفتاپ آمده: تلویزیون تمام‌صفحه‌ی واقعی (بدون نوار بالا و پایین گوشی). <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود و نصب</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};</script><script>window.__GOFTA_WEB_VER='202612232258';
+window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersion||A.appVersion()>=10)return;var k="gofta_upd19_nag",t=+localStorage.getItem(k)||0;if(Date.now()-t<24*3600e3)return;localStorage.setItem(k,Date.now());}catch(e){return}var d=document.createElement("div");d.id="goftaUpd19";d.style.cssText="position:fixed;left:8px;right:8px;bottom:12px;z-index:999998;background:#075E54;color:#fff;font:14px Vazirmatn,sans-serif;padding:12px 14px;border-radius:12px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.3)";d.innerHTML="📲 نسخهٔ ۱.۹ اپ اندروید گفتاپ آمده: تلویزیون تمام‌صفحه‌ی واقعی (بدون نوار بالا و پایین گوشی). <a href=\"https://goftap.ir/gofta.apk\" style=\"color:#ffeb3b;font-weight:bold\">دانلود و نصب</a> <span style=\"float:left;cursor:pointer\">✕</span>";d.querySelector("span").onclick=function(){d.remove()};document.body.appendChild(d);};</script><script>window.__GOFTA_WEB_VER='202612241824';
 /* update59: new-version notice. Web: /version.json "web" newer than this page -> top bar that reloads fresh.
    Android apps without the native updater (< 2.0 / versionCode 11): APK banner on every open. */
 (function(){
@@ -1476,26 +1480,62 @@ window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersi
     webBar.onclick = reloadFresh; document.body.appendChild(webBar);
   }
   function appCode(){ var A = window.GoftaAndroid; if (!A) return -1; try { return A.appVersion ? +A.appVersion() || 0 : 0; } catch (e) { return 0; } }
-  function showApkBar(apk){
+  function beacon(e){ try { new Image().src = 'https://api.goftap.ir/__clog?u=-&c=-&a=' + (window.GoftaAndroid ? 'and' : (/Android/.test(navigator.userAgent) ? 'aweb' : 'web')) + '&e=' + encodeURIComponent(e) + '&t=' + Date.now(); } catch (x) {} }
+  var esc = function(x){ return String(x == null ? '' : x).replace(/[<>&"]/g, ''); };
+  /* update60: Samsung / MIUI install help. Shown expanded when the app is still old after a download was started. */
+  function helpHtml(apk, fileName){
+    var br = 'intent://' + String(apk.url || 'https://goftap.ir/gofta.apk').replace(/^https:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;end';
+    return '<ol style="margin:6px 0 4px;padding-right:18px;font-size:12.5px;line-height:1.8">' +
+      '<li>در «فایل‌های من / My Files» ← «دانلودها»، فایل‌های قدیمی <b>goftap.apk</b> را پاک کنید و فقط فایل جدید <b dir="ltr">' + esc(fileName) + '</b> را باز کنید.</li>' +
+      '<li>اگر گفت «نصب از این منبع مجاز نیست»: «تنظیمات» را بزنید و «اجازه از این منبع» را برای همان برنامه (گفتاپ، Chrome، Samsung Internet یا My Files) روشن کنید و برگردید.</li>' +
+      '<li>سامسونگ: اگر «مسدودکنندهٔ خودکار / Auto Blocker» روشن است، از تنظیمات ← امنیت و حریم خصوصی، موقتاً خاموشش کنید. شیائومی: اگر «اسکن امنیتی» گیر کرد، صبر کنید یا «نصب در هر صورت» را بزنید.</li>' +
+      '<li>اگر Play Protect هشدار داد: «جزئیات بیشتر» ← «نصب در هر صورت».</li>' +
+      '<li>اگر «برنامه نصب نشد / App not installed» آمد: مطمئن شوید با <b>ایمیل و رمز</b> وارد شده‌اید (حساب مهمان با حذف برنامه از دست می‌رود)، بعد گفتاپ را حذف (Uninstall) و فایل جدید را نصب کنید. پیام‌ها روی سرور می‌مانند.</li>' +
+      '</ol><a href="' + br + '" style="color:#ffeb3b;font-size:12.5px">🌐 دانلود با مرورگر</a> · <a href="mailto:support@goftap.ir" style="color:#ffeb3b;font-size:12.5px">پشتیبانی</a>';
+  }
+  function showApkBar(apk, stale){
     if (apkBar || apkClosed || !document.body) return;
     var old = el('goftaUpd19'); if (old) old.remove();
+    var url = apk.url || 'https://goftap.ir/gofta.apk', fileName = url.split('/').pop().split('?')[0];
     apkBar = document.createElement('div'); apkBar.id = 'goftaApkUpd';
-    apkBar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147482000;background:#075E54;color:#fff;font:14px/1.7 Vazirmatn,system-ui,sans-serif;padding:12px 14px;border-radius:14px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.35)';
-    var notes = String(apk.notes || '').replace(/[<>&]/g, '');
-    apkBar.innerHTML = '<span style="float:left;cursor:pointer;padding:0 6px;font-size:18px" data-x>✕</span><b>📲 به‌روزرسانی گفتاپ ' + String(apk.versionName || '').replace(/[<>&]/g, '') + '</b><br>' + (notes ? notes + '<br>' : '') +
-      '<a href="' + (apk.url || 'https://goftap.ir/gofta.apk') + '" style="display:inline-block;margin-top:6px;background:#25D366;color:#0b0b0b;font-weight:700;padding:6px 16px;border-radius:999px;text-decoration:none">دانلود و نصب</a>' +
-      '<div style="font-size:12px;opacity:.85;margin-top:6px">بعد از دانلود، اعلان «دانلود کامل شد» را بزن و «نصب» را انتخاب کن. اگر اندروید پرسید، «اجازه از این منبع» را روشن کن.</div>';
+    apkBar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147482000;background:#075E54;color:#fff;font:14px/1.7 Vazirmatn,system-ui,sans-serif;padding:12px 14px;border-radius:14px;direction:rtl;box-shadow:0 4px 18px rgba(0,0,0,.35);max-height:70vh;overflow:auto';
+    var notes = esc(apk.notes);
+    apkBar.innerHTML = '<span style="float:left;cursor:pointer;padding:0 6px;font-size:18px" data-x>✕</span><b>📲 به‌روزرسانی گفتاپ ' + esc(apk.versionName) + '</b><br>' +
+      (stale ? '<span style="color:#ffeb3b">هنوز نسخهٔ قدیمی نصب است؛ نصب کامل نشده.</span><br>' : (notes ? notes + '<br>' : '')) +
+      '<a data-dl href="' + esc(url) + '" style="display:inline-block;margin-top:6px;background:#25D366;color:#0b0b0b;font-weight:700;padding:6px 16px;border-radius:999px;text-decoration:none">دانلود و نصب</a> ' +
+      '<button type="button" data-h style="background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;margin-top:6px;cursor:pointer">نصب نشد؟</button>' +
+      '<div style="font-size:12px;opacity:.85;margin-top:6px">بعد از دانلود، اعلان «دانلود کامل شد» را بزنید و «نصب» را انتخاب کنید.</div>' +
+      '<div data-help style="display:' + (stale ? 'block' : 'none') + '">' + helpHtml(apk, fileName) + '</div>';
     apkBar.querySelector('[data-x]').onclick = function(){ apkClosed = true; apkBar.remove(); };
+    apkBar.querySelector('[data-h]').onclick = function(){ var h = apkBar.querySelector('[data-help]'); h.style.display = h.style.display === 'none' ? 'block' : 'none'; beacon('apkhelp-' + appCode()); };
+    apkBar.querySelector('[data-dl]').addEventListener('click', function(){ try { localStorage.setItem('gofta_apk_dl', JSON.stringify({ code: +apk.versionCode, from: appCode(), at: Date.now() })); } catch (e) {} beacon('apkdl-' + appCode() + '-' + apk.versionCode); });
     document.body.appendChild(apkBar);
+    if (stale) beacon('apkstale-' + appCode() + '-' + apk.versionCode);
   }
+  var loadedAt = Date.now(), sentVer = false;
   function apply(j){
     if (!j) return;
-    if (j.web && String(j.web) > String(CUR)) showWebBar();
     var c = appCode(), A = window.GoftaAndroid;
+    if (!sentVer) { sentVer = true; beacon('ver-' + (c >= 0 ? 'app' + c : 'web') + '-' + CUR); }
+    if (j.web && String(j.web) > String(CUR)) {
+      /* a page that is already old right after loading came from a cache (WebView / browser / proxy): reload it once by itself */
+      var k = 'gofta_autoreload_' + j.web, done = false; try { done = !!sessionStorage.getItem(k); } catch (e) {}
+      if (Date.now() - loadedAt < 30000 && !done) {
+        try { sessionStorage.setItem(k, '1'); } catch (e) {}
+        beacon('staleweb-' + CUR + '-' + j.web);
+        var go = function(){ try { var u = new URL(location.href); u.searchParams.set('_v', j.web); location.replace(u.toString()); } catch (e) { location.reload(); } };
+        try { fetch(location.pathname, { cache: 'reload', credentials: 'same-origin' }).then(go, go); } catch (e) { go(); }
+        setTimeout(go, 4000); return;
+      }
+      showWebBar();
+    }
     if (c >= 0 && j.apk && j.apk.versionCode && c < +j.apk.versionCode) {
       if (A && A.hasUpdater) { /* 2.0+: native dialog + notification */ }
-      else showApkBar(j.apk);
-    }
+      else {
+        var st = null; try { st = JSON.parse(localStorage.getItem('gofta_apk_dl') || 'null'); } catch (e) {}
+        showApkBar(j.apk, !!(st && st.code === +j.apk.versionCode && st.from === c && Date.now() - st.at > 120000));
+      }
+    } else if (c >= 0) { try { localStorage.removeItem('gofta_apk_dl'); } catch (e) {} }
   }
   function check(force){
     var now = Date.now(); if (!force && now - lastCheck < 15000) return; lastCheck = now;
@@ -1527,8 +1567,8 @@ window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersi
   </div>
   <div id="authError"></div>
   <div id="authSuccess"></div>
-  <button id="googleBtn" class="authBtn google" type="button"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>ورود با Google</span></button>
-  <div class="divider">— یا با ایمیل —</div>
+  <button id="googleBtn" class="authBtn google" type="button" style="display:none" hidden><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>ورود با Google</span></button>
+  <div class="divider" style="display:none">— یا با ایمیل —</div>
   <div id="emailAuthForm">
     <input id="displayNameInput" type="text" placeholder="نام نمایشی (برای ثبت‌نام)" autocomplete="nickname" maxlength="24">
     <input id="emailInput" type="email" placeholder="ایمیل (مثلاً you@gmail.com)" autocomplete="email">
@@ -1540,6 +1580,7 @@ window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersi
       <button id="emailLoginBtn" class="authBtn primary" style="flex:1" type="button">ورود</button>
       <button id="emailSignupBtn" class="authBtn secondary" style="flex:1" type="button">ثبت‌نام</button>
     </div>
+    <p class="authConsent" style="font-size:11.5px;margin:6px 0 0;text-align:center;opacity:.85">با ثبت‌نام، <a href="terms.html" style="color:inherit;text-decoration:underline">قوانین</a> و <a href="privacy.html" style="color:inherit;text-decoration:underline">حریم خصوصی</a> را می‌پذیرید.</p>
     <div class="authLinks">
       <button id="forgotPasswordBtn" class="linkBtn" type="button">فراموشی پسورد</button>
       <button id="resendVerifyBtn" class="linkBtn" type="button">ارسال مجدد تأیید ایمیل</button>
@@ -1551,9 +1592,11 @@ window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersi
   </div>
   <div id="privacyBanner">
     <strong>🔒 حریم خصوصی:</strong>
-    متن پیام‌ها با رمزنگاری سرتاسری (E2E) روی دستگاه شما رمز می‌شود و روی سرور فقط به‌صورت غیرقابل‌خواندن ذخیره می‌شود.
-    ما تبلیغات و ردیاب تحلیلی نداریم. رسانه (عکس/ویدیو) هنوز از مسیر Storage عبور می‌کند.
+    پیام‌ها و فایل‌ها روی سرور گفتاپ در ایران نگهداری می‌شوند و در مسیر انتقال (HTTPS) رمزنگاری می‌شوند؛ رمزنگاری سرتاسری (E2E) فعال نیست.
+    تبلیغات و ردیاب تبلیغاتی نداریم. جزئیات در <a href="privacy.html" style="color:inherit;text-decoration:underline">سیاست حریم خصوصی</a>.
   </div>
+  <p class="authLegal" style="font-size:12px;text-align:center;margin:10px auto 0;max-width:400px;opacity:.85">با ثبت‌نام یا ورود، <a href="terms.html" style="color:inherit;text-decoration:underline">قوانین و مقررات</a> و <a href="privacy.html" style="color:inherit;text-decoration:underline">سیاست حریم خصوصی</a> گفتاپ را می‌پذیرید.</p>
+  <p class="authLegalLinks" style="font-size:12px;text-align:center;margin:6px auto 0;opacity:.75"><a href="terms.html" style="color:inherit">قوانین</a> · <a href="privacy.html" style="color:inherit">حریم خصوصی</a> · <a href="en/privacy.html" style="color:inherit" lang="en">Privacy (EN)</a> · <a href="mailto:support@goftap.ir" style="color:inherit" dir="ltr">support@goftap.ir</a></p>
   <div class="qrShare">
     <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOgAAADoAQAAAADN0pXVAAABQ0lEQVR4nO2YyY7DMAxDH4v+/y9zDpKXUy+2G43RBAgC8RAS1sJI5sP1+gT+0H+AvkHx5ngzU6Qm50W9GFKrQHhEanJe1Yv66WJ5RIpyXtablwEsRguryXmX3shp63lWh/Xmgao/WqQm5xUUt+z1dDeoJucVVKNYFcU7RYpyXtSrqFjHKFLv1A+yOnu+bQQ555J7tCbnRVQIkNvotUC6128YIZydObLbYbZqct7inyOXjbHkrOmanNf9c7RmsoKNLF9bv0D4ZkWDRlnRz7M6hMbUjT9BhwXxpfPoBUQCp5EUUpzulfk8+6s+kFJtVc5b+jMeMuXsXDU5r/dnQOk45GayHmR1+H9Q09rKytWOdeP5zqixpOjOoboCq3NoX2O57ewqsNqLTvuN9NHpNi6u32zQMrmfVAvW5Lxp/n71uz/0O+gf3wN92Y+Pai0AAAAASUVORK5CYII=" alt="کیوآر کد گفتاپ" width="132" height="132">
     <div class="qrShareText"><strong>گفتاپ را به دوستانت بده</strong><span>این کد را با دوربین گوشی اسکن کنند تا وارد شوند.</span><span class="qrUrl" dir="ltr">goftap.ir</span></div>
@@ -1708,8 +1751,8 @@ window.__goftaAppUpd=function(){try{var A=window.GoftaAndroid;if(!A||!A.appVersi
     </div>
     <div class="group">
       <a class="gRow" href="info.html#help" style="text-decoration:none;color:inherit"><span class="gIco">📘</span><span class="gTxt">راهنما</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
-      <a class="gRow" href="info.html#terms" style="text-decoration:none;color:inherit"><span class="gIco">📜</span><span class="gTxt">قوانین و مقررات</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
-      <a class="gRow" href="info.html#privacy" style="text-decoration:none;color:inherit"><span class="gIco">🔒</span><span class="gTxt">حریم خصوصی</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <a class="gRow" href="terms.html" style="text-decoration:none;color:inherit"><span class="gIco">📜</span><span class="gTxt">قوانین و مقررات</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <a class="gRow" href="privacy.html" style="text-decoration:none;color:inherit"><span class="gIco">🔒</span><span class="gTxt">حریم خصوصی</span><svg class="svgi chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
     </div>
     <div class="group">
       <button type="button" class="gRow danger" id="setDeleteRow"><span class="gIco">🗑</span><span class="gTxt">حذف حساب</span></button>
@@ -4184,6 +4227,10 @@ function renderMessage(data, mine) {
     const pb = document.createElement('button'); pb.textContent = '📌'; pb.title = 'سنجاق (ادمین)';
     pb.onclick = () => pinMessage(data); actions.appendChild(pb);
   }
+  if (!mine && data.type !== 'system' && data.uid && !String(data.uid).startsWith('bot_')) {
+    const rpb = document.createElement('button'); rpb.textContent = '🚩'; rpb.title = 'گزارش تخلف';
+    rpb.onclick = () => openReport({ uid: data.uid, nickname: data.nickname || 'کاربر', msgId: data.id, roomId: currentRoom }); actions.appendChild(rpb);
+  }
   if (!mine && typeof isRoomAdmin === 'function' && isRoomAdmin()) {
     const adb = document.createElement('button'); adb.textContent = '🗑'; adb.title = 'حذف ادمین';
     adb.onclick = () => adminDeleteMessage(data.id); actions.appendChild(adb);
@@ -4569,6 +4616,8 @@ function renderMembers(members) {
       vb.onclick = e => { e.stopPropagation(); startCall(m, 'video'); }; div.appendChild(vb);
       const bb = document.createElement('span'); bb.className = 'dmLabel'; bb.textContent = isBlocked(m.id) ? '✅' : '🚫'; bb.title = 'بلاک';
       bb.onclick = e => { e.stopPropagation(); isBlocked(m.id) ? unblockUser(m.id) : blockUser(m.id, m.nickname); }; div.appendChild(bb);
+      const rb = document.createElement('span'); rb.className = 'dmLabel'; rb.textContent = '🚩'; rb.title = 'گزارش تخلف';
+      rb.onclick = e => { e.stopPropagation(); openReport({ uid: m.id, nickname: m.nickname, roomId: currentRoom }); }; div.appendChild(rb);
     }
     membersList.appendChild(div);
   });
@@ -4585,7 +4634,23 @@ async function __userName(uid) {
 async function renderAllMembers() {
   const box = document.getElementById('allMembersBox'); if (!box) return;
   box.innerHTML = '';
-  if (!currentRoom || /^dm-/.test(currentRoom)) return;
+  if (!currentRoom) return;
+  const __safetyBtns = (row, uid) => { // update60: block + report for every other user (groups and private chats)
+    if (!uid || uid === currentUser?.uid || String(uid).startsWith('bot_')) return;
+    const st = 'border:0;border-radius:10px;padding:5px 9px;background:rgba(128,128,128,.18);color:inherit;font:inherit;font-size:13px;cursor:pointer;margin-inline-start:4px';
+    const bl = document.createElement('button'); bl.type = 'button'; bl.style.cssText = st; bl.textContent = isBlocked(uid) ? '✅ رفع مسدودی' : '🚫 مسدود';
+    bl.onclick = async () => { const n = await __userName(uid); if (isBlocked(uid)) unblockUser(uid); else blockUser(uid, n); bl.textContent = isBlocked(uid) ? '✅ رفع مسدودی' : '🚫 مسدود'; };
+    const rp = document.createElement('button'); rp.type = 'button'; rp.style.cssText = st; rp.textContent = '🚩 گزارش';
+    rp.onclick = async () => openReport({ uid, nickname: await __userName(uid), roomId: currentRoom });
+    row.appendChild(bl); row.appendChild(rp);
+  };
+  if (/^dm-/.test(currentRoom)) {
+    const other = currentRoom.slice(3).split('_').find(x => x && x !== currentUser?.uid);
+    if (!other || String(other).startsWith('bot_')) return;
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:9px 2px';
+    const nm = document.createElement('span'); nm.style.flex = '1'; nm.textContent = '…'; __userName(other).then(n => nm.textContent = n); row.appendChild(nm);
+    __safetyBtns(row, other); box.appendChild(row); return;
+  }
   let m = {};
   try { const d = await getDoc(doc(db, 'rooms', currentRoom)); m = d.exists() ? d.data() : {}; } catch (e) { return; }
   const members = Array.isArray(m.members) ? m.members : [];
@@ -4611,6 +4676,7 @@ async function renderAllMembers() {
       };
       row.appendChild(rm);
     }
+    __safetyBtns(row, uid);
     box.appendChild(row);
   }
 }
@@ -4855,15 +4921,67 @@ function refreshReadTicks() {
 
 // ===================== Block =====================
 function isBlocked(uid) { return blockedUsers.includes(uid); }
-function blockUser(uid, nickname) {
-  if (!confirm(`${nickname} مسدود شود؟`)) return;
+function saveBlockedRemote() { if (!currentUser) return; try { setDoc(doc(db, 'users', currentUser.uid, 'chats', '_blocked'), { uids: blockedUsers.slice(0, 500), updatedAt: Date.now() }).catch(() => {}); } catch (e) {} }
+async function loadBlockedRemote() { if (!currentUser) return; try { const r = await getDoc(doc(db, 'users', currentUser.uid, 'chats', '_blocked')); const rl = (r.exists() && Array.isArray(r.data().uids)) ? r.data().uids : null; if (rl) { const merged = Array.from(new Set(rl.concat(blockedUsers))); const changed = merged.length !== rl.length; blockedUsers = merged; localStorage.setItem('blockedUsers', JSON.stringify(blockedUsers)); if (changed) saveBlockedRemote(); } else if (blockedUsers.length) saveBlockedRemote(); } catch (e) {} }
+window.__goftaLoadBlocked = loadBlockedRemote;
+function blockUser(uid, nickname, skipConfirm) {
+  if (!skipConfirm && !confirm(`${nickname} مسدود شود؟\nپیام‌ها و اعلان‌های او دیگر به شما نمایش داده نمی‌شود.`)) return;
   if (!blockedUsers.includes(uid)) {
-    blockedUsers.push(uid); localStorage.setItem('blockedUsers', JSON.stringify(blockedUsers));
+    blockedUsers.push(uid); localStorage.setItem('blockedUsers', JSON.stringify(blockedUsers)); saveBlockedRemote();
     showToast(`🚫 ${nickname} مسدود شد`);
     document.querySelectorAll(`.msg[data-uid="${uid}"]`).forEach(el => el.style.display = 'none');
   }
 }
-function unblockUser(uid) { blockedUsers = blockedUsers.filter(u => u !== uid); localStorage.setItem('blockedUsers', JSON.stringify(blockedUsers)); showToast('✅ رفع مسدودیت'); document.querySelectorAll('.msg').forEach(el => el.style.display = ''); }
+function unblockUser(uid) { blockedUsers = blockedUsers.filter(u => u !== uid); localStorage.setItem('blockedUsers', JSON.stringify(blockedUsers)); saveBlockedRemote(); showToast('✅ رفع مسدودیت'); document.querySelectorAll('.msg').forEach(el => el.style.display = ''); }
+
+// ===================== Report (update60) =====================
+const REPORT_REASONS = [['spam', 'هرزنامه / تبلیغ ناخواسته'], ['abuse', 'توهین، آزار یا تهدید'], ['illegal', 'محتوای غیرقانونی / مجرمانه'], ['sexual', 'محتوای مستهجن'], ['violence', 'خشونت یا تحریک به خشونت'], ['fraud', 'کلاه‌برداری'], ['impersonation', 'جعل هویت'], ['child', 'آسیب به کودکان'], ['other', 'سایر']];
+function openReport(opt) { // opt: {uid, nickname, msgId, roomId}
+  if (!currentUser) return;
+  const old = document.getElementById('reportSheet'); if (old) old.remove();
+  const bg = document.createElement('div'); bg.id = 'reportSheet';
+  bg.style.cssText = 'position:fixed;inset:0;z-index:2147480000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;direction:rtl';
+  const card = document.createElement('div');
+  card.style.cssText = 'background:var(--surface,#fff);color:var(--text,#111);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));font:14px/1.7 Vazirmatn,system-ui,sans-serif;max-height:85vh;overflow:auto';
+  const h = document.createElement('div'); h.style.cssText = 'font-weight:700;font-size:16px;margin-bottom:6px'; h.textContent = '🚩 گزارش تخلف' + (opt.nickname ? ' — ' + opt.nickname : '');
+  const p = document.createElement('div'); p.style.cssText = 'font-size:12.5px;opacity:.8;margin-bottom:8px'; p.textContent = opt.msgId ? 'این پیام برای بررسی به تیم گفتاپ فرستاده می‌شود. فرستنده از گزارش شما باخبر نمی‌شود.' : 'این کاربر برای بررسی به تیم گفتاپ گزارش می‌شود. او از گزارش شما باخبر نمی‌شود.';
+  card.appendChild(h); card.appendChild(p);
+  let reason = '';
+  const list = document.createElement('div');
+  REPORT_REASONS.forEach(([k, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.k = k;
+    b.style.cssText = 'display:block;width:100%;text-align:right;padding:10px 12px;margin:4px 0;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:inherit;cursor:pointer';
+    b.onclick = () => { reason = k; list.querySelectorAll('button').forEach(x => { x.style.background = x === b ? 'rgba(37,211,102,.22)' : 'transparent'; x.style.borderColor = x === b ? '#25D366' : 'rgba(127,127,127,.35)'; }); };
+    list.appendChild(b); });
+  card.appendChild(list);
+  const note = document.createElement('textarea'); note.placeholder = 'توضیح (اختیاری)'; note.maxLength = 1000; note.rows = 2;
+  note.style.cssText = 'width:100%;box-sizing:border-box;margin-top:6px;border-radius:12px;padding:8px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:inherit';
+  card.appendChild(note);
+  const lab = document.createElement('label'); lab.style.cssText = 'display:flex;gap:8px;align-items:center;margin:8px 0';
+  const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!opt.uid && !isBlocked(opt.uid); lab.appendChild(cb); lab.appendChild(document.createTextNode('این کاربر را هم مسدود کن'));
+  if (opt.uid && opt.uid !== currentUser.uid && !isBlocked(opt.uid)) card.appendChild(lab);
+  const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:6px';
+  const send = document.createElement('button'); send.type = 'button'; send.textContent = 'ارسال گزارش'; send.style.cssText = 'flex:1;padding:11px;border:0;border-radius:12px;background:#c62828;color:#fff;font:inherit;font-weight:700;cursor:pointer';
+  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'انصراف'; cancel.style.cssText = 'flex:1;padding:11px;border:1px solid rgba(127,127,127,.4);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer';
+  row.appendChild(cancel); row.appendChild(send); card.appendChild(row);
+  const foot = document.createElement('div'); foot.style.cssText = 'font-size:11.5px;opacity:.7;margin-top:8px'; foot.innerHTML = 'موارد فوری را به <a href="mailto:support@goftap.ir" style="color:inherit">support@goftap.ir</a> هم بفرستید. <a href="terms.html#report" style="color:inherit">قوانین گزارش</a>';
+  card.appendChild(foot);
+  bg.appendChild(card); document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.addEventListener('click', e => { if (e.target === bg) close(); }); cancel.onclick = close;
+  send.onclick = async () => {
+    if (!reason) { showToast('یک دلیل انتخاب کنید'); return; }
+    send.disabled = true; send.textContent = '⏳';
+    try {
+      const idToken = await currentUser.getIdToken();
+      const r = await fetch(PUSH_URL + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken, reason, note: note.value.trim(), targetUid: opt.uid || '', roomId: opt.roomId || '', msgId: opt.msgId || '' }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || ('http ' + r.status));
+      if (cb.checked && opt.uid && lab.isConnected) blockUser(opt.uid, opt.nickname || 'کاربر', true);
+      close(); showToast('✅ گزارش ثبت شد. ممنون');
+    } catch (e) { send.disabled = false; send.textContent = 'ارسال گزارش'; showToast(String(e.message) === 'rate' ? 'گزارش‌های زیادی فرستاده‌اید؛ کمی بعد' : 'ارسال نشد؛ دوباره امتحان کنید'); }
+  };
+}
+window.__goftaReport = openReport;
 
 // ===================== Private chat =====================
 function openPrivateChat(other) {
@@ -6165,6 +6283,7 @@ async function shareMyLink() {
     if (!u) return;
     setTimeout(async () => {
       await loadContacts();
+      try { await loadBlockedRemote(); } catch (e) {}
       setTimeout(() => { try { window.__goftaPhoneNudge && window.__goftaPhoneNudge(); } catch (e) {} }, 4000);
       if (addUid && addUid !== u.uid) {
         await addContact(addUid);
@@ -6368,18 +6487,18 @@ function stepStory(d) {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var M3U_URLS = ['channels.m3u', 'https://raw.githubusercontent.com/ghader387/gofta/main/channels.m3u'];
-  var LS_FAV = 'gofta_tv_favs', LS_RECENT = 'gofta_tv_recent', LS_LAST = 'gofta_tv_last', LS_CACHE = 'gofta_tv_m3u3', SS_BAD = 'gofta_tv_bad', LS_PROBE = 'gofta_tv_probe';
+  var LS_FAV = 'gofta_tv_favs', LS_RECENT = 'gofta_tv_recent', LS_LAST = 'gofta_tv_last', LS_CACHE = 'gofta_tv_m3u4', SS_BAD = 'gofta_tv_bad', LS_PROBE = 'gofta_tv_probe';
   var STALL_MS = 20000;
 
   // Built-in list: fallback when the playlist can't be fetched, and Persian names / backup URLs for known streams.
   var BUILTIN = [
-    { id: 'iranintl', name: 'ایران اینترنشنال', en: 'Iran International', group: 'News Satellite', urls: ['https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8', 'https://live.livetvstream.co.uk/LS-63503-4/index.m3u8'] },
-    { id: 'bbcpersian', name: 'بی‌بی‌سی فارسی', en: 'BBC Persian', group: 'News Satellite', urls: ['https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8', 'https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/pc_hd_abr_v2.m3u8'] },
-    { id: 'voapersian', name: 'صدای آمریکا فارسی', en: 'VOA Persian', group: 'News Satellite', urls: ['https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8', 'https://voa-lh.akamaihd.net/i/voapnn_7@72817/master.m3u8'] },
-    { id: 'radiofarda', name: 'رادیو فردا TV', en: 'Radio Farda TV', group: 'News Satellite', urls: ['https://rferl-ingest.akamaized.net/hls/live/2121768/tvmc01/playlist.m3u8'] },
-    { id: 'radiofardaaudio', name: 'رادیو فردا (صوتی)', en: 'Radio Farda', group: 'News Satellite', urls: ['https://rferl-ingest.akamaized.net/hls/live/2121744/axia15/playlistaxia15.m3u8'] },
-    { id: 'radioazadi', name: 'رادیو آزادی (صوتی)', en: 'Radio Azadi', group: 'News Satellite', urls: ['https://rferl-ingest.akamaized.net/hls/live/2121752/axia05/master.m3u8'] },
-    { id: 'mbcpersia', name: 'MBC Persia', en: 'MBC Persia', group: 'Entertainment', urls: ['https://hls.mbcpersia.live/hls/stream.m3u8'] }
+    { id: 'mbcpersia', name: 'MBC Persia', en: 'MBC Persia', group: 'Entertainment', urls: ['https://hls.mbcpersia.live/hls/stream.m3u8'] },
+    { id: 'iranintl', name: 'ایران اینترنشنال', en: 'Iran International', group: 'News Satellite', late: true, urls: ['https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8', 'https://live.livetvstream.co.uk/LS-63503-4/index.m3u8'] },
+    { id: 'bbcpersian', name: 'بی‌بی‌سی فارسی', en: 'BBC Persian', group: 'News Satellite', late: true, urls: ['https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8', 'https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/pc_hd_abr_v2.m3u8'] },
+    { id: 'voapersian', name: 'صدای آمریکا فارسی', en: 'VOA Persian', group: 'News Satellite', late: true, urls: ['https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8', 'https://voa-lh.akamaihd.net/i/voapnn_7@72817/master.m3u8'] },
+    { id: 'radiofarda', name: 'رادیو فردا TV', en: 'Radio Farda TV', group: 'News Satellite', late: true, urls: ['https://rferl-ingest.akamaized.net/hls/live/2121768/tvmc01/playlist.m3u8'] },
+    { id: 'radiofardaaudio', name: 'رادیو فردا (صوتی)', en: 'Radio Farda', group: 'News Satellite', late: true, urls: ['https://rferl-ingest.akamaized.net/hls/live/2121744/axia15/playlistaxia15.m3u8'] },
+    { id: 'radioazadi', name: 'رادیو آزادی (صوتی)', en: 'Radio Azadi', group: 'News Satellite', late: true, urls: ['https://rferl-ingest.akamaized.net/hls/live/2121752/axia05/master.m3u8'] }
   ];
   var GROUP_FA = { 'news satellite': 'خبر ماهواره‌ای', 'news': 'خبری', 'entertainment': 'سرگرمی', 'national ir': 'ملی / داخلی', 'national': 'ملی / داخلی', 'sports': 'ورزشی', 'sport': 'ورزشی', 'kids': 'کودک', 'music': 'موسیقی', 'movies': 'فیلم', 'religious': 'مذهبی', 'documentary': 'مستند' };
   var OTHER = 'سایر';
@@ -6407,7 +6526,7 @@ function stepStory(d) {
   function probeOk(id) { var r = probe[id]; return !!(r && r.ok && Date.now() - r.t < 864e5 * 3); }
   function probeBad(id) { var r = probe[id]; return !!(r && !r.ok && Date.now() - r.t < 864e5 * 3); }
   function isBad(id) { return ssGet(SS_BAD).indexOf(id) >= 0 || (probeBad(id) && !probeOk(id)); }
-  function rank(c) { return probeOk(c.id) ? 0 : isBad(c.id) ? 2 : 1; }
+  function rank(c) { return (c.late ? 3 : 0) + (probeOk(c.id) ? 0 : isBad(c.id) ? 2 : 1); }
   function probeUrl(u) {
     return new Promise(function (res) {
       if (/^http:/i.test(u) && location.protocol === 'https:') return res(false);
@@ -6470,10 +6589,10 @@ function stepStory(d) {
         while ((m = re.exec(ln))) attrs[m[1].toLowerCase()] = m[2];
         var rest = ln.replace(/^#EXTINF:[^,]*?((?:\s[\w-]+="[^"]*")*)\s*,/i, '');
         var name = rest === ln ? (ln.split(',').pop() || '') : rest;
-        info = { name: name.trim(), logo: attrs['tvg-logo'] || '', group: attrs['group-title'] || '', tvgId: attrs['tvg-id'] || '' };
+        info = { name: name.trim(), logo: attrs['tvg-logo'] || '', group: attrs['group-title'] || '', tvgId: attrs['tvg-id'] || '', late: attrs['gofta-late'] === '1' };
       } else if (ln.charAt(0) === '#') { continue; }
       else if (/^https?:\/\//i.test(ln)) {
-        out.push({ name: (info && info.name) || ln.split('/')[2], logo: info ? info.logo : '', group: info ? info.group : '', tvgId: info ? info.tvgId : '', url: ln });
+        out.push({ name: (info && info.name) || ln.split('/')[2], logo: info ? info.logo : '', group: info ? info.group : '', tvgId: info ? info.tvgId : '', late: !!(info && info.late), url: ln });
         info = null;
       }
     }
@@ -6492,7 +6611,7 @@ function stepStory(d) {
       var id = b ? b.id : ('m' + hashStr(p.url));
       if (seen[id]) return; seen[id] = 1;
       var urls = [p.url]; if (b) b.urls.forEach(function (u) { if (urls.indexOf(u) < 0) urls.push(u); });
-      var ch = { id: id, name: b ? b.name : p.name, en: p.name, logo: p.logo || '', group: groupFa(p.group || (b && b.group)), urls: urls, hls: /\.m3u8(\?|$)/i.test(p.url) };
+      var ch = { id: id, name: b ? b.name : p.name, en: p.name, logo: p.logo || '', group: groupFa(p.group || (b && b.group)), urls: urls, hls: /\.m3u8(\?|$)/i.test(p.url), late: !!(p.late || (b && b.late)) };
       list.push(ch); byName[nk] = ch; byName[String(ch.name).toLowerCase()] = ch;
     });
     return list;
@@ -6504,7 +6623,7 @@ function stepStory(d) {
     if (cat !== 'all' && cat !== 'fav' && groups.indexOf(cat) < 0) cat = 'all';
     return true;
   }
-  function builtinList() { return BUILTIN.map(function (b) { return { id: b.id, name: b.name, en: b.en, logo: '', group: groupFa(b.group), urls: b.urls.slice(), hls: true }; }); }
+  function builtinList() { return BUILTIN.map(function (b) { return { id: b.id, name: b.name, en: b.en, logo: '', group: groupFa(b.group), urls: b.urls.slice(), hls: true, late: !!b.late }; }); }
   function ensureLoaded() {
     if (loading) return loading;
     var cached = null; try { cached = localStorage.getItem(LS_CACHE); } catch (e) {}
