@@ -1,21 +1,6 @@
 #EXTM3U
-# Gofta channels - from iptv-org (Iran) + original list. Links may change.
-#EXTINF:-1 tvg-logo="https://i.imgur.com/55RpaF3.png" group-title="خبری",ایران اینترنشنال
-https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/yXcczMq.png" group-title="سرگرمی و عمومی",Simaye Azadi
-https://simaytv.akamaized.net/hls/live/2043550/simayhls/index.m3u8
-#EXTINF:-1 group-title="خبری",ایران اینترنشنال
-https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8
-#EXTINF:-1 group-title="خبری",بی‌بی‌سی فارسی
-https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8
-#EXTINF:-1 group-title="خبری",صدای آمریکا فارسی
-https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8
-#EXTINF:-1 group-title="خبری",رادیو فردا TV
-https://rferl-ingest.akamaized.net/hls/live/2121768/tvmc01/playlist.m3u8
-#EXTINF:-1 group-title="خبری",رادیو فردا (صوتی)
-https://rferl-ingest.akamaized.net/hls/live/2121744/axia15/playlistaxia15.m3u8
-#EXTINF:-1 group-title="خبری",رادیو آزادی (صوتی)
-https://rferl-ingest.akamaized.net/hls/live/2121752/axia05/master.m3u8
+# Gofta channels - from iptv-org (Iran) + original list. Links are third-party streams, not hosted by Gofta.
+# update60 (2026-12-24): MEK/NCRI channels removed; gofta-late="1" = shown at the end of the list.
 #EXTINF:-1 group-title="سرگرمی و عمومی",MBC Persia
 https://hls.mbcpersia.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://www.aparatchi.com/images/chanells-logo/4kurd.svg" group-title="موسیقی",4Kurd
@@ -74,36 +59,16 @@ https://northtelecom.b-cdn.net/hodhodtv.m3u8
 https://icnet2hls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="" group-title="مذهبی",icnet 3
 https://ic3hls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-logo="" group-title="سرگرمی و عمومی",Iran National Revolution TV
-https://hls.irannrtv.live/hls/stream.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/ixgcgZY.png" group-title="خبری",IraneFarda TV
-https://iranefardalive.com/stream/live.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/RsKKULI.png" group-title="مذهبی",Kalemeh TV
-https://kalemeh.tv/live/hls/gate.php?p=/live/ngrp:kalemeh_all/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/7oGGgfD.png" group-title="سرگرمی و عمومی",Kanal Jadid
-https://kjhls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/FkyueH6.png" group-title="فیلم و سریال",Maah TV
 https://hls.maahtv.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="" group-title="فیلم و سریال",Meta Film TV
 https://metafilmhls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/XEMsM7w.png" group-title="خبری",Mihan TV
-https://iptv.mihantv.com/mihantv/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://iraniancongress.com/tv/logo.png" group-title="خبری",National Iranian Congress TV
-https://tv.iraniancongress.com/stream/tv.m3u8
 #EXTINF:-1 tvg-logo="" group-title="فیلم و سریال",NewFlix
 https://newfhls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/CeMf68L.png" group-title="سرگرمی و عمومی",Omid e Iran TV
-https://oitnhls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/MGMhUDx.png" group-title="سرگرمی و عمومی",OXIR TV
 https://hls.oxir.live/hls/stream.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/RQ5DzEE.png" group-title="سرگرمی و عمومی",Pars TV
-https://parshls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/GYfsHh9.png" group-title="مستند و آموزشی",Payam Javan TV
 https://uni01rtmp.tulix.tv/kensecure/pjtv.stream/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/o2Ww77N.png" group-title="مذهبی",Payvand TV (Iran)
-https://uni6rtmp.tulix.tv/ucur1/Payvand/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/50JzsmH.png" group-title="سرگرمی و عمومی",PBC Tapesh TV
-https://iptv.tapesh.tv/tapesh/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/hgIro9r.png" group-title="فیلم و سریال",Persiana Cinema
 https://cinehls.persiana.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/DBZ3Pi5.png" group-title="سرگرمی و عمومی",Persiana Comedy
@@ -142,7 +107,6 @@ https://ptravelhls.persiana.live/hls/stream.m3u8
 https://turkhls.persiana.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="" group-title="موسیقی",Persiana Vibe
 https://raphls.persiana.live/hls/stream.m3u8
-https://cloud.odysee.live/content/26bcbcc342a5b143578f27dbfaf000201f06e417/master.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Jh5ADee.png" group-title="مذهبی",RasoulallahTv
 https://avr.host247.net/live/rasoulallahtv/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/a1zuW2C.png" group-title="موسیقی",RJTV
@@ -153,8 +117,6 @@ https://slonehls.wns.live/hls/stream.m3u8
 https://sltwohls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Wu8MBb7.png" group-title="موسیقی",T2 TV
 https://t2hls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/e4WffQA.png" group-title="سرگرمی و عمومی",TBN Nejat TV
-https://hls.nejat.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://tmlive.tv/wp-content/uploads/2018/07/immigration-consultants-network-en-.png" group-title="سرگرمی و عمومی",TM TV (United States)
 https://hls.tmtv.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/U4sKHWy.png" group-title="سرگرمی و عمومی",TV ITN
@@ -167,25 +129,59 @@ https://familyhls.avatv.live/hls/stream.m3u8
 https://media.parvizshahbazi.com/ganjehozour/Main_tv/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/aeS4Sjv.png" group-title="مذهبی",ICnet 1
 https://icnet1hls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/Vd2xPxh.png" group-title="مذهبی",LoveWorld Persia
-https://cdn3.wowza.com/5/aVJETlF0UFdmYTFu/LWPP/ngrp:persia.stream_all/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/4FXiyjn.png" group-title="سرگرمی و عمومی",MBC Persia
 https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-persia/818ee8e4b592dc497608f066d825bfb4/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/JxoAR4j.png" group-title="سرگرمی و عمومی",MTC
 https://mtchls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/YteKXJy.png" group-title="موسیقی",Navahang TV
 https://hls.navahang.live/hls/stream.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/WaPr0t0.png" group-title="مذهبی",Payame Aramesh TV
-https://hls.keshishhamid.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/AbrHI7K.png" group-title="موسیقی",PMC
 https://pmchls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="" group-title="موسیقی",PMC Royale
 https://pmcrohls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-logo="" group-title="مذهبی",Rahe Nejat TV
-https://hls.rahenejat.live/hls/stream.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/VTLQeul.png" group-title="مذهبی",Sat 7 Pars
-https://sat7phls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/oHmh5Jb.png" group-title="سرگرمی و عمومی",Shabakeh 7
 https://sh7hls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/hMqGs94.png" group-title="سرگرمی و عمومی",Tin TV
 https://tulixcdn.akamaized.net/tintv6/tintv/tintv/playlist.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://i.imgur.com/55RpaF3.png" group-title="خبری",ایران اینترنشنال
+https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8
+#EXTINF:-1 gofta-late="1" group-title="خبری",بی‌بی‌سی فارسی
+https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8
+#EXTINF:-1 gofta-late="1" group-title="خبری",صدای آمریکا فارسی
+https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8
+#EXTINF:-1 gofta-late="1" group-title="خبری",رادیو فردا TV
+https://rferl-ingest.akamaized.net/hls/live/2121768/tvmc01/playlist.m3u8
+#EXTINF:-1 gofta-late="1" group-title="خبری",رادیو فردا (صوتی)
+https://rferl-ingest.akamaized.net/hls/live/2121744/axia15/playlistaxia15.m3u8
+#EXTINF:-1 gofta-late="1" group-title="خبری",رادیو آزادی (صوتی)
+https://rferl-ingest.akamaized.net/hls/live/2121752/axia05/master.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://i.imgur.com/ixgcgZY.png" group-title="خبری",IraneFarda TV
+https://iranefardalive.com/stream/live.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://i.imgur.com/XEMsM7w.png" group-title="خبری",Mihan TV
+https://iptv.mihantv.com/mihantv/playlist.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://iraniancongress.com/tv/logo.png" group-title="خبری",National Iranian Congress TV
+https://tv.iraniancongress.com/stream/tv.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="" group-title="سرگرمی و عمومی",Iran National Revolution TV
+https://hls.irannrtv.live/hls/stream.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://i.imgur.com/RQ5DzEE.png" group-title="سرگرمی و عمومی",Pars TV
+https://parshls.wns.live/hls/stream.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://i.imgur.com/50JzsmH.png" group-title="سرگرمی و عمومی",PBC Tapesh TV
+https://iptv.tapesh.tv/tapesh/playlist.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://i.imgur.com/CeMf68L.png" group-title="سرگرمی و عمومی",Omid e Iran TV
+https://oitnhls.wns.live/hls/stream.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://i.imgur.com/RsKKULI.png" group-title="مذهبی",Kalemeh TV
+https://kalemeh.tv/live/hls/gate.php?p=/live/ngrp:kalemeh_all/playlist.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://i.imgur.com/e4WffQA.png" group-title="سرگرمی و عمومی",TBN Nejat TV
+https://hls.nejat.live/hls/stream.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://i.imgur.com/VTLQeul.png" group-title="مذهبی",Sat 7 Pars
+https://sat7phls.wns.live/hls/stream.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://i.imgur.com/o2Ww77N.png" group-title="مذهبی",Payvand TV (Iran)
+https://uni6rtmp.tulix.tv/ucur1/Payvand/playlist.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="" group-title="مذهبی",Rahe Nejat TV
+https://hls.rahenejat.live/hls/stream.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://i.imgur.com/WaPr0t0.png" group-title="مذهبی",Payame Aramesh TV
+https://hls.keshishhamid.live/hls/stream.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://i.imgur.com/Vd2xPxh.png" group-title="مذهبی",LoveWorld Persia
+https://cdn3.wowza.com/5/aVJETlF0UFdmYTFu/LWPP/ngrp:persia.stream_all/playlist.m3u8
+#EXTINF:-1 gofta-late="1" tvg-logo="https://i.imgur.com/7oGGgfD.png" group-title="سرگرمی و عمومی",Kanal Jadid
+https://kjhls.wns.live/hls/stream.m3u8
