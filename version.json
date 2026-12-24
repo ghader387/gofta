@@ -1,11 +1,11 @@
 {
- "web": "202612232258",
+ "web": "202612241824",
  "apk": {
-  "versionCode": 11,
-  "versionName": "2.0",
-  "url": "https://goftap.ir/gofta.apk",
-  "size": 103692,
-  "sha256": "f6f27d64088ad5a06bf78f8f0514adcebf70f8d25d7f0d2d80ae14c809716df4",
-  "notes": "به‌روزرسانی خودکار داخل برنامه، افزودن مخاطب با شماره درست شد."
+  "versionCode": 12,
+  "versionName": "2.0.1",
+  "url": "https://goftap.ir/goftap-2.0.1.apk",
+  "size": 107788,
+  "sha256": "800efe373f588ea3aa21ca56fe66b7dc6a5125854da7869cf2e5b7f2e75ed0db",
+  "notes": "نصب مطمئن‌تر به‌روزرسانی (ادامهٔ دانلود، راهنمای سامسونگ/شیائومی)، گزارش تخلف و مسدودسازی، قوانین و حریم خصوصی."
  }
 }
