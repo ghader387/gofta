@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#075E54">
+<title>پنل مدیریت گفتاپ</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+@font-face{font-family:Vazirmatn;src:url(/Vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--g:#075E54;--g2:#128C7E;--bg:#f2f4f5;--c:#fff;--t:#1c2526;--m:#6b7778;--r:#c62828;--o:#ef6c00}
+html,body{margin:0;background:var(--bg);color:var(--t);font:15px/1.6 Vazirmatn,Tahoma,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px}
+main{padding:12px 12px calc(env(safe-area-inset-bottom) + 84px);max-width:860px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#fff;border-top:1px solid #dde;display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;font:inherit;font-size:11.5px;padding:7px 2px 6px;color:var(--m);position:relative}
+nav button b{display:block;font-size:19px;line-height:1.2}
+nav button.on{color:var(--g);font-weight:700}
+nav .bd{position:absolute;top:3px;left:50%;margin-left:6px;background:var(--r);color:#fff;border-radius:9px;font-size:10px;padding:0 5px;min-width:16px}
+.card{background:var(--c);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+.st{background:var(--c);border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.st .v{font-size:22px;font-weight:800;color:var(--g)}
+.st .l{font-size:12px;color:var(--m)}
+.st .s{font-size:11.5px;color:var(--m)}
+h2{font-size:15px;margin:4px 0 8px}
+.muted{color:var(--m);font-size:12.5px}
+input,textarea,select{font:inherit;width:100%;padding:10px 12px;border:1px solid #ccd;border-radius:10px;background:#fff;color:var(--t);font-size:16px}
+textarea{min-height:70px;resize:vertical}
+.btn{display:inline-block;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:13.5px;background:var(--g2);color:#fff;margin:3px 0 3px 4px;cursor:pointer}
+.btn.w{background:#eceff1;color:var(--t)}.btn.r{background:var(--r)}.btn.o{background:var(--o)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.tag{display:inline-block;font-size:11.5px;border-radius:6px;padding:0 6px;background:#eceff1;margin-left:4px}
+.tag.r{background:#ffebee;color:var(--r)}.tag.g{background:#e8f5e9;color:#2e7d32}.tag.o{background:#fff3e0;color:var(--o)}
+.msg{background:#f6f8f8;border-right:3px solid var(--g2);border-radius:8px;padding:8px 10px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.bub{max-width:85%;padding:7px 10px;border-radius:12px;margin:4px 0;white-space:pre-wrap;word-break:break-word;font-size:14px}
+.bub.me{background:#dcf8c6;margin-right:auto}.bub.them{background:#fff;border:1px solid #e3e6e8}
+.bub small{display:block;color:var(--m);font-size:11px}
+.li{padding:10px 0;border-bottom:1px solid #eef0f1;cursor:pointer}
+.li:last-child{border-bottom:0}
+a{color:var(--g2)}
+.hide{display:none!important}
+#toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 76px);left:50%;transform:translateX(-50%);background:#263238;color:#fff;padding:8px 14px;border-radius:10px;font-size:13.5px;z-index:9;opacity:0;transition:.2s;pointer-events:none;max-width:90%}
+#toast.on{opacity:1}
+.chart{width:100%;height:150px}
+.ltr{direction:ltr;unicode-bidi:embed;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+#login{max-width:380px;margin:40px auto}
+.pw{font-size:22px;font-weight:800;letter-spacing:1px;background:#fff8e1;padding:10px;border-radius:10px;text-align:center;direction:ltr;user-select:all}
+</style>
+</head>
+<body>
+<header><h1>🛠 پنل مدیریت گفتاپ</h1><button id="refreshBtn" class="hide">↻</button><button id="logoutBtn" class="hide">خروج</button></header>
+<main>
+  <section id="login" class="card hide">
+    <h2>ورود مدیر</h2>
+    <p class="muted">با همان ایمیل و رمز حساب گفتاپ خود وارد شوید. فقط حساب‌های مدیر اجازهٔ ورود دارند.</p>
+    <form id="loginForm">
+      <input id="em" type="email" autocomplete="username" placeholder="ایمیل" dir="ltr" required style="margin-bottom:8px">
+      <input id="pw" type="password" autocomplete="current-password" placeholder="رمز عبور" dir="ltr" required style="margin-bottom:10px">
+      <button class="btn" style="width:100%;padding:11px" id="loginBtn">ورود</button>
+    </form>
+    <p id="loginErr" class="muted" style="color:var(--r)"></p>
+  </section>
+  <section id="tab-dash" class="tab hide"></section>
+  <section id="tab-reports" class="tab hide"></section>
+  <section id="tab-users" class="tab hide"></section>
+  <section id="tab-support" class="tab hide"></section>
+  <section id="tab-data" class="tab hide"></section>
+  <section id="tab-log" class="tab hide"></section>
+</main>
+<nav id="nav" class="hide">
+  <button data-t="dash" class="on"><b>📊</b>داشبورد</button>
+  <button data-t="reports"><b>🚩</b>گزارش‌ها<span class="bd hide" id="bdRep"></span></button>
+  <button data-t="users"><b>👥</b>کاربران</button>
+  <button data-t="support"><b>💬</b>پشتیبانی<span class="bd hide" id="bdSup"></span></button>
+  <button data-t="data"><b>🔐</b>داده‌ها</button>
+  <button data-t="log"><b>📜</b>سوابق</button>
+</nav>
+<div id="toast"></div>
+<script>
+'use strict';
+var API = 'https://api.goftap.ir/db', TK = 'gofta_admin_tok', tok = localStorage.getItem(TK) || '';
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var fa = function (n) { return String(n == null ? '' : n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+function when(t) { if (!t) return '—'; try { return new Date(+t).toLocaleString('fa-IR', { timeZone: 'Asia/Tehran', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return new Date(+t).toISOString(); } }
+function ago(t) { if (!t) return '—'; var s = (Date.now() - t) / 1000; if (s < 90) return 'همین حالا'; if (s < 3600) return fa(Math.round(s / 60)) + ' دقیقه پیش'; if (s < 86400) return fa(Math.round(s / 3600)) + ' ساعت پیش'; return fa(Math.round(s / 86400)) + ' روز پیش'; }
+function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+function api(p, b) {
+  return fetch(API + p, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(b || {}) })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+      if (r.status === 401) { logout(); throw new Error('نشست منقضی شد؛ دوباره وارد شوید'); }
+      if (r.status === 403) { logout('این حساب دسترسی مدیر ندارد.'); throw new Error('این حساب دسترسی مدیر ندارد.'); }
+      if (r.status === 429) throw new Error('درخواست‌های زیاد؛ کمی صبر کنید');
+      if (!r.ok || j.ok === false) throw new Error((j.error && (j.error.code || j.error)) || ('خطا ' + r.status));
+      return j; }); });
+}
+function fail(e) { toast('⚠️ ' + (e && e.message || e)); }
+function logout(msg) { tok = ''; localStorage.removeItem(TK); showLogin(msg); }
+function showLogin(msg) {
+  document.querySelectorAll('.tab').forEach(function (x) { x.classList.add('hide'); });
+  $('#nav').classList.add('hide'); $('#logoutBtn').classList.add('hide'); $('#refreshBtn').classList.add('hide');
+  $('#login').classList.remove('hide'); $('#loginErr').textContent = msg || '';
+}
+$('#loginForm').onsubmit = function (e) {
+  e.preventDefault(); var b = $('#loginBtn'); b.disabled = true; $('#loginErr').textContent = '';
+  fetch(API + '/auth/signin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#em').value.trim(), password: $('#pw').value }) })
+    .then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.token) { var c = j.error && j.error.code; throw new Error(c === 'auth/too-many-requests' ? 'تلاش زیاد؛ چند دقیقه بعد' : c === 'auth/user-disabled' ? 'حساب مسدود است' : 'ایمیل یا رمز نادرست است'); }
+      tok = j.token; return api('/admin/me');
+    }).then(function (j) { window.__me = j.uid; localStorage.setItem(TK, tok); $('#pw').value = ''; start(); })
+    .catch(function (e) { $('#loginErr').textContent = e.message; })
+    .then(function () { b.disabled = false; });
+};
+$('#logoutBtn').onclick = function () { logout(); };
+var cur = 'dash';
+document.querySelectorAll('#nav button').forEach(function (b) { b.onclick = function () { go(b.dataset.t); }; });
+$('#refreshBtn').onclick = function () { go(cur); };
+function go(t) {
+  cur = t; document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
+  document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('hide', x.id !== 'tab-' + t); });
+  ({ dash: dash, reports: reports, users: users, support: support, data: dataTab, log: logTab })[t]();
+  window.scrollTo(0, 0);
+}
+function start() {
+  $('#login').classList.add('hide'); $('#nav').classList.remove('hide'); $('#logoutBtn').classList.remove('hide'); $('#refreshBtn').classList.remove('hide');
+  go(location.hash.slice(1) || 'dash');
+}
+
+// ---------- dashboard ----------
+function st(v, l, s) { return '<div class="st"><div class="v">' + fa(v) + '</div><div class="l">' + l + '</div>' + (s ? '<div class="s">' + s + '</div>' : '') + '</div>'; }
+function dash() {
+  var el = $('#tab-dash'); el.innerHTML = '<p class="muted">در حال بارگذاری…</p>';
+  api('/admin/stats').then(function (d) {
+    badges(d);
+    var u = d.users, r = d.rooms || {};
+    var vers = Object.keys(d.androidVersions || {}).sort().reverse().map(function (k) { return '<span class="tag">' + esc(fa(k)) + ': ' + fa(d.androidVersions[k]) + '</span>'; }).join(' ') || '<span class="muted">هنوز گزارشی نیامده</span>';
+    el.innerHTML = '<div class="grid">' +
+      st(u.total, 'کل کاربران', 'ثبت‌نام‌شده ' + fa(u.registered) + ' · مهمان ' + fa(u.guest)) +
+      st(u.today, 'کاربر جدید امروز', '۷ روز: ' + fa(u.week)) +
+      st(d.active24h, 'فعال ۲۴ ساعت', 'آنلاین الان: ' + fa(d.onlineNow)) +
+      st(d.messages.today, 'پیام امروز', '۷ روز: ' + fa(d.messages.week)) +
+      st(d.callsToday, 'تماس امروز') +
+      st((r.group || 0) + (r.channel || 0), 'گروه و کانال', 'گروه ' + fa(r.group || 0) + ' · کانال ' + fa(r.channel || 0)) +
+      st(d.bots, 'ربات') +
+      st(d.openReports, 'گزارش باز', 'مسدود: ' + fa(u.suspended)) + '</div>' +
+      '<div class="card"><h2>۱۴ روز اخیر</h2>' + chart(d.chart) + '<div class="muted"><span style="color:#128C7E">■</span> پیام‌ها &nbsp; <span style="color:#ef6c00">■</span> کاربران جدید</div></div>' +
+      '<div class="card"><h2>نسخه‌های اپ اندروید (۳۰ روز)</h2>' + vers + '<div class="muted" style="margin-top:6px">از گزارش نسخهٔ خود اپ هنگام باز شدن (از به‌روزرسانی ۶۲ به بعد جمع می‌شود).</div></div>' +
+      '<p class="muted">به‌روزرسانی: ' + when(d.now) + '</p>';
+  }).catch(function (e) { el.innerHTML = ''; fail(e); });
+}
+function chart(rows) {
+  var W = 700, H = 150, n = rows.length, bw = W / n, mm = Math.max(1, Math.max.apply(null, rows.map(function (r) { return r.msgs; }))), mu = Math.max(1, Math.max.apply(null, rows.map(function (r) { return r.users; })));
+  var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + (H + 18) + '" preserveAspectRatio="none">';
+  rows.forEach(function (r, i) {
+    var x = W - (i + 1) * bw, hm = r.msgs / mm * (H - 16), hu = r.users / mu * (H - 16);
+    s += '<rect x="' + (x + bw * .12) + '" y="' + (H - hm) + '" width="' + (bw * .42) + '" height="' + hm + '" fill="#128C7E" rx="3"><title>' + r.day + ' پیام ' + r.msgs + '</title></rect>';
+    s += '<rect x="' + (x + bw * .56) + '" y="' + (H - hu) + '" width="' + (bw * .32) + '" height="' + hu + '" fill="#ef6c00" rx="3"><title>' + r.day + ' کاربر ' + r.users + '</title></rect>';
+    if (r.msgs) s += '<text x="' + (x + bw * .33) + '" y="' + (H - hm - 3) + '" font-size="15" text-anchor="middle" fill="#455">' + fa(r.msgs) + '</text>';
+    if (i % 2 === 0 || n < 8) s += '<text x="' + (x + bw / 2) + '" y="' + (H + 15) + '" font-size="14" text-anchor="middle" fill="#789">' + fa(r.day.slice(8)) + '</text>';
+  });
+  return s + '</svg>';
+}
+function badges(d) {
+  var a = $('#bdRep'), b = $('#bdSup');
+  a.textContent = fa(d.openReports); a.classList.toggle('hide', !d.openReports);
+  b.textContent = fa(d.supportUnread); b.classList.toggle('hide', !d.supportUnread);
+}
+
+// ---------- reports ----------
+var REASON = { spam: 'هرزنامه', abuse: 'توهین/آزار', illegal: 'غیرقانونی', sexual: 'محتوای جنسی', violence: 'خشونت', fraud: 'کلاهبرداری', impersonation: 'جعل هویت', child: 'آسیب به کودکان', other: 'سایر' };
+var ACT = { close: 'بسته شد', delmsg: 'پیام حذف شد', warn: 'هشدار داده شد', suspend: 'مسدود شد', unsuspend: 'رفع مسدودی' };
+function uName(u) { if (!u) return '—'; return esc(u.name || u.email || (u.anonymous ? 'مهمان' : '')) + ' <span class="ltr muted">' + esc((u.email && u.name ? u.email + ' · ' : '') + u.uid.slice(0, 8)) + '</span>' + (u.suspended ? ' <span class="tag r">مسدود' + (u.suspUntil ? ' تا ' + when(u.suspUntil) : ' دائم') + '</span>' : '') + (u.exists === false ? ' <span class="tag">حذف‌شده</span>' : ''); }
+function media(m) { var s = ''; ['imageUrl', 'videoUrl', 'audioUrl', 'fileUrl'].forEach(function (k) { if (m[k]) s += '<div><a href="' + esc(m[k]) + '" target="_blank" rel="noopener">' + { imageUrl: '📷 عکس', videoUrl: '🎬 ویدیو', audioUrl: '🎤 صوت', fileUrl: '📎 فایل' }[k] + '</a></div>'; }); return s; }
+function reports(status) {
+  var el = $('#tab-reports'); status = status || reports.s || 'open'; reports.s = status;
+  el.innerHTML = '<div class="row" style="margin-bottom:10px"><select id="repSt"><option value="open">گزارش‌های باز</option><option value="closed">بسته‌شده</option><option value="all">همه</option></select></div><div id="repList"><p class="muted">در حال بارگذاری…</p></div>';
+  $('#repSt').value = status; $('#repSt').onchange = function () { reports(this.value); };
+  api('/admin/reports', { status: status }).then(function (d) {
+    var L = $('#repList'); if (!d.reports.length) { L.innerHTML = '<div class="card muted">گزارشی نیست ✅</div>'; return; }
+    L.innerHTML = '';
+    d.reports.forEach(function (r) {
+      var c = document.createElement('div'); c.className = 'card';
+      c.innerHTML = '<div><span class="tag o">' + esc(REASON[r.reason] || r.reason) + '</span><span class="tag ' + (r.status === 'open' ? 'r' : 'g') + '">' + (r.status === 'open' ? 'باز' : 'بسته') + '</span> <span class="muted">' + when(r.ts) + '</span></div>' +
+        '<div style="margin-top:6px">👤 گزارش‌دهنده: ' + uName(r.reporter) + '</div>' +
+        '<div>🎯 کاربر گزارش‌شده: ' + uName(r.target) + '</div>' +
+        (r.roomId ? '<div class="muted">گفتگو: ' + esc(r.roomTitle || (r.roomKind === 'dm' ? 'خصوصی' : r.roomId)) + '</div>' : '') +
+        (r.note ? '<div class="muted">توضیح: ' + esc(r.note) + '</div>' : '') +
+        (r.msg ? '<div class="msg">' + esc(r.msg.text || '') + media(r.msg) + (r.msgDeleted ? '<div class="tag r">حذف شده</div>' : '') + '</div>' : (r.msgId ? '<div class="muted">(متن پیام در دسترس نیست)</div>' : '')) +
+        (r.actions.length ? '<div class="muted">اقدام‌ها: ' + r.actions.map(function (a) { return esc(ACT[a.a] || a.a) + ' (' + when(a.ts) + ')'; }).join('، ') + '</div>' : '') +
+        '<div class="acts" style="margin-top:6px"></div>';
+      var A = $('.acts', c);
+      function b(t, cls, fn) { var x = document.createElement('button'); x.className = 'btn ' + cls; x.textContent = t; x.onclick = fn; A.appendChild(x); }
+      function act(a, extra, ok) { return api('/admin/report-action', Object.assign({ id: r.id, action: a }, extra || {})).then(function () { toast('✅ ' + (ok || ACT[a])); reports(); }).catch(fail); }
+      if (r.status === 'open') b('بستن', 'w', function () { act('close'); });
+      if (r.msgId && !r.msgDeleted) b('🗑 حذف پیام', 'o', function () { if (confirm('این پیام برای همه حذف شود؟')) act('delmsg', { close: confirm('گزارش هم بسته شود؟') }); });
+      if (r.target && r.target.exists) {
+        b('⚠️ هشدار', 'o', function () { var t = prompt('متن هشدار (خالی = متن پیش‌فرض):', ''); if (t !== null) act('warn', { text: t }); });
+        if (r.target.suspended) b('رفع مسدودی', 'w', function () { act('unsuspend'); });
+        else b('⛔ مسدود کردن', 'r', function () { suspendAsk(function (days, reason) { act('suspend', { days: days, reason: reason, close: true }); }); });
+      }
+      L.appendChild(c);
+    });
+  }).catch(fail);
+}
+function suspendAsk(cb) {
+  var d = prompt('مدت مسدودی به روز (۰ = دائم):', '7'); if (d === null) return;
+  d = +String(d).replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }); if (isNaN(d) || d < 0) return toast('عدد نامعتبر');
+  var reason = prompt('دلیل (اختیاری):', '') || '';
+  if (confirm(d ? 'کاربر ' + fa(d) + ' روز مسدود شود؟' : 'کاربر برای همیشه مسدود شود؟')) cb(d, reason);
+}
+
+// ---------- users ----------
+function searchBox(el, onPick, ph) {
+  el.innerHTML = '<form class="row" style="margin-bottom:10px"><input placeholder="' + ph + '" enterkeyhint="search"><button class="btn" style="flex:0 0 auto">جستجو</button></form><div class="res"></div><div class="det"></div>';
+  var f = $('form', el), R = $('.res', el);
+  f.onsubmit = function (e) {
+    e.preventDefault(); var q = $('input', f).value.trim(); if (!q) return; R.innerHTML = '<p class="muted">…</p>'; $('.det', el).innerHTML = '';
+    api('/admin/users', { q: q }).then(function (d) {
+      if (!d.users.length) { R.innerHTML = '<div class="card muted">کاربری پیدا نشد</div>'; return; }
+      var c = document.createElement('div'); c.className = 'card';
+      d.users.forEach(function (u) { var x = document.createElement('div'); x.className = 'li'; x.innerHTML = uName(u) + '<div class="muted">عضویت ' + when(u.created) + ' · آخرین بازدید ' + (u.online ? '🟢 آنلاین' : ago(u.lastSeen)) + '</div>'; x.onclick = function () { R.innerHTML = ''; onPick(u.uid, $('.det', el)); }; c.appendChild(x); });
+      R.innerHTML = ''; R.appendChild(c);
+    }).catch(fail);
+  };
+}
+function users() { var el = $('#tab-users'); if (!el.innerHTML) searchBox(el, userDetail, 'ایمیل، نام، شناسه یا ۴ رقم آخر تلفن'); }
+function userDetail(uid, box, mode) {
+  box.innerHTML = '<p class="muted">…</p>';
+  api('/admin/user', { uid: uid }).then(function (d) {
+    var u = d.user, c = u.counts;
+    box.innerHTML = '<div class="card"><h2>' + esc(u.name || u.email || 'کاربر') + (u.admin ? ' <span class="tag g">مدیر</span>' : '') + (u.anonymous ? ' <span class="tag">مهمان</span>' : '') + (u.suspended ? ' <span class="tag r">مسدود' + (u.suspUntil ? ' تا ' + when(u.suspUntil) : ' دائم') + '</span>' : '') + '</h2>' +
+      '<div class="ltr muted">' + esc(u.email || '—') + '<br>' + esc(u.uid) + '</div>' +
+      '<div>عضویت: ' + when(u.created) + '</div><div>آخرین بازدید: ' + (u.online ? '🟢 آنلاین' : when(u.lastSeen)) + '</div>' +
+      (u.phoneLast4 ? '<div>تلفن: <span class="ltr">••••' + esc(u.phoneLast4) + '</span></div>' : '') +
+      (u.app ? '<div>اپ اندروید: ' + esc(fa(u.app.vn || u.app.vc)) + ' (' + ago(u.app.ts) + ')</div>' : '') +
+      (u.suspReason ? '<div class="muted">دلیل مسدودی: ' + esc(u.suspReason) + '</div>' : '') +
+      '<div class="muted" style="margin-top:6px">پیام‌ها ' + fa(c.messages) + ' · گفتگوها ' + fa(c.chats) + ' · گروه/کانال ساخته ' + fa(c.roomsCreated) + ' · ربات ' + fa(c.bots) + ' · تماس ' + fa(c.calls) + ' · گزارش علیه او ' + fa(c.reportsAgainst) + ' · گزارش داده ' + fa(c.reportsMade) + '</div>' +
+      '<div class="acts" style="margin-top:8px"></div><div class="out"></div></div>';
+    var A = $('.acts', box), O = $('.out', box);
+    function b(t, cls, fn) { var x = document.createElement('button'); x.className = 'btn ' + cls; x.textContent = t; x.onclick = fn; A.appendChild(x); }
+    function ua(a, extra) { return api('/admin/user-action', Object.assign({ uid: uid, action: a }, extra || {})); }
+    var me = window.__me === uid;
+    if (mode !== 'data' && !u.admin && u.exists) {
+      if (u.suspended) b('رفع مسدودی', 'w', function () { ua('unsuspend').then(function () { toast('✅ رفع مسدودی شد'); userDetail(uid, box, mode); }).catch(fail); });
+      else b('⛔ مسدود کردن', 'r', function () { suspendAsk(function (days, reason) { ua('suspend', { days: days, reason: reason }).then(function () { toast('✅ مسدود شد'); userDetail(uid, box, mode); }).catch(fail); }); });
+      b('⚠️ هشدار', 'o', function () { var t = prompt('متن هشدار (خالی = متن پیش‌فرض):', ''); if (t !== null) ua('warn', { text: t }).then(function () { toast('✅ هشدار فرستاده شد'); }).catch(fail); });
+      b('💬 پیام پشتیبانی', 'w', function () { go('support'); openThread(uid); });
+    }
+    if (mode !== 'data' && u.email && u.exists && !me) b('🔑 رمز موقت', 'w', function () {
+      if (!confirm('رمز فعلی این کاربر باطل و یک رمز موقت ساخته شود؟ (همهٔ نشست‌هایش خارج می‌شوند)')) return;
+      ua('temppw').then(function (j) { O.innerHTML = '<div style="margin-top:10px">رمز موقت برای <span class="ltr">' + esc(j.email) + '</span> (فقط همین یک بار نمایش داده می‌شود):<div class="pw">' + esc(j.password) + '</div><div class="muted">به کاربر بگویید وارد شود و از تنظیمات رمز را عوض کند.</div></div>'; }).catch(fail);
+    });
+    if (mode === 'data' && u.exists) b('⬇️ خروجی JSON داده‌ها', '', function () {
+      api('/admin/export', { uid: uid }).then(function (j) {
+        var blob = new Blob([JSON.stringify(j.data, null, 2)], { type: 'application/json' }), a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'gofta-data-' + uid.slice(0, 8) + '-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast('✅ فایل آماده شد (' + fa(j.data.messagesSent.length) + ' پیام)');
+      }).catch(fail);
+    });
+    if (u.exists && !u.admin && !me) b('🗑 حذف حساب', 'r', function () {
+      var t = prompt('حذف کامل و غیرقابل بازگشت حساب (پروفایل، مخاطبان، شماره، استوری، ربات‌ها، تماس‌ها).\nبرای تأیید، ۶ حرف اول شناسه را بنویسید: ' + uid.slice(0, 6));
+      if (t === null) return; if (t.trim() !== uid.slice(0, 6)) return toast('تأیید نادرست بود');
+      ua('delete', { confirm: uid, via: mode || 'users' }).then(function (j) { box.innerHTML = '<div class="card">✅ حساب حذف شد (' + fa(j.docs) + ' سند).</div>'; }).catch(fail);
+    });
+  }).catch(function (e) { box.innerHTML = ''; fail(e); });
+}
+
+// ---------- support ----------
+function support() {
+  var el = $('#tab-support');
+  el.innerHTML = '<div class="card muted">کاربران از تنظیمات اپ ← «💬 پشتیبانی گفتاپ» پیام می‌دهند و پاسخ شما در همان گفتگو به دستشان می‌رسد. ایمیل‌های <a href="mailto:support@goftap.ir" class="ltr">support@goftap.ir</a> به صندوق جیمیل شما می‌رود.</div><div id="supList"><p class="muted">…</p></div><div id="supThread"></div>';
+  api('/admin/support').then(function (d) {
+    var L = $('#supList'); if (!d.threads.length) { L.innerHTML = '<div class="card muted">هنوز پیامی نیامده</div>'; return; }
+    var c = document.createElement('div'); c.className = 'card';
+    d.threads.forEach(function (t) { if (!t.peer) return; var x = document.createElement('div'); x.className = 'li';
+      x.innerHTML = (t.unread ? '<span class="tag r">' + fa(t.unread) + ' جدید</span>' : '') + uName(t.peer) + '<div class="muted">' + (t.lastFromSupport ? 'شما: ' : '') + esc(t.lastText).slice(0, 90) + ' · ' + ago(t.lastTs) + '</div>';
+      x.onclick = function () { openThread(t.peer.uid); }; c.appendChild(x); });
+    L.innerHTML = ''; L.appendChild(c);
+  }).catch(fail);
+}
+function openThread(uid) {
+  var T = $('#supThread'); if (!T) return; $('#supList') && ($('#supList').innerHTML = '');
+  T.innerHTML = '<p class="muted">…</p>';
+  api('/admin/support-thread', { uid: uid }).then(function (d) {
+    T.innerHTML = '<div class="card"><div class="row"><h2 style="flex:3">' + uName(d.peer) + '</h2><button class="btn w" style="flex:0 0 auto" id="supBack">بازگشت</button></div><div id="bubs"></div>' +
+      '<form id="supForm" style="margin-top:8px"><textarea placeholder="پاسخ پشتیبانی…"></textarea><button class="btn" style="width:100%">ارسال پاسخ</button></form></div>';
+    $('#supBack').onclick = support;
+    var B = $('#bubs');
+    if (!d.messages.length) B.innerHTML = '<p class="muted">پیامی نیست؛ اولین پیام را بفرستید.</p>';
+    d.messages.forEach(function (m) { var x = document.createElement('div'); var mine = m.uid === 'goftasupport'; x.className = 'bub ' + (mine ? 'me' : 'them');
+      x.innerHTML = (m.warning ? '⚠️ ' : '') + esc(m.text) + media(m) + '<small>' + when(m.ts) + '</small>'; B.appendChild(x); });
+    $('#supForm').onsubmit = function (e) { e.preventDefault(); var ta = $('textarea', this), t = ta.value.trim(); if (!t) return; var btn = $('button', this); btn.disabled = true;
+      api('/admin/support-reply', { uid: uid, text: t }).then(function () { toast('✅ فرستاده شد'); openThread(uid); }).catch(function (e) { btn.disabled = false; fail(e); }); };
+    window.scrollTo(0, 0);
+  }).catch(fail);
+}
+
+// ---------- data requests ----------
+function dataTab() {
+  var el = $('#tab-data'); if (el.innerHTML) return;
+  el.innerHTML = '<div class="card muted">درخواست‌های حریم خصوصی (طبق <a href="/privacy.html" target="_blank">سیاست حریم خصوصی</a>): کاربر را پیدا کنید، خروجی JSON داده‌هایش را بگیرید و برایش بفرستید، یا حسابش را کامل حذف کنید. پیام‌هایی که قبلاً به دیگران رسیده نزد آن‌ها می‌ماند. هر خروجی و حذف در «سوابق» ثبت می‌شود.</div><div id="dataSearch"></div>';
+  searchBox($('#dataSearch'), function (uid, box) { userDetail(uid, box, 'data'); }, 'ایمیل، نام یا شناسهٔ کاربر');
+}
+
+// ---------- admin log ----------
+var LOGN = { 'report-close': 'بستن گزارش', 'report-delmsg': 'حذف پیام (گزارش)', 'report-warn': 'هشدار (گزارش)', 'report-suspend': 'مسدودی (گزارش)', 'report-unsuspend': 'رفع مسدودی (گزارش)', suspend: 'مسدودی', unsuspend: 'رفع مسدودی', warn: 'هشدار', 'temp-password': 'رمز موقت', 'delete-account': 'حذف حساب', export: 'خروجی داده', 'support-reply': 'پاسخ پشتیبانی' };
+function logTab() {
+  var el = $('#tab-log'); el.innerHTML = '<p class="muted">…</p>';
+  api('/admin/log').then(function (d) {
+    if (!d.log.length) { el.innerHTML = '<div class="card muted">هنوز اقدامی ثبت نشده</div>'; return; }
+    el.innerHTML = '<div class="card">' + d.log.map(function (l) { return '<div class="li" style="cursor:default">' + esc(LOGN[l.action] || l.action) + ' <span class="ltr muted">' + esc(String(l.target).slice(0, 12)) + '</span><div class="muted">' + when(l.ts) + ' · <span class="ltr">' + esc(l.ip) + '</span></div></div>'; }).join('') + '</div>';
+  }).catch(fail);
+}
+
+if (tok) api('/admin/me').then(function (j) { window.__me = j.uid; start(); }).catch(function () {}); else showLogin();
+</script>
+</body>
+</html>
